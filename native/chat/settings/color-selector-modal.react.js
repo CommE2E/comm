@@ -26,6 +26,7 @@ import {
   useStyles,
 } from '../../themes/colors.js';
 import type { ViewStyleObj } from '../../types/react-native.js';
+import type { ViewStyle } from '../../types/styles.js';
 import { unknownErrorAlertDetails } from '../../utils/alert-messages.js';
 import Alert from '../../utils/alert.js';
 
@@ -151,6 +152,7 @@ function ColorSelectorModal(props: Props): React.Node {
   );
 
   const { colorSelectorContainer, closeButton, closeButtonIcon } = props.styles;
+  const closeButtonStyle: ViewStyle = closeButton;
   // Based on the assumption we are always in portrait,
   // and consequently width is the lowest dimensions
   const modalStyle = React.useMemo(
@@ -169,7 +171,7 @@ function ColorSelectorModal(props: Props): React.Node {
       />
       <TouchableHighlight
         onPress={close}
-        style={closeButton}
+        style={closeButtonStyle}
         underlayColor={modalIosHighlightUnderlay}
       >
         <Icon name="close" size={16} style={closeButtonIcon} />
