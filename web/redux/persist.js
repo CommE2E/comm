@@ -39,8 +39,10 @@ import { messageStoreMessagesBlocklistTransform } from 'lib/shared/transforms/me
 import { unshimDMOperations } from 'lib/shared/unshim-utils.js';
 import { defaultAlertInfos } from 'lib/types/alert-types.js';
 import { databaseIdentifier } from 'lib/types/database-identifier-types.js';
+import type { DraftStoreOperation } from 'lib/types/draft-types.js';
 import { dmOperationTypes } from 'lib/types/dm-ops.js';
 import { defaultCalendarQuery } from 'lib/types/entry-types.js';
+import type { ThreadHashingStatus } from 'lib/types/integrity-types.js';
 import type { KeyserverInfo } from 'lib/types/keyserver-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import type { ClientDBMessageInfo } from 'lib/types/message-types.js';
@@ -174,7 +176,7 @@ const legacyMigrations = {
     }
 
     const { drafts } = state.draftStore;
-    const draftStoreOperations = [];
+    const draftStoreOperations: DraftStoreOperation[] = [];
     for (const key in drafts) {
       const text = drafts[key];
       draftStoreOperations.push({
@@ -190,10 +192,13 @@ const legacyMigrations = {
 
     return state;
   },
-  [6]: async (state: AppState) => ({
-    ...state,
-    integrityStore: { threadHashes: {}, threadHashingStatus: 'starting' },
-  }),
+  [6]: async (state: AppState) => {
+    const threadHashingStatus: ThreadHashingStatus = 'starting';
+    return {
+      ...state,
+      integrityStore: { threadHashes: {}, threadHashingStatus },
+    };
+  },
   [7]: async (state: AppState): Promise<AppState> => {
     if (!document.cookie) {
       return state;

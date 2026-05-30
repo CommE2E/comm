@@ -118,7 +118,8 @@ function getMentionTypeaheadTooltipActions(
     textBeforeAtSymbol,
     query,
   } = params;
-  const actions = [];
+  const actions: TypeaheadTooltipActionItem<MentionTypeaheadSuggestionItem>[] =
+    [];
   for (const suggestion of suggestions) {
     if (suggestion.type === 'user') {
       const suggestedUser = suggestion.userInfo;

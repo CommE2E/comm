@@ -13,7 +13,9 @@ import { useIsFarcasterDCsIntegrationEnabled } from 'lib/utils/services-utils.js
 
 import ConnectFarcasterDCs from './connect-farcaster-dcs.react.js';
 import type { ProfileNavigationProp } from './profile.react.js';
-import FarcasterPrompt from '../components/farcaster-prompt.react.js';
+import FarcasterPrompt, {
+  type FarcasterPromptTextType,
+} from '../components/farcaster-prompt.react.js';
 import type { FarcasterWebViewState } from '../components/farcaster-web-view.react.js';
 import FarcasterWebView from '../components/farcaster-web-view.react.js';
 import PrimaryButton from '../components/primary-button.react.js';
@@ -162,7 +164,7 @@ function FarcasterAccountSettings(props: Props): React.Node {
     onPressConnectDCs,
   ]);
 
-  const farcasterPromptTextType = React.useMemo(() => {
+  const farcasterPromptTextType: FarcasterPromptTextType = React.useMemo(() => {
     if (!fid) {
       return 'connect';
     }
