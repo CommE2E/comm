@@ -18,7 +18,6 @@ import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultReactNativeHost
-import com.wix.reactnativekeyboardinput.KeyboardInputPackage
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ReactNativeHostWrapper
 import org.conscrypt.OpenSSLProvider
@@ -32,7 +31,6 @@ class MainApplication : Application(), ReactApplication {
     object : DefaultReactNativeHost(this) {
       override fun getPackages(): List<ReactPackage> {
         val packages = PackageList(this).packages
-        packages.add(KeyboardInputPackage(this.application))
         packages.add(CommAndroidNotificationsPackage())
         packages.add(CommServicesPackage())
         packages.add(CommInitializerPackage())
