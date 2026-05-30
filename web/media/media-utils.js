@@ -45,7 +45,7 @@ async function preloadImage(uri: string): Promise<{
   const dimensions = image
     ? { height: image.height, width: image.width }
     : null;
-  const step = {
+  const step: MediaMissionStep = {
     step: 'preload_image',
     success: !!image,
     exceptionMessage,
@@ -92,7 +92,7 @@ async function preloadMediaResource(
     exceptionMessage = getMessageForException(e);
   }
 
-  const step = {
+  const step: MediaMissionStep = {
     step: 'preload_resource',
     success,
     exceptionMessage,

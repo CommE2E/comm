@@ -164,21 +164,21 @@ const createRootNavigator = createNavigatorFactory<
   ExtraStackNavigatorProps,
 >(RootNavigator);
 
-const defaultScreenOptions = {
+const defaultScreenOptions: StackOptions = {
   ...defaultStackScreenOptions,
   ...transitionPreset,
   cardStyle: { backgroundColor: 'transparent' },
   presentation: 'modal',
   headerShown: false,
 };
-const disableGesturesScreenOptions = {
+const disableGesturesScreenOptions: StackOptions = {
   gestureEnabled: false,
 };
-const modalOverlayScreenOptions = {
+const modalOverlayScreenOptions: StackOptions = {
   cardOverlayEnabled: true,
   presentation: 'transparentModal',
 };
-const termsAndPrivacyModalScreenOptions = {
+const termsAndPrivacyModalScreenOptions: StackOptions = {
   gestureEnabled: false,
   cardOverlayEnabled: true,
   presentation: 'transparentModal',
