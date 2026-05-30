@@ -1,6 +1,7 @@
 // @flow
 
 import { threadTypes } from 'lib/types/thread-types-enum.js';
+import type { ThreadPermissionInfo } from 'lib/types/thread-permission-types.js';
 import type {
   LegacyMemberInfo,
   LegacyRawThreadInfo,
@@ -15,10 +16,14 @@ function addDetailedThreadEditPermissionsToUser<
 >(threadInfo: LegacyRawThreadInfo, member: T, threadID: string): T {
   let newPermissions = null;
   if (threadInfo.type === threadTypes.GENESIS_PRIVATE) {
+    const threadPermissionInfo: ThreadPermissionInfo = {
+      value: true,
+      source: threadID,
+    };
     newPermissions = {
       ...member.permissions,
-      edit_thread_color: { value: true, source: threadID },
-      edit_thread_description: { value: true, source: threadID },
+      edit_thread_color: threadPermissionInfo,
+      edit_thread_description: threadPermissionInfo,
     };
   } else if (member.permissions['edit_thread']) {
     newPermissions = {
