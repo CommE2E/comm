@@ -20,6 +20,7 @@ import type {
   RoleModificationResult,
   ServerLegacyRoleInfo,
 } from 'lib/types/thread-types.js';
+import type { UpdateData } from 'lib/types/update-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
 import { ServerError } from 'lib/utils/errors.js';
 
@@ -182,7 +183,7 @@ async function modifyRole(
     throw new ServerError('internal_error');
   }
 
-  const updateDatas = [];
+  const updateDatas: UpdateData[] = [];
   for (const memberInfo of serverThreadInfo.members) {
     updateDatas.push({
       type: updateTypes.UPDATE_THREAD,
