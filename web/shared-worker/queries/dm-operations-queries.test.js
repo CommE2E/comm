@@ -1,6 +1,7 @@
 // @flow
 
 import { convertDMOperationIntoClientDBDMOperation } from 'lib/ops/dm-operations-store-ops.js';
+import type { DMOperation } from 'lib/types/dm-ops.js';
 
 import { getDatabaseModule, createSQLiteQueryExecutor } from '../db-module.js';
 import type { EmscriptenModule } from '../types/module.js';
@@ -9,7 +10,7 @@ import { SQLiteQueryExecutorWrapper } from '../utils/sql-query-executor-wrapper.
 
 const FILE_PATH = 'test.sqlite';
 
-const TEST_OPERATION_1 = {
+const TEST_OPERATION_1: DMOperation = {
   type: 'send_text_message',
   threadID: '0',
   creatorID: '2',
@@ -18,7 +19,7 @@ const TEST_OPERATION_1 = {
   text: 'abc123',
 };
 
-const TEST_OPERATION_2 = {
+const TEST_OPERATION_2: DMOperation = {
   type: 'leave_thread',
   editorID: '5',
   time: 12,
