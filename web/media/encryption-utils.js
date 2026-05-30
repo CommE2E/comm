@@ -40,7 +40,7 @@ async function encryptFile(input: File): Promise<{
   steps: $ReadOnlyArray<MediaMissionStep>,
   result: EncryptFileResult | MediaMissionFailure,
 }> {
-  const steps = [];
+  const steps: MediaMissionStep[] = [];
   let success = true,
     exceptionMessage;
 
@@ -236,7 +236,6 @@ async function fetchAndDecryptMedia(
 
   let objectURL;
   try {
-    invariant(mime, 'mime type should be defined');
     const decryptedBlob = new Blob([decryptedData], { type: mime });
     objectURL = URL.createObjectURL(decryptedBlob);
   } catch (e) {

@@ -53,7 +53,7 @@ const setApplicationMenu = () => {
       },
     ];
   }
-  const viewMenu = {
+  const viewMenu: MenuItemConstructorOptions = {
     label: 'View',
     submenu: [
       { role: 'reload' },
@@ -74,7 +74,7 @@ const setApplicationMenu = () => {
       },
     ],
   };
-  const windowMenu = {
+  const windowMenu: MenuItemConstructorOptions = {
     label: 'Window',
     submenu: [
       { role: 'minimize' },

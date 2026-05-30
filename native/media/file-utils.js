@@ -314,7 +314,7 @@ async function getMediaTypeInfo(
   } catch (e) {
     exceptionMessage = getMessageForException(e);
   }
-  const steps = [
+  const steps: MediaMissionStep[] = [
     {
       step: 'frame_count',
       success,
