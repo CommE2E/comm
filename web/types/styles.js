@@ -1,6 +1,3 @@
 // @flow
 
-export type CSSStyle = {
-  ...CSSStyleDeclaration,
-  +aspectRatio?: string,
-};
+export type CSSStyle = ReactDOM$Style;
