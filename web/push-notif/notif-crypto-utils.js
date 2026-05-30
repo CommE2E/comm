@@ -442,7 +442,6 @@ async function decryptWebNotification(
       updatedOlmData = resultUpdatedOlmData;
       const { unreadCount } = decryptedNotification;
 
-      invariant(keyserverID, 'Keyserver ID must be set to update badge counts');
       await Promise.all([
         persistNotifsAccountWithOlmData({
           olmDataKey,
