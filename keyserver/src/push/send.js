@@ -345,7 +345,7 @@ async function preparePushNotif(input: {
   if (androidVersionsToTokens) {
     for (const [versionKey, devices] of androidVersionsToTokens) {
       const { codeVersion, stateVersion } = stringToVersionKey(versionKey);
-      const platformDetails = {
+      const platformDetails: PlatformDetails = {
         platform: 'android',
         codeVersion,
         stateVersion,
@@ -387,7 +387,7 @@ async function preparePushNotif(input: {
   if (webVersionsToTokens) {
     for (const [versionKey, devices] of webVersionsToTokens) {
       const { codeVersion, stateVersion } = stringToVersionKey(versionKey);
-      const platformDetails = {
+      const platformDetails: PlatformDetails = {
         platform: 'web',
         codeVersion,
         stateVersion,
@@ -425,7 +425,7 @@ async function preparePushNotif(input: {
     for (const [versionKey, devices] of macosVersionsToTokens) {
       const { codeVersion, stateVersion, majorDesktopVersion } =
         stringToVersionKey(versionKey);
-      const platformDetails = {
+      const platformDetails: PlatformDetails = {
         platform: 'macos',
         codeVersion,
         stateVersion,
@@ -468,7 +468,7 @@ async function preparePushNotif(input: {
     for (const [versionKey, devices] of windowsVersionsToTokens) {
       const { codeVersion, stateVersion, majorDesktopVersion } =
         stringToVersionKey(versionKey);
-      const platformDetails = {
+      const platformDetails: PlatformDetails = {
         platform: 'windows',
         codeVersion,
         stateVersion,

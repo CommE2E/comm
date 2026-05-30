@@ -73,7 +73,7 @@ async function checkThreadHasAnyPermission(
   threadID: string,
   permissions: $ReadOnlyArray<ThreadPermission>,
 ): Promise<boolean> {
-  const checks = permissions.map(permission => ({
+  const checks: Check[] = permissions.map(permission => ({
     check: 'permission',
     permission,
   }));

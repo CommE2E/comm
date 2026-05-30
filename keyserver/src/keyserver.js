@@ -89,7 +89,7 @@ void (async () => {
       ? undefined
       : { maxAge: '1y', immutable: true };
 
-  let keyserverCorsOptions = null;
+  let keyserverCorsOptions: ?CorsOptions = null;
   if (webAppCorsConfig) {
     const origin =
       typeof webAppCorsConfig.domain === 'string'

@@ -55,6 +55,18 @@ type SessionParameterInfo = {
   userAgent: ?string,
 };
 
+function assertPlatform(platform: ?string): Platform {
+  invariant(
+    platform === 'ios' ||
+      platform === 'android' ||
+      platform === 'web' ||
+      platform === 'windows' ||
+      platform === 'macos',
+    'invalid platform',
+  );
+  return platform;
+}
+
 type FetchViewerResult =
   | { +type: 'valid', +viewer: Viewer }
   | InvalidFetchViewerResult;
@@ -111,17 +123,17 @@ async function fetchUserViewer(
   }
 
   const cookieRow = result[0];
-  let platformDetails;
+  let platformDetails: PlatformDetails;
   let versions = null;
   if (cookieRow.versions) {
     versions = JSON.parse(cookieRow.versions);
     platformDetails = {
-      platform: cookieRow.platform,
+      platform: assertPlatform(cookieRow.platform),
       codeVersion: versions.codeVersion,
       stateVersion: versions.stateVersion,
     };
   } else {
-    platformDetails = { platform: cookieRow.platform };
+    platformDetails = { platform: assertPlatform(cookieRow.platform) };
   }
 
   if (versions && versions.majorDesktopVersion) {
@@ -205,17 +217,17 @@ async function fetchAnonymousViewer(
   }
 
   const cookieRow = result[0];
-  let platformDetails = null;
+  let platformDetails: ?PlatformDetails = null;
   let versions = null;
   if (cookieRow.platform && cookieRow.versions) {
     versions = JSON.parse(cookieRow.versions);
     platformDetails = {
-      platform: cookieRow.platform,
+      platform: assertPlatform(cookieRow.platform),
       codeVersion: versions.codeVersion,
       stateVersion: versions.stateVersion,
     };
   } else if (cookieRow.platform) {
-    platformDetails = { platform: cookieRow.platform };
+    platformDetails = { platform: assertPlatform(cookieRow.platform) };
   }
 
   if (platformDetails && versions && versions.majorDesktopVersion) {
@@ -363,7 +375,7 @@ function getSessionParameterInfoFromRequestBody(
     sessionID,
     sessionIdentifierType,
     ipAddress: getRequestIPAddress(req),
-    userAgent: req.get('User-Agent'),
+    userAgent: req.get('User-Agent') || null,
   };
 }
 
@@ -384,7 +396,7 @@ async function fetchViewerForSocket(
   assertSecureRequest(req);
   const { sessionIdentification } = clientMessage.payload;
   const { sessionID } = sessionIdentification;
-  const sessionParameterInfo = {
+  const sessionParameterInfo: SessionParameterInfo = {
     isSocket: true,
     sessionID,
     sessionIdentifierType:
@@ -392,7 +404,7 @@ async function fetchViewerForSocket(
         ? sessionIdentifierTypes.BODY_SESSION_ID
         : sessionIdentifierTypes.COOKIE_ID,
     ipAddress: getRequestIPAddress(req),
-    userAgent: req.get('User-Agent'),
+    userAgent: req.get('User-Agent') || null,
   };
 
   const result = await fetchViewerFromRequestBody(
@@ -699,7 +711,7 @@ function addCookieToHomeResponse(
   }
 }
 
-function getCookieOptions(appURLFacts: AppURLFacts) {
+function getCookieOptions(appURLFacts: AppURLFacts): express$CookieOptions {
   const { baseDomain, basePath, https } = appURLFacts;
   const domainAsURL = new url.URL(baseDomain);
   return {

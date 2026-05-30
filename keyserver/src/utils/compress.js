@@ -24,7 +24,7 @@ async function compressMessage(message: string): Promise<CompressionResult> {
   }
   const brotliResult = await brotliCompress(message, brotliOptions);
   const base64Encoded = brotliResult.toString('base64');
-  const result = {
+  const result: CompressedData = {
     algo: 'brotli+base64',
     data: base64Encoded,
   };

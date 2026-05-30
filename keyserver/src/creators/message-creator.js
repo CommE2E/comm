@@ -17,6 +17,7 @@ import {
 } from 'lib/shared/message-utils.js';
 import { messageNotifyTypes } from 'lib/shared/messages/message-spec.js';
 import { messageSpecs } from 'lib/shared/messages/message-specs.js';
+import type { PlatformDetails } from 'lib/types/device-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import {
   messageDataLocalID,
@@ -26,6 +27,7 @@ import {
 import { redisMessageTypes } from 'lib/types/redis-types.js';
 import { threadPermissions } from 'lib/types/thread-permission-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
+import type { UpdateData } from 'lib/types/update-types.js';
 import { promiseAll, ignorePromiseRejections } from 'lib/utils/promises.js';
 
 import createIDs from './id-creator.js';
@@ -268,7 +270,7 @@ async function updateRepliesCount(
     ]);
 
     const time = Date.now();
-    const updates = [];
+    const updates: UpdateData[] = [];
     for (const threadID in serverThreadInfos) {
       for (const member of serverThreadInfos[threadID].members) {
         updates.push({
@@ -344,6 +346,14 @@ async function postMessageSend(
     const deviceToken = row.device_token;
     const focusedUser = !!row.focused_user;
     const { platform } = row;
+    invariant(
+      platform === 'ios' ||
+        platform === 'android' ||
+        platform === 'web' ||
+        platform === 'windows' ||
+        platform === 'macos',
+      'invalid platform',
+    );
     const versions = JSON.parse(row.versions);
     const cookieID = row.id;
     let thisUserInfo = perUserInfo.get(userID);
@@ -382,7 +392,7 @@ async function postMessageSend(
       }
     }
     if (deviceToken && cookieID) {
-      let platformDetails = {
+      let platformDetails: PlatformDetails = {
         platform,
         codeVersion: versions ? versions.codeVersion : null,
         stateVersion: versions ? versions.stateVersion : null,
