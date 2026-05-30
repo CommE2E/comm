@@ -169,7 +169,9 @@ const ConnectedThreadSettingsModal: React.ComponentType<BaseProps> = React.memo(
         return [];
       }
 
-      const result = [{ id: 'general', header: 'General' }];
+      const result: Array<TabData<TabType>> = [
+        { id: 'general', header: 'General' },
+      ];
 
       // This UI needs to be updated to handle sidebars but we haven't gotten
       // there yet. We'll probably end up ripping it out anyways, so for now we

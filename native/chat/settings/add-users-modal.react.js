@@ -46,7 +46,7 @@ const TagInput = createTagInput<AccountUserInfo>();
 const tagInputProps = {
   placeholder: 'Select users to add',
   autoFocus: true,
-  returnKeyType: 'go',
+  returnKeyType: ('go': 'go'),
 };
 
 const tagDataLabelExtractor = (userInfo: AccountUserInfo) => userInfo.username;

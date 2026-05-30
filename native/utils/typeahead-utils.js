@@ -67,7 +67,8 @@ function mentionTypeaheadTooltipActions({
 }: TypeaheadTooltipActionsParams<MentionTypeaheadSuggestionItem>): $ReadOnlyArray<
   TypeaheadTooltipActionItem<MentionTypeaheadSuggestionItem>,
 > {
-  const actions = [];
+  const actions: TypeaheadTooltipActionItem<MentionTypeaheadSuggestionItem>[] =
+    [];
   for (const suggestion of suggestions) {
     if (suggestion.type === 'user') {
       const { userInfo } = suggestion;
