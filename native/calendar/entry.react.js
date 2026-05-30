@@ -81,7 +81,10 @@ import { NavContext } from '../navigation/navigation-context.js';
 import { ThreadPickerModalRouteName } from '../navigation/route-names.js';
 import { useSelector } from '../redux/redux-utils.js';
 import { colors, useStyles } from '../themes/colors.js';
-import type { LayoutChangeEvent } from '../types/react-native.js';
+import type {
+  LayoutChangeEvent,
+  ViewStyleObj,
+} from '../types/react-native.js';
 import Alert from '../utils/alert.js';
 import { waitForInteractions } from '../utils/timers.js';
 
@@ -121,11 +124,11 @@ const unboundStyles = {
   container: {
     backgroundColor: 'listBackground',
   },
-  entry: {
+  entry: ({
     borderRadius: 8,
     margin: 5,
     overflow: 'hidden',
-  },
+  }: ViewStyleObj),
   leftLinks: {
     flex: 1,
     flexDirection: 'row',
@@ -155,7 +158,7 @@ const unboundStyles = {
     fontFamily: 'System',
     fontSize: 16,
   },
-  textContainer: {
+  textContainer: ({
     position: 'absolute',
     top: 0,
     paddingBottom: 6,
@@ -166,7 +169,7 @@ const unboundStyles = {
       ios: [{ translateY: -1 / 3 }],
       default: [],
     }): $ReadOnlyArray<{ +translateY: number }>),
-  },
+  }: ViewStyleObj),
   textInput: {
     fontFamily: 'System',
     fontSize: 16,

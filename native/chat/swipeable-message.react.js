@@ -2,7 +2,7 @@
 
 import * as Haptics from 'expo-haptics';
 import * as React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   Gesture,
   GestureDetector,
@@ -383,7 +383,7 @@ function SwipeableMessage(props: Props): React.Node {
   return swipeableMessage;
 }
 
-const styles = {
+const styles = StyleSheet.create({
   swipeSnakeContainer: {
     marginHorizontal: 20,
     justifyContent: 'center',
@@ -416,6 +416,6 @@ const styles = {
   alignEnd: {
     alignItems: 'flex-end',
   },
-};
+});
 
 export default SwipeableMessage;

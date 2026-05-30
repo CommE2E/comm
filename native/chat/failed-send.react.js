@@ -20,6 +20,7 @@ import { type InputState, InputStateContext } from '../input/input-state.js';
 import { useSelector } from '../redux/redux-utils.js';
 import { useStyles } from '../themes/colors.js';
 import type { ChatComposedMessageInfoItemWithHeight } from '../types/chat-types.js';
+import type { ViewStyleObj } from '../types/react-native.js';
 
 const failedSendHeight = 22;
 
@@ -28,13 +29,13 @@ const unboundStyles = {
     color: 'listSeparatorLabel',
     paddingHorizontal: 3,
   },
-  failedSendInfo: {
+  failedSendInfo: ({
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'flex-end',
     marginRight: 20,
     paddingTop: 5,
-  },
+  }: ViewStyleObj),
   retrySend: {
     paddingHorizontal: 3,
   },

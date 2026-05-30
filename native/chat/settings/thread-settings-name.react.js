@@ -29,6 +29,7 @@ import SingleLine from '../../components/single-line.react.js';
 import TextInput from '../../components/text-input.react.js';
 import { useSelector } from '../../redux/redux-utils.js';
 import { type Colors, useStyles, useColors } from '../../themes/colors.js';
+import type { ViewStyleObj } from '../../types/react-native.js';
 import { unknownErrorAlertDetails } from '../../utils/alert-messages.js';
 import Alert from '../../utils/alert.js';
 
@@ -49,12 +50,12 @@ const unboundStyles = {
     fontSize: 16,
     width: 96,
   },
-  row: {
+  row: ({
     backgroundColor: 'panelForeground',
     flexDirection: 'row',
     paddingHorizontal: 24,
     paddingVertical: 8,
-  },
+  }: ViewStyleObj),
 };
 
 type BaseProps = {

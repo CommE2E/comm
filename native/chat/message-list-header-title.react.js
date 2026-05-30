@@ -14,6 +14,7 @@ import ThreadAvatar from '../avatars/thread-avatar.react.js';
 import Button from '../components/button.react.js';
 import { ThreadSettingsRouteName } from '../navigation/route-names.js';
 import { useStyles } from '../themes/colors.js';
+import type { ViewStyleObj } from '../types/react-native.js';
 
 const unboundStyles = {
   avatarContainer: {
@@ -22,11 +23,11 @@ const unboundStyles = {
   button: {
     flex: 1,
   },
-  container: {
+  container: ({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-  },
+  }: ViewStyleObj),
 };
 
 type BaseProps = {

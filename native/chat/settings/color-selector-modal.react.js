@@ -20,6 +20,7 @@ import type { RootNavigationProp } from '../../navigation/root-navigator.react.j
 import type { NavigationRoute } from '../../navigation/route-names.js';
 import { useSelector } from '../../redux/redux-utils.js';
 import { type Colors, useColors, useStyles } from '../../themes/colors.js';
+import type { ViewStyleObj } from '../../types/react-native.js';
 import { unknownErrorAlertDetails } from '../../utils/alert-messages.js';
 import Alert from '../../utils/alert.js';
 
@@ -31,14 +32,14 @@ export type ColorSelectorModalParams = {
 };
 
 const unboundStyles = {
-  closeButton: {
+  closeButton: ({
     borderRadius: 3,
     height: 18,
     position: 'absolute',
     right: 5,
     top: 5,
     width: 18,
-  },
+  }: ViewStyleObj),
   closeButtonIcon: {
     color: 'modalBackgroundSecondaryLabel',
     left: 3,

@@ -151,9 +151,9 @@ const unboundStyles = {
     paddingBottom: Platform.OS === 'android' ? 13 : 11,
     paddingRight: 2,
   },
-  expandoButtons: {
+  expandoButtons: ({
     alignSelf: 'flex-end',
-  },
+  }: { +alignSelf: 'flex-end', ... }),
   explanation: {
     color: 'listBackgroundSecondaryLabel',
     paddingBottom: 4,

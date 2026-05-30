@@ -16,6 +16,7 @@ import { ThreadSettingsNotificationsRouteName } from '../../navigation/route-nam
 import { CommAndroidNotifications } from '../../push/android.js';
 import { useSelector } from '../../redux/redux-utils.js';
 import { useStyles } from '../../themes/colors.js';
+import type { ViewStyleObj } from '../../types/react-native.js';
 import Alert from '../../utils/alert.js';
 
 const unboundStyles = {
@@ -24,13 +25,13 @@ const unboundStyles = {
     fontSize: 16,
     flex: 1,
   },
-  row: {
+  row: ({
     alignItems: 'center',
     backgroundColor: 'panelForeground',
     flexDirection: 'row',
     paddingHorizontal: 24,
     paddingVertical: 3,
-  },
+  }: ViewStyleObj),
 };
 
 type BaseProps = {

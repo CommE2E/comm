@@ -23,16 +23,17 @@ import {
 } from '../../navigation/navigation-context.js';
 import { useSelector } from '../../redux/redux-utils.js';
 import { type Colors, useColors, useStyles } from '../../themes/colors.js';
+import type { ViewStyleObj } from '../../types/react-native.js';
 import type { ViewStyle } from '../../types/styles.js';
 import { unknownErrorAlertDetails } from '../../utils/alert-messages.js';
 import Alert from '../../utils/alert.js';
 
 const unboundStyles = {
-  button: {
+  button: ({
     flexDirection: 'row',
     paddingHorizontal: 12,
     paddingVertical: 10,
-  },
+  }: ViewStyleObj),
   container: {
     backgroundColor: 'panelForeground',
     paddingHorizontal: 12,

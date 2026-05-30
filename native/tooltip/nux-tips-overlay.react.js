@@ -24,6 +24,7 @@ import type {
 } from '../navigation/route-names.js';
 import { useSelector } from '../redux/redux-utils.js';
 import { useStyles } from '../themes/colors.js';
+import type { ViewStyleObj } from '../types/react-native.js';
 import { AnimatedView } from '../types/styles.js';
 import type { WritableAnimatedStyleObj } from '../types/styles.js';
 
@@ -240,7 +241,7 @@ function createNUXTipsOverlay<Route: NUXTipRouteNames>(
       return style;
     }, [coordinates, dimensions.height, dimensions.width, tooltipLocation]);
 
-    const triangleStyle = React.useMemo(() => {
+    const triangleStyle = React.useMemo<ViewStyleObj>(() => {
       if (!coordinates) {
         return {};
       }

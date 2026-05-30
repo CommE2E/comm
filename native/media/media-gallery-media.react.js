@@ -26,7 +26,7 @@ import { type MediaLibrarySelection } from 'lib/types/media-types.js';
 
 import GestureTouchableOpacity from '../components/gesture-touchable-opacity.react.js';
 import { type DimensionsInfo } from '../redux/dimensions-updater.react.js';
-import type { AnimatedValue } from '../types/react-native.js';
+import type { AnimatedValue, ViewStyleObj } from '../types/react-native.js';
 import {
   AnimatedView,
   AnimatedImage,
@@ -285,7 +285,7 @@ function MediaGalleryMedia(props: Props): React.Node {
   );
 }
 
-const buttonStyle = {
+const buttonStyle: ViewStyleObj = {
   flexDirection: 'row',
   alignItems: 'flex-start',
   margin: 10,
