@@ -12,7 +12,9 @@ import {
 import type { Media } from 'lib/types/media-types.js';
 import type { ThreadInfo } from 'lib/types/minimally-encoded-thread-permissions-types.js';
 
-import GalleryItem from './thread-settings-media-gallery-item.react.js';
+import GalleryItem, {
+  type MediaSource,
+} from './thread-settings-media-gallery-item.react.js';
 import css from './thread-settings-media-gallery.css';
 import Tabs, { type TabData } from '../../../components/tabs.react.js';
 import MultimediaModal from '../../../media/multimedia-modal.react.js';
@@ -129,7 +131,7 @@ function ThreadSettingsMediaGalleryModal(
     }
 
     return filteredMediaInfos.map((media, i) => {
-      let imageSource;
+      let imageSource: MediaSource;
       if (media.type === 'photo') {
         imageSource = {
           kind: 'plain',

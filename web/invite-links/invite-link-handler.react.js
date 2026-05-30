@@ -17,6 +17,7 @@ import {
   getKeyserverOverrideForAnInviteLink,
   type KeyserverOverride,
 } from 'lib/shared/invite-links.js';
+import type { InviteLinkVerificationResponse } from 'lib/types/link-types.js';
 import { useDispatchActionPromise } from 'lib/utils/redux-promise-utils.js';
 import { useDispatch } from 'lib/utils/redux-utils.js';
 import { errorMessageIsInvalidCSAT } from 'lib/utils/services-utils.js';
@@ -24,6 +25,10 @@ import { errorMessageIsInvalidCSAT } from 'lib/utils/services-utils.js';
 import AcceptInviteModal from './accept-invite-modal.react.js';
 import { updateNavInfoActionType } from '../redux/action-types.js';
 import { useSelector } from '../redux/redux-utils.js';
+
+const invalidInviteLinkVerificationResponse: InviteLinkVerificationResponse = {
+  status: 'invalid',
+};
 
 function InviteLinkHandler(): null {
   const inviteSecret = useSelector(state => state.navInfo.inviteSecret);
@@ -70,9 +75,7 @@ function InviteLinkHandler(): null {
         console.error('Error while downloading an invite link blob', e);
         pushModal(
           <AcceptInviteModal
-            verificationResponse={{
-              status: 'invalid',
-            }}
+            verificationResponse={invalidInviteLinkVerificationResponse}
             inviteSecret={inviteSecret}
           />,
         );
@@ -97,7 +100,7 @@ function InviteLinkHandler(): null {
     setKeyserverOverride(undefined);
 
     void (async () => {
-      let result;
+      let result: InviteLinkVerificationResponse;
       try {
         const validateLinkPromise = validateLink({ secret });
         void dispatchActionPromise(
@@ -108,9 +111,7 @@ function InviteLinkHandler(): null {
         result = await validateLinkPromise;
       } catch (e) {
         console.error('Error while verifying an invite link', e);
-        result = {
-          status: 'invalid',
-        };
+        result = invalidInviteLinkVerificationResponse;
       }
 
       const threadID = result.thread?.id ?? result.community?.id;

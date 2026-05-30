@@ -41,8 +41,11 @@ function MessageReactionsModal(props: Props): React.Node {
   const styles = useStyles(unboundStyles);
   const colors = useColors();
 
-  const modalSafeAreaEdges = React.useMemo(() => ['top'], []);
-  const modalContainerSafeAreaEdges = React.useMemo(() => ['bottom'], []);
+  const modalSafeAreaEdges = React.useMemo(() => [('top': 'top')], []);
+  const modalContainerSafeAreaEdges = React.useMemo(
+    () => [('bottom': 'bottom')],
+    [],
+  );
 
   const reactionsListData = useMessageReactionsList(reactions);
 

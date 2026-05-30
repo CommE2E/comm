@@ -8,7 +8,7 @@ import { fetchableMediaURI } from 'lib/media/media-utils.js';
 import EncryptedMultimedia from '../../../media/encrypted-multimedia.react.js';
 import { usePlaceholder } from '../../../media/media-utils.js';
 
-type MediaSource =
+export type MediaSource =
   | {
       +kind: 'plain',
       +uri: string,

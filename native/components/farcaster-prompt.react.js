@@ -10,14 +10,14 @@ import { DebugLogsScreenRouteName } from '../navigation/route-names.js';
 import { useStyles } from '../themes/colors.js';
 import FarcasterLogo from '../vectors/farcaster-logo.react.js';
 
-type TextType =
+export type FarcasterPromptTextType =
   | 'connect'
   | 'disconnect'
   | 'disconnect_or_connect_DC'
   | 'connect_DC';
 
 type Props = {
-  +textType: TextType,
+  +textType: FarcasterPromptTextType,
 };
 
 const prompts = {

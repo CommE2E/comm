@@ -50,7 +50,7 @@ export type RelationshipListNavigate = ProfileNavigationProp<
 const tagInputProps = {
   placeholder: 'username',
   autoFocus: true,
-  returnKeyType: 'go',
+  returnKeyType: ('go': 'go'),
 };
 
 type ListItem =

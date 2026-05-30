@@ -20,7 +20,7 @@ export type ImagePasteModalParams = {
   +thread: ThreadInfo,
 };
 
-const safeAreaEdges = ['top'];
+const safeAreaEdges = [('top': 'top')];
 
 type Props = {
   +navigation: RootNavigationProp<'ImagePasteModal'>,
