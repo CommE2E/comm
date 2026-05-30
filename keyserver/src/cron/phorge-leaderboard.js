@@ -3,6 +3,7 @@
 import mysql from 'mysql2/promise.js';
 
 import bots from 'lib/facts/bots.js';
+import type { MessageData } from 'lib/types/message-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import { getCommConfig } from 'lib/utils/comm-config.js';
 
@@ -274,7 +275,7 @@ async function postPhorgeLeaderboard() {
 
   const viewer = createScriptViewer(bots.commbot.userID);
 
-  const messageDatas = [
+  const messageDatas: MessageData[] = [
     {
       type: messageTypes.TEXT,
       threadID: phorgeLeaderboardChannel,

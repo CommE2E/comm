@@ -5,6 +5,7 @@ import type {
   ThreadSubscription,
   SubscriptionUpdateRequest,
 } from 'lib/types/subscription-types.js';
+import type { UpdateData } from 'lib/types/update-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
 import { ServerError } from 'lib/utils/errors.js';
 
@@ -43,7 +44,7 @@ async function userSubscriptionUpdater(
   promises.push(dbQuery(saveQuery));
 
   const time = Date.now();
-  const updateDatas = [
+  const updateDatas: $ReadOnlyArray<UpdateData> = [
     {
       type: updateTypes.UPDATE_THREAD,
       userID: viewer.userID,
