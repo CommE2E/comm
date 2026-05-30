@@ -6,7 +6,7 @@ import * as React from 'react';
 import { View, Text, Platform } from 'react-native';
 
 import Button from '../../components/button.react.js';
-import { useStyles } from '../../themes/colors.js';
+import { type StyleSheetOf, useStyles } from '../../themes/colors.js';
 import type { ViewStyle, TextStyle } from '../../types/styles.js';
 
 const unboundStyles = {
@@ -66,7 +66,7 @@ type ListActionProps = {
   +iconSize: number,
   +iconStyle?: TextStyle,
   +buttonStyle?: ViewStyle,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
 };
 function ThreadSettingsListAction(props: ListActionProps) {
   return (
