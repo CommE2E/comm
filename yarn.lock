@@ -22832,19 +22832,6 @@ react-native-keyboard-controller@1.18.5:
   dependencies:
     react-native-is-edge-to-edge "^1.2.1"
 
-react-native-keyboard-input@6.0.1:
-  version "6.0.1"
-  resolved "https://registry.yarnpkg.com/react-native-keyboard-input/-/react-native-keyboard-input-6.0.1.tgz#996a0c00c2232b09e30cdee37dd8c086c688e1f7"
-  integrity sha512-tLvyD0D7SBWQvothqrXRdI1Czsj1zPb6TYkjN5KgPBzlm89VxFSxJMAUkTDHR2iY+wl/E5FVgDdSvVKH8T/pew==
-  dependencies:
-    lodash "^4.17.4"
-    react-native-keyboard-tracking-view "^5.5.0"
-
-react-native-keyboard-tracking-view@^5.5.0:
-  version "5.7.0"
-  resolved "https://registry.yarnpkg.com/react-native-keyboard-tracking-view/-/react-native-keyboard-tracking-view-5.7.0.tgz#264d0b7dfa1a7c362583953f81bc73d7598fea8a"
-  integrity sha512-MDeEwAbn9LJDOfHq0QLCGaZirVLk2X/tHqkAqz3y6uxryTRdSl9PwleOVar5Jx2oAPEg4J9BXbUD1wwOOi+5Kg==
-
 react-native-keychain@^8.0.0:
   version "8.0.0"
   resolved "https://registry.yarnpkg.com/react-native-keychain/-/react-native-keychain-8.0.0.tgz#ff708e4dc2a5440df717179bf9b7cd50f78b61d7"
