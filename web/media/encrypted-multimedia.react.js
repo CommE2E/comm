@@ -11,7 +11,7 @@ import { useFetchAndDecryptMedia } from './encryption-utils.js';
 import LoadableVideo from './loadable-video.react.js';
 import css from './media.css';
 import LoadingIndicator from '../loading-indicator.react.js';
-import type { CSSStyle } from '../types/styles';
+import type { MediaElementStyle } from '../types/styles.js';
 
 type Props = {
   +blobURI: string,
@@ -21,7 +21,7 @@ type Props = {
   +thumbnailEncryptionKey?: ?string,
   +placeholderSrc?: ?string,
   +multimediaClassName?: string,
-  +elementStyle?: ?Partial<CSSStyle>,
+  +elementStyle?: ?MediaElementStyle,
   // if provided, this component will be shown instead of the loading indicator
   +loadingIndicatorComponent?: React.Node,
   // if true, the loading indicator will not be shown

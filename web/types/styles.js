@@ -1,6 +1,8 @@
 // @flow
 
-export type CSSStyle = {
-  ...CSSStyleDeclaration,
+export type MediaElementStyle = {
+  +width: string,
+  +height?: string,
   +aspectRatio?: string,
+  +background?: string,
 };

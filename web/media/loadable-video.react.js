@@ -13,7 +13,7 @@ import type { Dimensions } from 'lib/types/media-types.js';
 
 import { useFetchAndDecryptMedia } from './encryption-utils.js';
 import { preloadImage } from './media-utils.js';
-import type { CSSStyle } from '../types/styles.js';
+import type { MediaElementStyle } from '../types/styles.js';
 
 type ThumbnailSource =
   | {
@@ -27,7 +27,7 @@ type Props = {
   +uri: ?string,
   +thumbnailSource: ThumbnailSource,
   +thumbHashDataURL?: ?string,
-  +elementStyle?: ?Partial<CSSStyle>,
+  +elementStyle?: ?MediaElementStyle,
   +multimediaClassName?: string,
   +loop?: boolean,
   +dimensions?: ?Dimensions,
@@ -100,7 +100,7 @@ function LoadableVideo(
     if (!uri || !uri.endsWith('.m3u8')) {
       return null;
     }
-    const videoJsOptions = {
+    const videoJsOptions: VideoJsOptions = {
       autoplay: false,
       controls: true,
       responsive: true,
