@@ -9,7 +9,9 @@ import { RegistrationContext } from './registration-context.js';
 import RegistrationTextInput from './registration-text-input.react.js';
 import type { CoolOrNerdMode } from './registration-types.js';
 import FarcasterPrompt from '../../components/farcaster-prompt.react.js';
-import PrimaryButton from '../../components/primary-button.react.js';
+import PrimaryButton, {
+  type PrimaryButtonVariant,
+} from '../../components/primary-button.react.js';
 import { FarcasterAuthContextProvider } from '../../farcaster-auth/farcaster-auth-context-provider.react.js';
 import { useGetAuthToken } from '../../farcaster-auth/farcaster-auth-utils.js';
 import type { NavigationRoute } from '../../navigation/route-names.js';
@@ -144,7 +146,7 @@ function InnerConnectFarcasterDCs(props: Props): React.Node {
     userSelections.farcasterID,
   ]);
 
-  let buttonVariant = 'enabled';
+  let buttonVariant: PrimaryButtonVariant = 'enabled';
   if (!mnemonic || cachedSelections.farcasterDCsToken) {
     buttonVariant = 'disabled';
   } else if (signingInProgress) {

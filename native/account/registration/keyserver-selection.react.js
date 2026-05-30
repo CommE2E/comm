@@ -17,7 +17,9 @@ import {
 } from './registration-tile.react.js';
 import type { CoolOrNerdMode } from './registration-types.js';
 import CommIcon from '../../components/comm-icon.react.js';
-import PrimaryButton from '../../components/primary-button.react.js';
+import PrimaryButton, {
+  type PrimaryButtonVariant,
+} from '../../components/primary-button.react.js';
 import {
   type NavigationRoute,
   ConnectFarcasterRouteName,
@@ -100,7 +102,7 @@ function KeyserverSelection(props: Props): React.Node {
   }
 
   const versionLoadingStatus = useSelector(getVersionLoadingStatusSelector);
-  let buttonState = keyserverURL ? 'enabled' : 'disabled';
+  let buttonState: PrimaryButtonVariant = keyserverURL ? 'enabled' : 'disabled';
   if (versionLoadingStatus === 'loading') {
     buttonState = 'loading';
   }

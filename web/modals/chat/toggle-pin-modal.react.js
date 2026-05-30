@@ -10,10 +10,14 @@ import { chatMessageItemEngagementTargetMessageInfo } from 'lib/shared/chat-mess
 import { modifyItemForResultScreen } from 'lib/shared/message-utils.js';
 import type { ThreadInfo } from 'lib/types/minimally-encoded-thread-permissions-types.js';
 import { getMessageForException } from 'lib/utils/errors.js';
+import type { PinMessageAction } from 'lib/utils/pin-message-utils.js';
 import { usePinMessageAction } from 'lib/utils/pin-message-utils.js';
 
 import css from './toggle-pin-modal.css';
-import Button, { buttonThemes } from '../../components/button.react.js';
+import Button, {
+  type ButtonColor,
+  buttonThemes,
+} from '../../components/button.react.js';
 import MessageResult from '../../components/message-result.react.js';
 import LoadingIndicator from '../../loading-indicator.react.js';
 import Modal from '../modal.react.js';
@@ -21,6 +25,14 @@ import Modal from '../modal.react.js';
 type TogglePinModalProps = {
   +item: ChatMessageInfoItem,
   +threadInfo: ThreadInfo,
+};
+
+type TogglePinModalInfo = {
+  +name: string,
+  +action: PinMessageAction,
+  +confirmationText: string,
+  +buttonText: string,
+  +buttonColor: ButtonColor,
 };
 
 function TogglePinModal(props: TogglePinModalProps): React.Node {
@@ -33,7 +45,7 @@ function TogglePinModal(props: TogglePinModalProps): React.Node {
   const pinMessageAction = usePinMessageAction();
   const { addLog } = useDebugLogs();
 
-  const modalInfo = React.useMemo(() => {
+  const modalInfo: TogglePinModalInfo = React.useMemo(() => {
     if (isPinned) {
       return {
         name: 'Remove Pinned Message',
