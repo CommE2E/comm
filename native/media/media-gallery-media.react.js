@@ -31,6 +31,7 @@ import {
   AnimatedView,
   AnimatedImage,
   type AnimatedStyleObj,
+  type ViewStyle,
 } from '../types/styles.js';
 
 const animatedSpec = {

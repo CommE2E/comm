@@ -31,7 +31,7 @@ function flattenDrawerItemsData(
     const isOpen = expanded.includes(item.threadInfo.id);
     const isCommunity = threadTypeIsCommunityRoot(item.threadInfo.type);
 
-    let background = 'middle';
+    let background: 'none' | 'beginning' | 'middle' | 'end' = 'middle';
     if (isCommunity) {
       background = isOpen ? 'beginning' : 'none';
     }
