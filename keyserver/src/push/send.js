@@ -288,7 +288,7 @@ async function preparePushNotif(input: {
   const byPlatform = getDevicesByPlatform(pushUserInfo.devices);
   const firstMessageID = firstNewMessageInfo.id;
   invariant(firstMessageID, 'RawMessageInfo.id should be set on server');
-  const notificationInfo = {
+  const notificationInfo: NewMessageNotificationInfoBase = {
     source: 'new_message',
     dbID,
     userID,
@@ -1137,14 +1137,18 @@ async function prepareWNSNotification(
   return targetedNotifications;
 }
 
+type NewMessageNotificationInfoBase = {
+  +source: 'new_message',
+  +dbID: string,
+  +userID: string,
+  +threadID: string,
+  +messageID: string,
+  +collapseKey: ?string,
+};
+
 type NotificationInfo =
   | {
-      +source: 'new_message',
-      +dbID: string,
-      +userID: string,
-      +threadID: string,
-      +messageID: string,
-      +collapseKey: ?string,
+      ...NewMessageNotificationInfoBase,
       +codeVersion: number,
       +stateVersion: number,
     }

@@ -6,6 +6,7 @@ import type {
   RoleDeletionRequest,
   RoleDeletionResult,
 } from 'lib/types/thread-types.js';
+import type { UpdateData } from 'lib/types/update-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
 import { ServerError } from 'lib/utils/errors.js';
 
@@ -107,7 +108,7 @@ async function deleteRole(
 
   const time = Date.now();
 
-  const updateDatas = [];
+  const updateDatas: UpdateData[] = [];
   for (const memberInfo of serverThreadInfo.members) {
     updateDatas.push({
       type: updateTypes.UPDATE_THREAD,

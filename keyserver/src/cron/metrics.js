@@ -1,6 +1,7 @@
 // @flow
 
 import bots from 'lib/facts/bots.js';
+import type { MessageData } from 'lib/types/message-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 
 import createMessages from '../creators/message-creator.js';
@@ -70,7 +71,7 @@ async function postMetrics() {
     '```';
 
   const viewer = createScriptViewer(bots.commbot.userID);
-  const messageDatas = [
+  const messageDatas: $ReadOnlyArray<MessageData> = [
     {
       type: messageTypes.TEXT,
       threadID: metricsChannel,
