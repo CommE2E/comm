@@ -6,7 +6,11 @@ import _keyBy from 'lodash/fp/keyBy.js';
 import { Platform } from 'react-native';
 import Orientation from 'react-native-orientation-locker';
 import { createTransform } from 'redux-persist';
-import type { Transform, Persistor } from 'redux-persist/es/types.js';
+import type {
+  PersistConfig,
+  Transform,
+  Persistor,
+} from 'redux-persist/es/types.js';
 
 import {
   convertEntryStoreToNewIDSchema,
@@ -57,7 +61,10 @@ import {
   threadActivityStoreOpsHandlers,
   type ReplaceThreadActivityEntryOperation,
 } from 'lib/ops/thread-activity-store-ops.js';
-import type { ClientDBThreadStoreOperation } from 'lib/ops/thread-store-ops.js';
+import type {
+  ClientDBThreadStoreOperation,
+  ThreadStoreOperation,
+} from 'lib/ops/thread-store-ops.js';
 import { threadStoreOpsHandlers } from 'lib/ops/thread-store-ops.js';
 import {
   type ClientDBUserStoreOperation,
@@ -93,6 +100,7 @@ import {
 import { databaseIdentifier } from 'lib/types/database-identifier-types.js';
 import { dmOperationTypes } from 'lib/types/dm-ops.js';
 import { defaultCalendarQuery } from 'lib/types/entry-types.js';
+import type { ThreadHashingStatus } from 'lib/types/integrity-types.js';
 import type { EntryStore } from 'lib/types/entry-types.js';
 import { defaultCalendarFilters } from 'lib/types/filter-types.js';
 import type { KeyserverInfo } from 'lib/types/keyserver-types.js';
@@ -497,7 +505,7 @@ const legacyMigrations = {
   },
   [30]: (state: AppState) => {
     const threadInfos = state.threadStore.threadInfos;
-    const operations = [
+    const operations: ThreadStoreOperation[] = [
       {
         type: 'remove_all',
       },
@@ -902,13 +910,16 @@ const legacyMigrations = {
       },
     };
   },
-  [52]: async (state: AppState) => ({
-    ...state,
-    integrityStore: {
-      threadHashes: {},
-      threadHashingStatus: 'data_not_loaded',
-    },
-  }),
+  [52]: async (state: AppState) => {
+    const threadHashingStatus: ThreadHashingStatus = 'data_not_loaded';
+    return {
+      ...state,
+      integrityStore: {
+        threadHashes: {},
+        threadHashingStatus,
+      },
+    };
+  },
   [53]: (state: any) => {
     if (!state.userStore.inconsistencyReports) {
       return state;
@@ -1732,7 +1743,7 @@ const migrations: MigrationsManifest<NavInfo, AppState> = Object.freeze({
   }: MigrationFunction<NavInfo, AppState>),
 });
 
-const persistConfig = {
+const persistConfig: PersistConfig = {
   key: rootKey,
   storage: AsyncStorage,
   blacklist: persistBlacklist,
