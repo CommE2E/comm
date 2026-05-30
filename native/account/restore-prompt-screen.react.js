@@ -3,7 +3,11 @@
 import * as React from 'react';
 import { Text, View } from 'react-native';
 
-import type { SIWEResult } from 'lib/types/siwe-types.js';
+import {
+  SIWEMessageTypes,
+  type SIWEResult,
+  type SIWESignatureRequestData,
+} from 'lib/types/siwe-types.js';
 import { getMessageForException } from 'lib/utils/errors.js';
 
 import AuthButtonContainer from './auth-components/auth-button-container.react.js';
@@ -37,8 +41,8 @@ type Props = {
   +route: NavigationRoute<'RestorePromptScreen'>,
 };
 
-const siweSignatureRequestData = {
-  messageType: 'msg_auth',
+const siweSignatureRequestData: SIWESignatureRequestData = {
+  messageType: SIWEMessageTypes.MSG_AUTH,
 };
 
 function RestorePromptScreen(props: Props): React.Node {

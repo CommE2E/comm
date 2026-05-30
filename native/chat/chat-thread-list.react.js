@@ -399,11 +399,12 @@ function ChatThreadList(props: BaseProps): React.Node {
   const viewerID = loggedInUserInfo?.id;
   const extraData = `${viewerID || ''} ${openedSwipeableID}`;
 
-  const finalListData = React.useMemo(() => {
+  const finalListData: $ReadOnlyArray<Item> = React.useMemo(() => {
     if (partialListData.length === listData.length) {
       return partialListData;
     }
-    return [...partialListData, { type: 'loader' }];
+    const loaderItem: Item = { type: 'loader' };
+    return [...partialListData, loaderItem];
   }, [partialListData, listData.length]);
 
   const chatThreadList = React.useMemo(

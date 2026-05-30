@@ -7,6 +7,7 @@ import type {
   ResolvedClientAvatar,
   AvatarSize,
 } from 'lib/types/avatar-types.js';
+import type { AvatarMediaInfo } from 'lib/types/media-types.js';
 
 import {
   xSmallAvatarSize,
@@ -79,7 +80,7 @@ function Avatar(props: Props): React.Node {
       );
     }
 
-    let avatarMediaInfo;
+    let avatarMediaInfo: AvatarMediaInfo;
     if (avatarInfo.type === 'encrypted_image') {
       avatarMediaInfo = avatarInfo;
     } else if (avatarInfo.type === 'image') {

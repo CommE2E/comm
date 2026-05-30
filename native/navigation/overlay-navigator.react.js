@@ -154,7 +154,7 @@ const OverlayNavigator = React.memo(
     const firstRender = firstRenderRef.current;
 
     const { routes } = state;
-    const scenes = React.useMemo(
+    const scenes: $ReadOnlyArray<Scene> = React.useMemo(
       () =>
         routes.map((route, routeIndex) => {
           const descriptor = descriptors[route.key];
@@ -167,7 +167,7 @@ const OverlayNavigator = React.memo(
           if (!positions[route.key] && shouldUseLegacyAnimation) {
             positions[route.key] = makeMutable(firstRender ? 1 : 0);
           }
-          return {
+          const scene: Scene = {
             route,
             descriptor,
             context: {
@@ -179,6 +179,7 @@ const OverlayNavigator = React.memo(
               routeIndex,
             },
           };
+          return scene;
         }),
       // We don't include descriptors here because they can change on every
       // render. We know that they should only substantially change if something
@@ -190,7 +191,7 @@ const OverlayNavigator = React.memo(
     const prevScenesRef = React.useRef<?$ReadOnlyArray<Scene>>();
     const prevScenes = prevScenesRef.current;
 
-    const visibleOverlayEntryForNewScene = (scene: Scene) => {
+    const visibleOverlayEntryForNewScene = (scene: Scene): ?VisibleOverlay => {
       const { route } = scene;
       if (route.name === TabNavigatorRouteName) {
         // We don't consider the TabNavigator at the bottom to be an overlay
@@ -225,7 +226,7 @@ const OverlayNavigator = React.memo(
     const getScrollBlockingModalStatus = (
       data: $ReadOnlyArray<Scene | SceneData>,
     ) => {
-      let status = 'closed';
+      let status: ScrollBlockingModalStatus = 'closed';
       for (const scene of data) {
         if (!scrollBlockingModals.includes(scene.route.name)) {
           continue;
@@ -247,7 +248,7 @@ const OverlayNavigator = React.memo(
       );
     }, []);
 
-    const sceneDataForNewScene = (scene: Scene) => ({
+    const sceneDataForNewScene = (scene: Scene): SceneData => ({
       ...scene,
       context: {
         ...scene.context,
@@ -335,7 +336,7 @@ const OverlayNavigator = React.memo(
     // This block keeps sceneData updated when our props change. It's the
     // hook equivalent of getDerivedStateFromProps
     // https://reactjs.org/docs/hooks-faq.html#how-do-i-implement-getderivedstatefromprops
-    const updatedSceneData = { ...sceneData };
+    const updatedSceneData: { [string]: SceneData } = { ...sceneData };
     let sceneDataChanged = false;
     if (prevScenes && scenes !== prevScenes) {
       const currentKeys = new Set<string>();
@@ -482,7 +483,7 @@ const OverlayNavigator = React.memo(
     // If sceneData doesn't change,
     // it's still possible for scrollBlockingModalStatus to change via the
     // setScrollBlockingModalStatus callback we expose via context
-    let newScrollBlockingModalStatus;
+    let newScrollBlockingModalStatus: ?ScrollBlockingModalStatus;
     if (sceneDataChanged || sceneData !== prevSceneData) {
       const statusFromSceneData = getScrollBlockingModalStatus(
         values(updatedSceneData),

@@ -45,7 +45,7 @@ function EmojiAvatarCreation(props: Props): React.Node {
   }, []);
 
   const onPressSetAvatar = React.useCallback(() => {
-    const newEmojiAvatarRequest = {
+    const newEmojiAvatarRequest: UpdateUserAvatarRequest = {
       type: 'emoji',
       emoji: pendingEmoji,
       color: pendingColor,

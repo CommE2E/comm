@@ -4,6 +4,7 @@ import type {
   StackNavigationProp,
   StackNavigationHelpers,
   StackHeaderLeftButtonProps,
+  StackOptions,
 } from '@react-navigation/core';
 import { createStackNavigator } from '@react-navigation/stack';
 import * as React from 'react';
@@ -32,7 +33,7 @@ const RolesStack = createStackNavigator<
   StackNavigationHelpers<ScreenParamList>,
 >();
 
-const communityRolesScreenOptions = {
+const communityRolesScreenOptions: StackOptions = {
   headerTitle: 'Create role',
   headerLeft: (headerLeftProps: StackHeaderLeftButtonProps) => (
     <CommunityRolesHeaderLeftButton {...headerLeftProps} />
