@@ -469,7 +469,7 @@ async function fetchUpdateInfosWithRawUpdateInfos(
     if (threadIDsNeedingDetailedFetch.size === 0) {
       return undefined;
     }
-    const threadCalendarQuery = {
+    const threadCalendarQuery: CalendarQuery = {
       ...calendarQuery,
       filters: [
         ...nonThreadCalendarFilters(calendarQuery.filters),
@@ -518,7 +518,7 @@ async function fetchUpdateInfosWithRawUpdateInfos(
     userInfosResult: userInfosPromise,
   });
 
-  let threadInfos = {};
+  let threadInfos: MixedRawThreadInfos = {};
   if (viewerInfo.threadInfos) {
     threadInfos = viewerInfo.threadInfos;
   } else if (threadResult) {

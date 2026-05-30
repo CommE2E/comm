@@ -5,7 +5,10 @@ import { undirectedStatus } from 'lib/types/relationship-types.js';
 import { endScript } from './utils.js';
 import { createUndirectedRelationships } from '../creators/relationship-creators.js';
 import { dbQuery, SQL } from '../database/database.js';
-import { saveMemberships } from '../updaters/thread-permission-updaters.js';
+import {
+  saveMemberships,
+  type MembershipRowToSave,
+} from '../updaters/thread-permission-updaters.js';
 
 async function main() {
   try {
@@ -35,7 +38,7 @@ async function createMembershipsForFormerMembers() {
     )
   `);
 
-  const rowsToSave = [];
+  const rowsToSave: MembershipRowToSave[] = [];
   for (const row of result) {
     rowsToSave.push({
       operation: 'save',

@@ -26,6 +26,7 @@ import {
 import { redisMessageTypes } from 'lib/types/redis-types.js';
 import { threadPermissions } from 'lib/types/thread-permission-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
+import type { UpdateData } from 'lib/types/update-types.js';
 import { promiseAll, ignorePromiseRejections } from 'lib/utils/promises.js';
 
 import createIDs from './id-creator.js';
@@ -268,7 +269,7 @@ async function updateRepliesCount(
     ]);
 
     const time = Date.now();
-    const updates = [];
+    const updates: UpdateData[] = [];
     for (const threadID in serverThreadInfos) {
       for (const member of serverThreadInfos[threadID].members) {
         updates.push({

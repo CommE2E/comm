@@ -467,7 +467,7 @@ function parseMessageSelectionCriteria(
   }
   const threadClause = mergeOrConditions(threadConditions);
 
-  let timeFilterData;
+  let timeFilterData: TimeFilterData;
   if (globalTimeFilter) {
     timeFilterData = { timeFilter: 'ALL' };
   } else {

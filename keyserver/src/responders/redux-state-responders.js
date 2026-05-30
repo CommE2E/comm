@@ -55,6 +55,11 @@ import { setNewSession } from '../session/cookies.js';
 import { Viewer } from '../session/viewer.js';
 import { thisKeyserverID } from '../user/identity.js';
 
+type NavInfoBackup = {
+  +now?: Date,
+  +userInfos?: { +[id: string]: GlobalAccountUserInfo },
+};
+
 const excludedDataValidator: TInterface<ExcludedData> = tShape<ExcludedData>({
   userStore: t.maybe(t.Bool),
   messageStore: t.maybe(t.Bool),
@@ -82,7 +87,7 @@ async function getInitialReduxStateResponder(
 
   const initialNavInfoPromise = (async () => {
     try {
-      let backupInfo = {
+      let backupInfo: NavInfoBackup = {
         now: currentDateInTimeZone(viewer.timeZone),
       };
       // Some user ids in selectedUserList might not exist in the userInfos

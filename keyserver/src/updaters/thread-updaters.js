@@ -27,6 +27,7 @@ import {
   type ToggleMessagePinResult,
 } from 'lib/types/thread-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
+import type { UpdateData } from 'lib/types/update-types.js';
 import { ServerError } from 'lib/utils/errors.js';
 import { canToggleMessagePin } from 'lib/utils/message-pinning-utils.js';
 import { promiseAll, ignorePromiseRejections } from 'lib/utils/promises.js';
@@ -1086,7 +1087,7 @@ async function updateMessagePinForThread(
   const createUpdatesAsync = async () => {
     const { threadInfos: serverThreadInfos } = fetchServerThreadInfosResult;
     const time = Date.now();
-    const updates = [];
+    const updates: UpdateData[] = [];
     for (const member of serverThreadInfos[threadID].members) {
       updates.push({
         userID: member.id,

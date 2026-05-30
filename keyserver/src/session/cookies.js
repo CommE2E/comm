@@ -363,7 +363,7 @@ function getSessionParameterInfoFromRequestBody(
     sessionID,
     sessionIdentifierType,
     ipAddress: getRequestIPAddress(req),
-    userAgent: req.get('User-Agent'),
+    userAgent: req.get('User-Agent') || null,
   };
 }
 
@@ -384,7 +384,7 @@ async function fetchViewerForSocket(
   assertSecureRequest(req);
   const { sessionIdentification } = clientMessage.payload;
   const { sessionID } = sessionIdentification;
-  const sessionParameterInfo = {
+  const sessionParameterInfo: SessionParameterInfo = {
     isSocket: true,
     sessionID,
     sessionIdentifierType:
@@ -392,7 +392,7 @@ async function fetchViewerForSocket(
         ? sessionIdentifierTypes.BODY_SESSION_ID
         : sessionIdentifierTypes.COOKIE_ID,
     ipAddress: getRequestIPAddress(req),
-    userAgent: req.get('User-Agent'),
+    userAgent: req.get('User-Agent') || null,
   };
 
   const result = await fetchViewerFromRequestBody(
@@ -699,7 +699,7 @@ function addCookieToHomeResponse(
   }
 }
 
-function getCookieOptions(appURLFacts: AppURLFacts) {
+function getCookieOptions(appURLFacts: AppURLFacts): express$CookieOptions {
   const { baseDomain, basePath, https } = appURLFacts;
   const domainAsURL = new url.URL(baseDomain);
   return {
