@@ -98,6 +98,7 @@ import {
 import {
   type Colors,
   type IndicatorStyle,
+  type StyleSheetOf,
   useColors,
   useIndicatorStyle,
   useStyles,
@@ -167,7 +168,7 @@ type Props = {
   +loadingStatus: LoadingStatus,
   +connected: boolean,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +indicatorStyle: IndicatorStyle,
   // Redux dispatch functions
   +dispatchActionPromise: DispatchActionPromise,

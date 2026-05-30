@@ -5,7 +5,12 @@ import { View, Text, TouchableWithoutFeedback } from 'react-native';
 
 import Button from '../components/button.react.js';
 import SWMansionIcon from '../components/swmansion-icon.react.js';
-import { type Colors, useStyles, useColors } from '../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../themes/colors.js';
 
 const unboundStyles = {
   actionLinksText: {
@@ -45,7 +50,7 @@ type BaseProps = {
 type Props = {
   ...BaseProps,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
 };
 class SectionFooter extends React.PureComponent<Props> {
   render(): React.Node {

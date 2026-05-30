@@ -18,7 +18,12 @@ import { commCoreModule } from '../native-modules.js';
 import type { NavigationRoute } from '../navigation/route-names.js';
 import { CustomServerModalRouteName } from '../navigation/route-names.js';
 import { useSelector } from '../redux/redux-utils.js';
-import { useColors, useStyles, type Colors } from '../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../themes/colors.js';
 import { wipeAndExit } from '../utils/crash-utils.js';
 import { checkForMissingNatDevHostname } from '../utils/dev-hostname.js';
 import { nodeServerOptions } from '../utils/url-utils.js';
@@ -98,7 +103,7 @@ type Props = {
   +urlPrefix: string,
   +customServer: ?string,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +dispatch: Dispatch,
 };
 class DevTools extends React.PureComponent<Props> {

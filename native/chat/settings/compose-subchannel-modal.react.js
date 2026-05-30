@@ -14,7 +14,12 @@ import SWMansionIcon from '../../components/swmansion-icon.react.js';
 import type { RootNavigationProp } from '../../navigation/root-navigator.react.js';
 import type { NavigationRoute } from '../../navigation/route-names.js';
 import { ComposeSubchannelRouteName } from '../../navigation/route-names.js';
-import { type Colors, useColors, useStyles } from '../../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../../themes/colors.js';
 
 export type ComposeSubchannelModalParams = {
   +presentedFrom: string,
@@ -65,7 +70,7 @@ type BaseProps = {
 type Props = {
   ...BaseProps,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
 };
 class ComposeSubchannelModal extends React.PureComponent<Props> {
   render(): React.Node {
