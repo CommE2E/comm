@@ -25,10 +25,17 @@ type KeyserverCheckStatus =
   | { +status: 'inactive' }
   | { +status: 'loading' }
   | { +status: 'error', +error: 'generic' | 'client_version_unsupported' };
-const keyserverCheckStatusInactive = { status: 'inactive' };
-const keyserverCheckStatusLoading = { status: 'loading' };
-const keyserverCheckStatusGenericError = { status: 'error', error: 'generic' };
-const keyserverCheckStatusVersionError = {
+const keyserverCheckStatusInactive: KeyserverCheckStatus = {
+  status: 'inactive',
+};
+const keyserverCheckStatusLoading: KeyserverCheckStatus = {
+  status: 'loading',
+};
+const keyserverCheckStatusGenericError: KeyserverCheckStatus = {
+  status: 'error',
+  error: 'generic',
+};
+const keyserverCheckStatusVersionError: KeyserverCheckStatus = {
   status: 'error',
   error: 'client_version_unsupported',
 };

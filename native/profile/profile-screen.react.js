@@ -598,7 +598,7 @@ const ConnectedProfileScreen: React.ComponentType<BaseProps> = React.memo(
     const showVersionUnsupportedAlert = useShowVersionUnsupportedAlert(false);
     const legacyLogOutOptions = React.useMemo(
       () => ({
-        logOutType: 'legacy',
+        logOutType: ('legacy': 'legacy'),
         handleUseNewFlowResponse: showVersionUnsupportedAlert,
       }),
       [showVersionUnsupportedAlert],

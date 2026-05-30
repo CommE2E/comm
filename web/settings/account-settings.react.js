@@ -54,7 +54,7 @@ function AccountSettings(): React.Node {
       pushModal(<VersionUnsupportedModal />);
     };
     return {
-      logOutType: 'legacy',
+      logOutType: ('legacy': 'legacy'),
       handleUseNewFlowResponse: showVersionUnsupportedModal,
     };
   }, [pushModal]);
