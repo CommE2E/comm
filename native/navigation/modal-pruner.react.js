@@ -51,7 +51,7 @@ function collectDependencyInfo(
     presenter === null || typeof presenter === 'string',
     'presentedFrom should be a string',
   );
-  let status = 'resolved';
+  let status: DependencyInfo['status'] = 'resolved';
   if (presenter) {
     const presenterInfo = dependencyMap.get(presenter);
     if (!presenterInfo) {

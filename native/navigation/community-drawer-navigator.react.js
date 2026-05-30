@@ -3,6 +3,7 @@
 import type {
   DrawerNavigationHelpers,
   DrawerNavigationProp,
+  DrawerOptions,
 } from '@react-navigation/core';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import * as React from 'react';
@@ -49,7 +50,7 @@ function CommunityDrawerNavigator(props: Props): React.Node {
   );
 
   const { width: screenWidth } = useWindowDimensions();
-  const screenOptions = React.useMemo(
+  const screenOptions: DrawerOptions = React.useMemo(
     () => ({
       drawerStyle: { ...styles.drawerStyle },
       headerShown: false,

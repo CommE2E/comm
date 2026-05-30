@@ -253,6 +253,21 @@ type ChatSettingsItem =
       +relationshipButton: RelationshipButton,
     };
 
+type ActionButton =
+  | {
+      +itemType: 'promoteSidebar' | 'leaveThread' | 'deleteThread' | 'refresh',
+      +key: string,
+      +threadInfo: ResolvedThreadInfo,
+      +navigate: ThreadSettingsNavigate,
+    }
+  | {
+      +itemType: 'editRelationship',
+      +key: string,
+      +threadInfo: ResolvedThreadInfo,
+      +navigate: ThreadSettingsNavigate,
+      +relationshipButton: RelationshipButton,
+    };
+
 const unboundStyles = {
   container: {
     backgroundColor: 'panelBackground',
@@ -761,7 +776,7 @@ class ThreadSettings extends React.PureComponent<Props, State> {
         canLeaveThread: boolean,
         canDeleteThread: boolean,
       ) => {
-        const buttons = [];
+        const buttons: ActionButton[] = [];
 
         const supportsThreadRefreshing =
           threadSpecs[threadInfo.type].protocol().supportsThreadRefreshing;

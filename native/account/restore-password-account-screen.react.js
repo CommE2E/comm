@@ -167,7 +167,7 @@ function RestorePasswordAccountScreen(props: Props): React.Node {
 
   usePreventUserFromLeavingScreen(isProcessing);
 
-  let restoreButtonVariant = 'loading';
+  let restoreButtonVariant: 'enabled' | 'disabled' | 'loading' = 'loading';
   if (!isProcessing) {
     restoreButtonVariant = areCredentialsPresent ? 'enabled' : 'disabled';
   }

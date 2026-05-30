@@ -9,7 +9,10 @@ import sleep from 'lib/utils/sleep.js';
 import type { AuthNavigationProp } from './auth-navigator.react.js';
 import { RegistrationContext } from './registration-context.js';
 import RegistrationTextInput from './registration-text-input.react.js';
-import type { CoolOrNerdMode } from './registration-types.js';
+import type {
+  CoolOrNerdMode,
+  UsernameAccountSelection,
+} from './registration-types.js';
 import PrimaryButton from '../../components/primary-button.react.js';
 import {
   type NavigationRoute,
@@ -80,13 +83,14 @@ function PasswordSelection(props: Props): React.Node {
     }
 
     const { username, ...rest } = userSelections;
+    const accountSelection: UsernameAccountSelection = {
+      accountType: 'username',
+      username,
+      password,
+    };
     const newUserSelections = {
       ...rest,
-      accountSelection: {
-        accountType: 'username',
-        username,
-        password,
-      },
+      accountSelection,
     };
     setCachedSelections(oldUserSelections => ({
       ...oldUserSelections,

@@ -34,7 +34,7 @@ function useGetEthereumAccountFromSIWEResult(): (
         avatarURI = await ensCache.getAvatarURIForAddress(result.address);
       }
 
-      const ethereumAccount = {
+      const ethereumAccount: EthereumAccountSelection = {
         accountType: 'ethereum',
         ...result,
         avatarURI,
