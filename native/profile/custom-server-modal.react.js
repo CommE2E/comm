@@ -17,7 +17,7 @@ import TextInput from '../components/text-input.react.js';
 import type { RootNavigationProp } from '../navigation/root-navigator.react.js';
 import type { NavigationRoute } from '../navigation/route-names.js';
 import { useSelector } from '../redux/redux-utils.js';
-import { useStyles } from '../themes/colors.js';
+import { type StyleSheetOf, useStyles } from '../themes/colors.js';
 
 export type CustomServerModalParams = {
   +presentedFrom: string,
@@ -62,7 +62,7 @@ type Props = {
   ...BaseProps,
   +urlPrefix: string,
   +customServer: ?string,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +dispatch: Dispatch,
 };
 type State = {
