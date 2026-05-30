@@ -1,6 +1,9 @@
 // @flow
 
 import type {
+  ThreadPermissionInfo,
+} from 'lib/types/thread-permission-types.js';
+import type {
   LegacyRawThreadInfo,
   LegacyMemberInfo,
   LegacyThreadCurrentUserInfo,
@@ -27,9 +30,13 @@ function addManagePinsThreadPermissionToUser<
     member.role && threadInfo.roles[member.role].name === adminRoleName;
   let newPermissionsForMember;
   if (isAdmin) {
+    const threadPermissionInfo: ThreadPermissionInfo = {
+      value: true,
+      source: threadID,
+    };
     newPermissionsForMember = {
       ...member.permissions,
-      manage_pins: { value: true, source: threadID },
+      manage_pins: threadPermissionInfo,
     };
   }
 
