@@ -115,6 +115,7 @@ import { useSelector } from '../../redux/redux-utils.js';
 import type { AppState } from '../../redux/state-types.js';
 import {
   type IndicatorStyle,
+  type StyleSheetOf,
   useIndicatorStyle,
   useStyles,
 } from '../../themes/colors.js';
@@ -282,7 +283,7 @@ type Props = {
   +parentThreadInfo: ?ResolvedThreadInfo,
   +childThreadInfos: ?$ReadOnlyArray<ResolvedThreadInfo>,
   +somethingIsSaving: boolean,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +indicatorStyle: IndicatorStyle,
   // withOverlayContext
   +overlayContext: ?OverlayContextType,
@@ -754,7 +755,7 @@ class ThreadSettings extends React.PureComponent<Props, State> {
         threadInfo: ResolvedThreadInfo,
         parentThreadInfo: ?ResolvedThreadInfo,
         navigate: ThreadSettingsNavigate,
-        styles: $ReadOnly<typeof unboundStyles>,
+        styles: StyleSheetOf<typeof unboundStyles>,
         userInfos: UserInfos,
         viewerID: ?string,
         canLeaveThread: boolean,

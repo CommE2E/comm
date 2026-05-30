@@ -33,7 +33,12 @@ import EditSettingButton from '../../components/edit-setting-button.react.js';
 import SWMansionIcon from '../../components/swmansion-icon.react.js';
 import TextInput from '../../components/text-input.react.js';
 import { useSelector } from '../../redux/redux-utils.js';
-import { type Colors, useColors, useStyles } from '../../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../../themes/colors.js';
 import type {
   TextInputContentSizeChangeEvent,
   LayoutChangeEvent,
@@ -96,7 +101,7 @@ type Props = {
   // Redux state
   +loadingStatus: LoadingStatus,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   // Redux dispatch functions
   +dispatchActionPromise: DispatchActionPromise,
   // async functions that hit server APIs

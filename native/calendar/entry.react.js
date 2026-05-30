@@ -80,7 +80,7 @@ import {
 import { NavContext } from '../navigation/navigation-context.js';
 import { ThreadPickerModalRouteName } from '../navigation/route-names.js';
 import { useSelector } from '../redux/redux-utils.js';
-import { colors, useStyles } from '../themes/colors.js';
+import { colors, type StyleSheetOf, useStyles } from '../themes/colors.js';
 import type {
   LayoutChangeEvent,
   ViewStyleObj,
@@ -205,7 +205,7 @@ type Props = {
   // Redux state
   +calendarQuery: () => CalendarQuery,
   +online: boolean,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   // Nav state
   +threadPickerActive: boolean,
   +navigateToThread: (params: MessageListParams) => void,

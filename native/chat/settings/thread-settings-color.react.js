@@ -13,7 +13,12 @@ import ColorSplotch from '../../components/color-splotch.react.js';
 import EditSettingButton from '../../components/edit-setting-button.react.js';
 import { ColorSelectorModalRouteName } from '../../navigation/route-names.js';
 import { useSelector } from '../../redux/redux-utils.js';
-import { type Colors, useColors, useStyles } from '../../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../../themes/colors.js';
 
 const unboundStyles = {
   colorLine: {
@@ -50,7 +55,7 @@ type Props = {
   // Redux state
   +loadingStatus: LoadingStatus,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
 };
 class ThreadSettingsColor extends React.PureComponent<Props> {
   render(): React.Node {
