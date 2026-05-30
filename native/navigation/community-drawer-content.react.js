@@ -39,6 +39,7 @@ import { useNavigateToThread } from '../chat/message-list-types.js';
 import SWMansionIcon from '../components/swmansion-icon.react.js';
 import { useSelector } from '../redux/redux-utils.js';
 import { useStyles } from '../themes/colors.js';
+import type { TextStyle } from '../types/styles.js';
 import Alert from '../utils/alert.js';
 import { showCommunityDirectory } from '../utils/directory-utils.js';
 import {
@@ -117,7 +118,7 @@ function CommunityDrawerContent(): React.Node {
   );
 
   const labelStylesObj = useStyles(labelUnboundStyles);
-  const labelStyles = React.useMemo(
+  const labelStyles: $ReadOnlyArray<TextStyle> = React.useMemo(
     () => [
       labelStylesObj.level0Label,
       labelStylesObj.level1Label,

@@ -8,7 +8,12 @@ import type { LoadingStatus } from 'lib/types/loading-types.js';
 import type { ThreadInfo } from 'lib/types/minimally-encoded-thread-permissions-types.js';
 
 import Button from '../../components/button.react.js';
-import { type Colors, useColors, useStyles } from '../../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../../themes/colors.js';
 import type { ViewStyleObj } from '../../types/react-native.js';
 import type { ViewStyle } from '../../types/styles.js';
 import { unknownErrorAlertDetails } from '../../utils/alert-messages.js';
@@ -39,7 +44,7 @@ type Props = {
   ...BaseProps,
   +loadingStatus: LoadingStatus,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +promoteSidebar: () => mixed,
 };
 class ThreadSettingsPromoteSidebar extends React.PureComponent<Props> {

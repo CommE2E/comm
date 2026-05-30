@@ -54,7 +54,12 @@ import {
 } from '../navigation/route-names.js';
 import { useHeaderHeight } from '../navigation/use-header-height.react.js';
 import { useSelector } from '../redux/redux-utils.js';
-import { type Colors, useColors, useStyles } from '../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../themes/colors.js';
 import type { ChatMessageItemWithHeight } from '../types/chat-types.js';
 
 const unboundStyles = {
@@ -62,7 +67,6 @@ const unboundStyles = {
     backgroundColor: 'panelForeground',
     height: 30,
     flexDirection: 'row',
-    textAlign: 'center',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -106,7 +110,7 @@ type Props = {
   +genesisThreadInfo: ?ThreadInfo,
   +messageListData: ?$ReadOnlyArray<NativeChatMessageItem>,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   // withOverlayContext
   +overlayContext: ?OverlayContextType,
   +measureMessages: MessagesMeasurer,

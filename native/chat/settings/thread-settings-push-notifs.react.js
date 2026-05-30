@@ -15,7 +15,7 @@ import SWMansionIcon from '../../components/swmansion-icon.react.js';
 import { ThreadSettingsNotificationsRouteName } from '../../navigation/route-names.js';
 import { CommAndroidNotifications } from '../../push/android.js';
 import { useSelector } from '../../redux/redux-utils.js';
-import { useStyles } from '../../themes/colors.js';
+import { type StyleSheetOf, useStyles } from '../../themes/colors.js';
 import type { ViewStyleObj } from '../../types/react-native.js';
 import Alert from '../../utils/alert.js';
 
@@ -41,7 +41,7 @@ type BaseProps = {
 type Props = {
   ...BaseProps,
   // Redux state
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +hasPushPermissions: boolean,
 };
 class ThreadSettingsPushNotifs extends React.PureComponent<Props> {

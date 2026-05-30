@@ -1,7 +1,11 @@
 // @flow
 
 import * as React from 'react';
-import { StyleSheet } from 'react-native';
+import type {
+  ____ImageStyle_Internal,
+  ____TextStyle_Internal,
+  ____ViewStyle_Internal,
+} from 'react-native/Libraries/StyleSheet/StyleSheetTypes.js';
 import { createSelector } from 'reselect';
 
 import type { GlobalTheme } from 'lib/types/theme-types.js';
@@ -399,34 +403,80 @@ for (const theme of Object.keys(colors)) {
   }
 }
 
-type Styles = { [name: string]: { +[field: string]: mixed } };
+type Style = { +[string]: mixed, ... };
+type Styles = { +[name: string]: Style, ... };
+type MutableStyle = { [string]: mixed, ... };
+type ColorMap = { +[string]: string | number, ... };
+type ReactNativeStyle = $ReadOnly<Partial<____ViewStyle_Internal>> &
+  $ReadOnly<Partial<____TextStyle_Internal>> &
+  $ReadOnly<Partial<____ImageStyle_Internal>>;
 
-export type StyleSheetOf<S: Styles> = $ReadOnly<{ [$Keys<S>]: any }>;
+type ColorStyleField =
+  | 'backgroundColor'
+  | 'borderBlockColor'
+  | 'borderBlockEndColor'
+  | 'borderBlockStartColor'
+  | 'borderBottomColor'
+  | 'borderColor'
+  | 'borderEndColor'
+  | 'borderLeftColor'
+  | 'borderRightColor'
+  | 'borderStartColor'
+  | 'borderTopColor'
+  | 'color'
+  | 'outlineColor'
+  | 'overlayColor'
+  | 'shadowColor'
+  | 'textDecorationColor'
+  | 'textShadowColor'
+  | 'tintColor';
+
+type NumberStyleField = 'opacity';
+
+type ResolvedStyleValue<K, V> = K extends ColorStyleField
+  ? V extends string
+    ? string
+    : V
+  : K extends NumberStyleField
+    ? V extends string
+      ? number
+      : V
+    : V extends string
+      ? K extends $Keys<ReactNativeStyle>
+        ? ReactNativeStyle[K]
+        : V
+      : V;
+
+type ResolvedStyle<S: Style> = $ReadOnly<{
+  [K in keyof S]: ResolvedStyleValue<K, S[K]>,
+}>;
+
+export type StyleSheetOf<S: Styles> = $ReadOnly<{
+  [K in keyof S]: ResolvedStyle<S[K]>,
+}>;
 
 function stylesFromColors<IS: Styles>(
   obj: IS,
-  themeColors: Colors,
+  themeColors: ColorMap,
 ): StyleSheetOf<IS> {
-  const result: Styles = {};
+  const result: { [K in keyof IS]: ResolvedStyle<IS[K]> } = { ...obj };
   for (const key in obj) {
     const style = obj[key];
-    const filledInStyle = { ...style };
-    for (const [styleKey, styleValue] of entries(style)) {
+    const filledInStyle: MutableStyle = { ...style };
+    for (const [styleKey, styleValue] of entries(filledInStyle)) {
       if (typeof styleValue !== 'string') {
         continue;
       }
       if (magicStrings.has(styleValue)) {
-        // $FlowIgnore[invalid-computed-prop]
         const mapped = themeColors[styleValue];
-        if (mapped) {
+        if (mapped !== undefined) {
           filledInStyle[styleKey] = mapped;
         }
       }
     }
     result[key] = filledInStyle;
   }
-  // $FlowIgnore[incompatible-call]
-  return StyleSheet.create(result);
+  return result;
 }
 
 function styleSelector<IS: Styles>(

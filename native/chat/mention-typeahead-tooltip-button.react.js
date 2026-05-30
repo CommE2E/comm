@@ -52,9 +52,7 @@ const unboundStyles = {
   button: {
     alignItems: 'center',
     flexDirection: 'row',
-    innerHeight: 24,
     padding: 8,
-    color: 'typeaheadTooltipText',
   },
   buttonLabel: {
     color: 'typeaheadTooltipText',

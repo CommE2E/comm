@@ -84,7 +84,6 @@ const unboundStyles = {
     color: 'panelForegroundLabel',
     fontSize: 16,
     fontWeight: '400',
-    placeholderTextColor: 'panelInputSecondaryForeground',
     marginHorizontal: 8,
     marginVertical: 6,
   },

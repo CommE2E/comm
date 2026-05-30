@@ -5,6 +5,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 import CommIcon from '../components/comm-icon.react.js';
 import { useColors, useStyles } from '../themes/colors.js';
+import type { ViewStyle } from '../types/styles.js';
 
 type InputType = 'radio' | 'checkbox';
 
@@ -56,7 +57,7 @@ function EnumSettingsOption(props: EnumSettingsOptionProps): React.Node {
   }, [description, styles.enumInfoDescription]);
 
   const enumInputStyles = React.useMemo(() => {
-    const style: Array<$Values<typeof styles>> = [styles.enumInput];
+    const style: Array<ViewStyle> = [styles.enumInput];
 
     if (disabled) {
       style.push(styles.disabled);
@@ -70,7 +71,7 @@ function EnumSettingsOption(props: EnumSettingsOptionProps): React.Node {
   }, [disabled, styles, type]);
 
   const enumInputFilledStyles = React.useMemo(() => {
-    const style: Array<$Values<typeof styles>> = [styles.enumInputFill];
+    const style: Array<ViewStyle> = [styles.enumInputFill];
 
     if (type === 'radio') {
       style.push(styles.radioFill);
@@ -87,7 +88,7 @@ function EnumSettingsOption(props: EnumSettingsOptionProps): React.Node {
   );
 
   const touchableContainerStyle = React.useMemo(() => {
-    const style: Array<$Values<typeof styles>> = [styles.touchableContainer];
+    const style: Array<ViewStyle> = [styles.touchableContainer];
 
     if (enumValue) {
       style.push(styles.touchableContainerSelected);
