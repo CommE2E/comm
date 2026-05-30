@@ -18,7 +18,7 @@ import textMessageSendFailed from './text-message-send-failed.js';
 import Button from '../components/button.react.js';
 import { type InputState, InputStateContext } from '../input/input-state.js';
 import { useSelector } from '../redux/redux-utils.js';
-import { useStyles } from '../themes/colors.js';
+import { type StyleSheetOf, useStyles } from '../themes/colors.js';
 import type { ChatComposedMessageInfoItemWithHeight } from '../types/chat-types.js';
 import type { ViewStyleObj } from '../types/react-native.js';
 
@@ -47,7 +47,7 @@ type BaseProps = {
 type Props = {
   ...BaseProps,
   +rawMessageInfo: ?RawComposableMessageInfo,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +inputState: ?InputState,
   +parentThreadInfo: ?ThreadInfo,
 };

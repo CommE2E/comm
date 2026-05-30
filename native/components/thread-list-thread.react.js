@@ -11,7 +11,12 @@ import { useResolvedThreadInfo } from 'lib/utils/entity-helpers.js';
 import Button from './button.react.js';
 import SingleLine from './single-line.react.js';
 import ThreadAvatar from '../avatars/thread-avatar.react.js';
-import { type Colors, useColors, useStyles } from '../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../themes/colors.js';
 import type { ViewStyleObj } from '../types/react-native.js';
 import type { TextStyle, ViewStyle } from '../types/styles.js';
 
@@ -43,7 +48,7 @@ type Props = {
   ...SharedProps,
   +threadInfo: ResolvedThreadInfo,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
 };
 class ThreadListThread extends React.PureComponent<Props> {
   render(): React.Node {

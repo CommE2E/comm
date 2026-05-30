@@ -185,7 +185,7 @@ const unboundStyles = {
   },
   rolePanelCountEntryContainer: {
     marginRight: 40,
-    alignItmes: 'flex-end',
+    alignItems: 'flex-end',
   },
   rolePanelCountEntry: {
     color: 'panelForegroundLabel',

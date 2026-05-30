@@ -22,6 +22,7 @@ import { useSelector } from '../redux/redux-utils.js';
 import { useStyles } from '../themes/colors.js';
 import { useTooltipActions } from '../tooltip/tooltip-hooks.js';
 import type { TooltipRoute } from '../tooltip/tooltip.react.js';
+import type { ViewStyleObj } from '../types/react-native.js';
 import {
   AnimatedView,
   type WritableAnimatedStyleObj,
@@ -124,16 +125,36 @@ function ReactionSelectionPopover<RouteName: $Keys<TooltipModalParamList>>(
 
   const styles = useStyles(unboundStyles);
 
+  const popoverPositionStyle: ViewStyleObj = React.useMemo(() => {
+    const { left, right, bottom, top } = popoverContainerStyle;
+    if (left !== undefined) {
+      if (bottom !== undefined) {
+        return { position: 'absolute', left, bottom };
+      }
+      invariant(
+        top !== undefined,
+        'top should be set when bottom is not set',
+      );
+      return { position: 'absolute', left, top };
+    }
+
+    invariant(right !== undefined, 'right should be set when left is not set');
+    if (bottom !== undefined) {
+      return { position: 'absolute', right, bottom };
+    }
+
+    invariant(top !== undefined, 'top should be set when bottom is not set');
+    return { position: 'absolute', right, top };
+  }, [popoverContainerStyle]);
+
   const containerStyle = React.useMemo(
     () => [
-      {
-        ...styles.reactionSelectionPopoverContainer,
-        ...popoverContainerStyle,
-      },
+      styles.reactionSelectionPopoverContainer,
+      popoverPositionStyle,
       animationStyle,
     ],
     [
-      popoverContainerStyle,
+      popoverPositionStyle,
       styles.reactionSelectionPopoverContainer,
       animationStyle,
     ],

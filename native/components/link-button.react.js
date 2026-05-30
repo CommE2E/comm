@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Text } from 'react-native';
 
 import Button from './button.react.js';
-import { useStyles } from '../themes/colors.js';
+import { type StyleSheetOf, useStyles } from '../themes/colors.js';
 import type { ViewStyle } from '../types/styles.js';
 
 const unboundStyles = {
@@ -26,7 +26,7 @@ type BaseProps = {
 };
 type Props = {
   ...BaseProps,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
 };
 class LinkButton extends React.PureComponent<Props> {
   render(): React.Node {
