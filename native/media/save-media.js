@@ -89,7 +89,7 @@ function useIntentionalSaveMedia(): IntentionalSaveMedia {
         void invalidTokenLogOut('save_media');
         return;
       } else if (result.reason === 'save_unsupported') {
-        const os = Platform.select({
+        const os = Platform.select<string>({
           ios: 'iOS',
           android: 'Android',
           default: Platform.OS,

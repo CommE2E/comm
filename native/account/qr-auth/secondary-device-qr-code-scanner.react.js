@@ -10,6 +10,7 @@ import {
   useCameraPermission,
   useCameraDevice,
   type Code,
+  type CodeType,
 } from 'react-native-vision-camera';
 
 import { useCheckIfPrimaryDevice } from 'lib/hooks/primary-device-hooks.js';
@@ -28,7 +29,7 @@ import { deviceIsEmulator } from '../../utils/url-utils.js';
 import AuthContainer from '../auth-components/auth-container.react.js';
 import AuthContentContainer from '../auth-components/auth-content-container.react.js';
 
-const barCodeTypes = ['qr'];
+const barCodeTypes: CodeType[] = ['qr'];
 
 type Props = {
   +navigation: QRAuthNavigationProp<'SecondaryDeviceQRCodeScanner'>,

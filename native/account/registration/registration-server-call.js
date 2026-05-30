@@ -79,7 +79,7 @@ type CurrentStep =
       +reject: Error => void,
     };
 
-const inactiveStep = { step: 'inactive' };
+const inactiveStep: CurrentStep = { step: 'inactive' };
 
 function useRegistrationServerCall(): RegistrationServerCallInput => Promise<void> {
   const [currentStep, setCurrentStep] =

@@ -16,6 +16,15 @@ import { getMessageForException } from 'lib/utils/errors.js';
 import { createDefaultHTTPRequestHeaders } from 'lib/utils/services-utils.js';
 import { assertWithValidator } from 'lib/utils/validation-utils.js';
 
+type FileSystemUploadOptions = {
+  +uploadType: mixed,
+  +fieldName: string,
+  +httpMethod: string,
+  +parameters: { +blob_hash: string },
+  +headers: ?{ [string]: string },
+  +mimeType?: string,
+};
+
 const blobServiceUploadHandler: BlobServiceUploadHandler = async (
   url,
   method,
@@ -36,7 +45,7 @@ const blobServiceUploadHandler: BlobServiceUploadHandler = async (
   }
 
   const headers = authMetadata && createDefaultHTTPRequestHeaders(authMetadata);
-  let uploadOptions = {
+  let uploadOptions: FileSystemUploadOptions = {
     uploadType: FileSystem.FileSystemUploadType.MULTIPART,
     fieldName: 'blob_data',
     httpMethod: method,

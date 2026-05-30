@@ -3,6 +3,7 @@
 import type {
   StackNavigationHelpers,
   StackNavigationProp,
+  StackOptions,
 } from '@react-navigation/core';
 import { createStackNavigator } from '@react-navigation/stack';
 import * as React from 'react';
@@ -36,7 +37,7 @@ const InviteLinksStack = createStackNavigator<
   StackNavigationHelpers<ScreenParamList>,
 >();
 
-const viewInviteLinksOptions = {
+const viewInviteLinksOptions: StackOptions = {
   headerTitle: 'Invite link',
   headerLeft: ViewInviteLinksHeaderLeftButton,
   headerBackImage: () => null,

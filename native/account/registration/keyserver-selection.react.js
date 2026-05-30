@@ -61,7 +61,7 @@ function KeyserverSelection(props: Props): React.Node {
   const customKeyserverTextInputRef =
     React.useRef<?React.ElementRef<typeof TextInput>>();
 
-  let initialSelection;
+  let initialSelection: ?Selection;
   if (initialKeyserverURL === defaultURLPrefix) {
     initialSelection = 'ashoat';
   } else if (initialKeyserverURL) {

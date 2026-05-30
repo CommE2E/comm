@@ -5,6 +5,7 @@ import type {
   StackNavigationHelpers,
   StackHeaderProps,
   StackHeaderLeftButtonProps,
+  StackOptions,
 } from '@react-navigation/core';
 import { createStackNavigator } from '@react-navigation/stack';
 import * as React from 'react';
@@ -66,11 +67,11 @@ const emojiAvatarCreationOptions = {
 };
 const editPasswordOptions = { headerTitle: 'Change password' };
 const deleteAccountOptions = { headerTitle: 'Delete account' };
-const linkedDevicesOptions = {
+const linkedDevicesOptions: StackOptions = {
   headerTitle: 'Linked devices',
   headerRight: () => <LinkedDevicesHeaderRightButton />,
 };
-const keyserverSelectionListOptions = {
+const keyserverSelectionListOptions: StackOptions = {
   headerTitle: 'Keyservers',
   headerRight: () => <KeyserverSelectionListHeaderRightButton />,
 };

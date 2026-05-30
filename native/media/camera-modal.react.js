@@ -65,6 +65,8 @@ const ReanimatedCamera = Reanimated.createAnimatedComponent(Camera);
 
 const maxZoom = 16;
 
+type FlashMode = 'off' | 'on' | 'auto';
+
 const stagingModeAnimationConfig = {
   duration: 150,
   easing: ReanimatedEasing.inOut(ReanimatedEasing.ease),
@@ -286,7 +288,7 @@ const CameraModal: React.ComponentType<Props> = React.memo(function CameraModal(
     };
   }, []);
 
-  const [flashMode, setFlashMode] = React.useState('off');
+  const [flashMode, setFlashMode] = React.useState<FlashMode>('off');
 
   const changeFlashMode = React.useCallback(() => {
     setFlashMode(prevFlashMode => {
@@ -391,7 +393,7 @@ const CameraModal: React.ComponentType<Props> = React.memo(function CameraModal(
     );
 
     const now = Date.now();
-    const nextPendingPhotoCapture = {
+    const nextPendingPhotoCapture: PhotoCapture = {
       step: 'photo_capture',
       // If you want to consume this file (e.g. for displaying it in an <Image> component), you might have to add the file:// prefix.
       // https://react-native-vision-camera.com/docs/api/interfaces/PhotoFile#path
@@ -892,6 +894,9 @@ const CameraModal: React.ComponentType<Props> = React.memo(function CameraModal(
     );
   }
 
+  const torchMode: 'off' | 'on' =
+    flashMode === 'auto' ? 'off' : flashMode;
+
   const camera = hasPermission ? (
     <ReanimatedCamera
       style={StyleSheet.absoluteFill}
@@ -900,7 +905,7 @@ const CameraModal: React.ComponentType<Props> = React.memo(function CameraModal(
       isActive
       animatedProps={animatedProps}
       photo
-      torch={flashMode === 'auto' ? 'off' : flashMode}
+      torch={torchMode}
       maxZoom={maxZoom}
     />
   ) : null;

@@ -4,6 +4,7 @@ import type {
   StackHeaderLeftButtonProps,
   StackNavigationHelpers,
   StackNavigationProp,
+  StackOptions,
 } from '@react-navigation/core';
 import { createStackNavigator } from '@react-navigation/stack';
 import * as React from 'react';
@@ -57,7 +58,7 @@ const screenOptions = {
 const headerCloseLeftButtonStyle = {
   paddingLeft: 10,
 };
-const secondaryDeviceQRCodeScannerOptions = {
+const secondaryDeviceQRCodeScannerOptions: StackOptions = {
   headerTitle: deviceIsEmulator ? 'Link device' : '',
   headerBackTitleVisible: false,
   headerLeft: (headerLeftProps: StackHeaderLeftButtonProps) => (
