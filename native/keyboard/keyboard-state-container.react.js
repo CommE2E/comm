@@ -1,12 +1,9 @@
 // @flow
 
-import * as MediaLibrary from 'expo-media-library';
 import * as React from 'react';
-import { Platform } from 'react-native';
-import { KeyboardUtils } from 'react-native-keyboard-input';
+import { KeyboardController } from 'react-native-keyboard-controller';
 
 import type { ThreadInfo } from 'lib/types/minimally-encoded-thread-permissions-types.js';
-import sleep from 'lib/utils/sleep.js';
 
 import KeyboardInputHost from './keyboard-input-host.react.js';
 import { KeyboardContext } from './keyboard-state.js';
@@ -15,8 +12,6 @@ import {
   addKeyboardShowListener,
   removeKeyboardListener,
 } from './keyboard.js';
-import { tabBarAnimationDuration } from '../navigation/tab-bar.react.js';
-import { waitForInteractions } from '../utils/timers.js';
 
 type Props = {
   +children: React.Node,
@@ -25,14 +20,12 @@ type State = {
   +systemKeyboardShowing: boolean,
   +mediaGalleryOpen: boolean,
   +mediaGalleryThread: ?ThreadInfo,
-  +renderKeyboardInputHost: boolean,
 };
 class KeyboardStateContainer extends React.PureComponent<Props, State> {
   state: State = {
     systemKeyboardShowing: false,
     mediaGalleryOpen: false,
     mediaGalleryThread: null,
-    renderKeyboardInputHost: false,
   };
   keyboardShowListener: ?Object;
   keyboardDismissListener: ?Object;
@@ -42,7 +35,11 @@ class KeyboardStateContainer extends React.PureComponent<Props, State> {
   };
 
   keyboardDismiss: () => void = () => {
-    this.setState({ systemKeyboardShowing: false });
+    this.setState({
+      systemKeyboardShowing: false,
+      mediaGalleryOpen: false,
+      mediaGalleryThread: null,
+    });
   };
 
   componentDidMount() {
@@ -63,30 +60,8 @@ class KeyboardStateContainer extends React.PureComponent<Props, State> {
     }
   }
 
-  componentDidUpdate(prevProps: Props, prevState: State) {
-    if (Platform.OS !== 'android') {
-      return;
-    }
-    if (this.state.mediaGalleryOpen && !prevState.mediaGalleryOpen) {
-      void (async () => {
-        if (Platform.OS === 'android') {
-          // The promise returned from MediaLibrary.requestPermissionsAsync
-          // never resolves on Android if it's invoked from
-          // MediaGalleryKeyboard, which runs in a special environment via
-          // react-native-keyboard-input. To get around this, we invoke it
-          // here, and then use MediaLibrary.getPermissionsAsync in
-          // MediaGalleryKeyboard
-          void MediaLibrary.requestPermissionsAsync();
-        }
-        await sleep(tabBarAnimationDuration);
-        await waitForInteractions();
-        this.setState({ renderKeyboardInputHost: true });
-      })();
-    }
-  }
-
   dismissKeyboard: () => void = () => {
-    KeyboardUtils.dismiss();
+    KeyboardController.dismiss();
     this.hideMediaGallery();
   };
 
@@ -114,7 +89,6 @@ class KeyboardStateContainer extends React.PureComponent<Props, State> {
     this.setState({
       mediaGalleryOpen: false,
       mediaGalleryThread: null,
-      renderKeyboardInputHost: false,
     });
   };
 
@@ -122,8 +96,7 @@ class KeyboardStateContainer extends React.PureComponent<Props, State> {
     this.state.mediaGalleryThread;
 
   render(): React.Node {
-    const { systemKeyboardShowing, mediaGalleryOpen, renderKeyboardInputHost } =
-      this.state;
+    const { systemKeyboardShowing, mediaGalleryOpen } = this.state;
     const {
       keyboardShowing,
       dismissKeyboard,
@@ -142,13 +115,10 @@ class KeyboardStateContainer extends React.PureComponent<Props, State> {
       hideMediaGallery,
       getMediaGalleryThread,
     };
-    const keyboardInputHost = renderKeyboardInputHost ? (
-      <KeyboardInputHost />
-    ) : null;
     return (
       <KeyboardContext.Provider value={keyboardState}>
         {this.props.children}
-        {keyboardInputHost}
+        <KeyboardInputHost />
       </KeyboardContext.Provider>
     );
   }
