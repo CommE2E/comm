@@ -16,6 +16,7 @@ import { createTagInput } from '../components/tag-input.react.js';
 import UserList from '../components/user-list.react.js';
 import { useSelector } from '../redux/redux-utils.js';
 import { useStyles } from '../themes/colors.js';
+import type { ViewStyle } from '../types/styles.js';
 
 const TagInput = createTagInput<SelectedUserInfo>();
 
@@ -117,7 +118,8 @@ const MessageListThreadSearch: React.ComponentType<Props> = React.memo(
 
     let separator = null;
     let userList = null;
-    let userSelectionAdditionalStyles = styles.userSelectionLimitedHeight;
+    let userSelectionAdditionalStyles: ?ViewStyle =
+      styles.userSelectionLimitedHeight;
     const userListItemsWithENSNames = useResolvableNames(userListItems);
     if (isSearchResultVisible) {
       userList = (

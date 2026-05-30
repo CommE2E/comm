@@ -13,6 +13,7 @@ import Search from './search.react.js';
 import ThreadListThread from './thread-list-thread.react.js';
 import {
   type IndicatorStyle,
+  type StyleSheetOf,
   useIndicatorStyle,
   useStyles,
 } from '../themes/colors.js';
@@ -35,7 +36,7 @@ type BaseProps = {
 type Props = {
   ...BaseProps,
   // Redux state
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +indicatorStyle: IndicatorStyle,
 };
 type State = {

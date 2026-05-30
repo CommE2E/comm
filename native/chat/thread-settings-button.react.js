@@ -8,7 +8,7 @@ import type { ChatNavigationProp } from './chat.react.js';
 import Button from '../components/button.react.js';
 import SWMansionIcon from '../components/swmansion-icon.react.js';
 import { ThreadSettingsRouteName } from '../navigation/route-names.js';
-import { useStyles } from '../themes/colors.js';
+import { type StyleSheetOf, useStyles } from '../themes/colors.js';
 
 const unboundStyles = {
   button: {
@@ -23,7 +23,7 @@ type BaseProps = {
 };
 type Props = {
   ...BaseProps,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
 };
 
 class ThreadSettingsButton extends React.PureComponent<Props> {
