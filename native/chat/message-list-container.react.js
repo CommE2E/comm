@@ -1,11 +1,10 @@
 // @flow
 
 import Icon from '@expo/vector-icons/FontAwesome5.js';
-import { useNavigationState } from '@react-navigation/native';
+import { useIsFocused, useNavigationState } from '@react-navigation/native';
 import invariant from 'invariant';
 import * as React from 'react';
 import { Text, View } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { useProtocolSelection } from 'lib/contexts/protocol-selection-context.js';
 import genesis from 'lib/facts/genesis.js';
@@ -43,6 +42,7 @@ import RelationshipPrompt from './relationship-prompt.react.js';
 import ContentLoading from '../components/content-loading.react.js';
 import SelectProtocolDropdown from '../components/select-protocol-dropdown.react.js';
 import { InputStateContext } from '../input/input-state.js';
+import KeyboardInputHost from '../keyboard/keyboard-input-host.react.js';
 import {
   OverlayContext,
   type OverlayContextType,
@@ -52,7 +52,6 @@ import {
   PinnedMessagesScreenRouteName,
   ThreadSettingsRouteName,
 } from '../navigation/route-names.js';
-import { useHeaderHeight } from '../navigation/use-header-height.react.js';
 import { useSelector } from '../redux/redux-utils.js';
 import {
   type Colors,
@@ -84,9 +83,6 @@ const unboundStyles = {
   hiddenThreadContent: {
     height: 0,
     opacity: 0,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
   },
   bannersContainer: {
     zIndex: 2,
@@ -329,7 +325,7 @@ const ConnectedMessageListContainer: React.ComponentType<BaseProps> =
     const inputState = React.useContext(InputStateContext);
     invariant(inputState, 'inputState should be set in MessageListContainer');
 
-    const isFocused = props.navigation.isFocused();
+    const isFocused = useIsFocused();
     const { setPendingThreadUpdateHandler } = inputState;
     React.useEffect(() => {
       if (!isFocused) {
@@ -494,36 +490,29 @@ const ConnectedMessageListContainer: React.ComponentType<BaseProps> =
       );
     }
 
-    const headerHeight = useHeaderHeight();
-
     return (
       <MessageListContextProvider threadInfo={threadInfo}>
         <View style={styles.bannersContainer}>
           {pinnedCountBanner}
           {relationshipPrompt}
         </View>
-        <KeyboardAvoidingView
-          behavior="translate-with-padding"
-          style={styles.keyboardAvoidingView}
-          keyboardVerticalOffset={headerHeight}
-        >
-          <MessageListContainer
-            {...props}
-            usernameInputText={usernameInputText}
-            updateUsernameInput={updateUsernameInput}
-            userInfoInputArray={userInfoInputArray}
-            updateTagInput={updateTagInput}
-            resolveToUser={resolveToUser}
-            userSearchResults={userSearchResults}
-            threadInfo={threadInfo}
-            genesisThreadInfo={genesisThreadInfo}
-            messageListData={messageListData}
-            colors={colors}
-            styles={styles}
-            overlayContext={overlayContext}
-            measureMessages={measureMessages}
-          />
-        </KeyboardAvoidingView>
+        <MessageListContainer
+          {...props}
+          usernameInputText={usernameInputText}
+          updateUsernameInput={updateUsernameInput}
+          userInfoInputArray={userInfoInputArray}
+          updateTagInput={updateTagInput}
+          resolveToUser={resolveToUser}
+          userSearchResults={userSearchResults}
+          threadInfo={threadInfo}
+          genesisThreadInfo={genesisThreadInfo}
+          messageListData={messageListData}
+          colors={colors}
+          styles={styles}
+          overlayContext={overlayContext}
+          measureMessages={measureMessages}
+        />
+        {isFocused ? <KeyboardInputHost threadID={threadInfo.id} /> : null}
       </MessageListContextProvider>
     );
   });

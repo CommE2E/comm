@@ -9,13 +9,9 @@ import {
   Animated,
   Easing,
   FlatList,
-  Platform,
   Text,
   View,
 } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { KeyboardRegistry } from 'react-native-keyboard-input';
-import { Provider } from 'react-redux';
 
 import {
   extensionFromFilename,
@@ -31,7 +27,6 @@ import MediaGalleryMedia from './media-gallery-media.react.js';
 import SendMediaButton from './send-media-button.react.js';
 import Button from '../components/button.react.js';
 import type { DimensionsInfo } from '../redux/dimensions-updater.react.js';
-import { store } from '../redux/redux-setup.js';
 import { useSelector } from '../redux/redux-utils.js';
 import {
   type Colors,
@@ -54,10 +49,6 @@ const animationSpec = {
 const unboundStyles = {
   container: {
     backgroundColor: 'listBackground',
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
   },
   galleryHeader: {
     height: 56,
@@ -109,7 +100,12 @@ const unboundStyles = {
 };
 
 type BaseProps = {
+  +height: number,
   +threadInfo: ?ThreadInfo,
+  +onItemSelected: (result: {
+    +selections: $ReadOnlyArray<MediaLibrarySelection>,
+    +threadInfo: ?ThreadInfo,
+  }) => mixed,
 };
 type Props = {
   ...BaseProps,
@@ -167,7 +163,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
 
   componentDidMount() {
     this.mounted = true;
-    void this.fetchPhotos();
+    void this.fetchPhotos(undefined, true);
   }
 
   componentWillUnmount() {
@@ -248,14 +244,30 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
     }
   }
 
-  async fetchPhotos(after?: ?string) {
+  async fetchPhotos(after?: ?string, requestPermission: boolean = false) {
     if (this.fetchingPhotos) {
       return;
     }
     this.fetchingPhotos = true;
     try {
-      const hasPermission = await this.getPermissions();
-      if (!hasPermission) {
+      const types = ['photo', 'video'];
+      let permission = await MediaLibrary.getPermissionsAsync(false, types);
+      if (
+        this.mounted &&
+        requestPermission &&
+        !permission.granted &&
+        permission.canAskAgain
+      ) {
+        permission = await MediaLibrary.requestPermissionsAsync(false, types);
+      }
+      if (!this.mounted) {
+        return;
+      }
+      if (!permission.granted) {
+        this.guardedSetState({
+          selections: null,
+          error: "don't have permission :(",
+        });
         return;
       }
       const supportsSendingVideos = this.props.threadInfo
@@ -357,8 +369,9 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
         selections: null,
         error: 'something went wrong :(',
       });
+    } finally {
+      this.fetchingPhotos = false;
     }
-    this.fetchingPhotos = false;
   }
 
   openNativePicker = async () => {
@@ -442,21 +455,6 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
     }
   };
 
-  async getPermissions(): Promise<boolean> {
-    let granted = false;
-    if (Platform.OS === 'android') {
-      const result = await MediaLibrary.getPermissionsAsync();
-      granted = result.granted;
-    } else {
-      const result = await MediaLibrary.requestPermissionsAsync();
-      granted = result.granted;
-    }
-    if (!granted) {
-      this.guardedSetState({ error: "don't have permission :(" });
-    }
-    return granted;
-  }
-
   get queueModeActive(): boolean {
     return !!this.state.queuedMediaURIs;
   }
@@ -520,6 +518,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
       content = (
         <FlatList
           horizontal={true}
+          keyboardShouldPersistTaps="always"
           data={selections}
           renderItem={this.renderItem}
           ItemSeparatorComponent={this.ItemSeparator}
@@ -557,15 +556,9 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
 
     const { queuedMediaURIs } = this.state;
     const queueCount = queuedMediaURIs ? queuedMediaURIs.size : 0;
-    const bottomInset = Platform.select({
-      ios: -1 * this.props.dimensions.bottomInset,
-      default: 0,
-    });
-    const containerStyle = { bottom: bottomInset };
+    const containerStyle = { height: this.props.height };
     return (
-      <GestureHandlerRootView
-        style={[this.props.styles.container, containerStyle]}
-      >
+      <View style={[this.props.styles.container, containerStyle]}>
         <this.GalleryHeader />
         <View
           style={this.props.styles.galleryContainer}
@@ -583,7 +576,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
             style={this.sendButtonStyle}
           />
         </View>
-      </GestureHandlerRootView>
+      </View>
     );
   }
 
@@ -682,16 +675,14 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
       ...timeProps,
     }));
 
-    KeyboardRegistry.onItemSelected(mediaGalleryKeyboardName, {
+    this.props.onItemSelected({
       selections: selectionsWithTime,
       threadInfo: this.props.threadInfo,
     });
   }
 }
 
-const mediaGalleryKeyboardName = 'MediaGalleryKeyboard';
-
-function ConnectedMediaGalleryKeyboard(props: BaseProps) {
+function ConnectedMediaGalleryKeyboard(props: BaseProps): React.Node {
   const dimensions = useSelector(state => state.dimensions);
   const foreground = useIsAppForegrounded();
   const colors = useColors();
@@ -707,17 +698,4 @@ function ConnectedMediaGalleryKeyboard(props: BaseProps) {
   );
 }
 
-function ReduxMediaGalleryKeyboard(props: BaseProps) {
-  return (
-    <Provider store={store}>
-      <ConnectedMediaGalleryKeyboard {...props} />
-    </Provider>
-  );
-}
-
-KeyboardRegistry.registerKeyboard(
-  mediaGalleryKeyboardName,
-  () => ReduxMediaGalleryKeyboard,
-);
-
-export { mediaGalleryKeyboardName };
+export default ConnectedMediaGalleryKeyboard;

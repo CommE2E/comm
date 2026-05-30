@@ -2,7 +2,7 @@
 
 import { BottomTabBar } from '@react-navigation/bottom-tabs';
 import * as React from 'react';
-import { Platform, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -88,9 +88,7 @@ function TabBar(props: Props) {
       if (rawHeight > 100 || rawHeight <= 0) {
         return;
       }
-      if (Platform.OS === 'android') {
-        setTabBarHeight(rawHeight);
-      }
+      setTabBarHeight(rawHeight);
       const height = rawHeight - insets.bottom;
       if (height > 0) {
         setReduxTabBarHeight(height);
@@ -111,14 +109,6 @@ function TabBar(props: Props) {
     () => [animatedStyle, styles.container],
     [animatedStyle],
   );
-
-  if (Platform.OS !== 'android') {
-    return (
-      <View onLayout={handleLayout} style={styles.container}>
-        <BottomTabBar {...props} />
-      </View>
-    );
-  }
 
   return (
     <Animated.View style={containerStyle}>
