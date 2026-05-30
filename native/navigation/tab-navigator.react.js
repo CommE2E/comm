@@ -42,20 +42,20 @@ import { useSelector } from '../redux/redux-utils.js';
 import { useColors } from '../themes/colors.js';
 import { useStaffCanSee } from '../utils/staff-utils.js';
 
-const calendarTabOptions = {
+const calendarTabOptions: BottomTabOptions = {
   tabBarLabel: 'Calendar',
   tabBarIcon: ({ color }: { +color: string, ... }) => (
     <SWMansionIcon name="calendar" style={[styles.icon, { color }]} />
   ),
 };
-const getChatTabOptions = (badge: number) => ({
+const getChatTabOptions = (badge: number): BottomTabOptions => ({
   tabBarLabel: 'Inbox',
   tabBarIcon: ({ color }: { +color: string, ... }) => (
     <SWMansionIcon name="message-square" style={[styles.icon, { color }]} />
   ),
   tabBarBadge: badge ? badge : undefined,
 });
-const getProfileTabOptions = (badge: number) => ({
+const getProfileTabOptions = (badge: number): BottomTabOptions => ({
   tabBarLabel: 'Profile',
   tabBarIcon: ({ color }: { +color: string, ... }) => (
     <SWMansionIcon name="user-2" style={[styles.icon, { color }]} />

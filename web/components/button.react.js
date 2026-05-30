@@ -52,7 +52,7 @@ function Button(props: ButtonProps): React.Node {
     className,
   );
 
-  let style = {};
+  let style: ButtonColor = {};
   if (buttonColor) {
     style = buttonColor;
   } else if (variant === 'outline') {

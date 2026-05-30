@@ -9,6 +9,7 @@ import css from './competitor-comparison.css';
 import {
   competitorData,
   type Competitor,
+  type Competitors,
   type FeatureComparison,
 } from './competitor-data.js';
 import CompetitorFeatureCard from './competitor-feature-card.react.js';
@@ -16,7 +17,7 @@ import CompetitorLogo from './competitor-logo.react.js';
 import FeatureModal from './feature-modal.react.js';
 import typography from './typography.css';
 
-const competitors = [
+const competitors: $ReadOnlyArray<Competitors> = [
   'signal',
   'keybase',
   'telegram',

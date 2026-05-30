@@ -319,7 +319,7 @@ const messageListOptions = ({
 }: {
   +navigation: ChatNavigationProp<'MessageList'>,
   +route: NavigationRoute<'MessageList'>,
-}) => {
+}): StackOptions => {
   const isSearching = !!route.params.searching;
   const isSearchEmpty =
     isSearching && route.params.threadInfo.members.length === 1;
@@ -361,7 +361,7 @@ const threadSettingsOptions = ({
 }: {
   +route: NavigationRoute<'ThreadSettings'>,
   ...
-}) => ({
+}): StackOptions => ({
   headerTitle: (props: HeaderTitleInputProps) => (
     <ThreadSettingsHeaderTitle
       threadInfo={route.params.threadInfo}
@@ -382,14 +382,14 @@ const deleteThreadOptions = {
   headerTitle: 'Delete chat',
   headerBackTitleVisible: false,
 };
-const messageSearchOptions = {
+const messageSearchOptions: StackOptions = {
   headerTitle: () => <SearchHeader />,
   headerBackTitleVisible: false,
   headerTitleContainerStyle: {
     width: '100%',
   },
 };
-const pinnedMessagesScreenOptions = {
+const pinnedMessagesScreenOptions: StackOptions = {
   headerTitle: 'Pinned Messages',
   headerBackTitleVisible: false,
 };
@@ -398,7 +398,7 @@ const threadSettingsNotificationsOptions = ({
 }: {
   +route: NavigationRoute<'ThreadSettingsNotifications'>,
   ...
-}) => ({
+}): StackOptions => ({
   headerTitle: threadIsSidebar(route.params.threadInfo)
     ? threadSettingsNotificationsCopy.SIDEBAR_TITLE
     : threadSettingsNotificationsCopy.CHANNEL_TITLE,
@@ -409,7 +409,7 @@ const changeRolesScreenOptions = ({
 }: {
   +route: NavigationRoute<'ChangeRolesScreen'>,
   ...
-}) => ({
+}): StackOptions => ({
   headerLeft: (headerLeftProps: StackHeaderLeftButtonProps) => (
     <ChangeRolesHeaderLeftButton {...headerLeftProps} route={route} />
   ),

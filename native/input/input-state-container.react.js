@@ -64,10 +64,12 @@ import type { AuxUserStore } from 'lib/types/aux-user-types.js';
 import type { CalendarQuery } from 'lib/types/entry-types.js';
 import type {
   Media,
+  MediaShape,
   MediaMission,
   MediaMissionResult,
   MediaMissionStep,
   NativeMediaSelection,
+  UpdateMultimediaMessageMediaPayload,
 } from 'lib/types/media-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import {
@@ -131,6 +133,13 @@ type MediaIDs =
 type UploadFileInput = {
   +selection: NativeMediaSelection,
   +ids: MediaIDs,
+};
+type NativeFileSystemUploadOptions = {
+  +uploadType: mixed,
+  +fieldName: string,
+  +headers: { +[string]: string },
+  +parameters: { [string]: mixed },
+  +mimeType?: string,
 };
 type WritableCompletedUploads = {
   [localMessageID: string]: ?$ReadOnlySet<string>,
@@ -666,11 +675,11 @@ class InputStateContainer extends React.PureComponent<Props, State> {
       this.pendingSidebarCreationMessageLocalIDs.add(localMessageID);
     }
 
-    const uploadFileInputs = [],
+    const uploadFileInputs: UploadFileInput[] = [],
       media: Array<Media> = [];
     for (const selection of selections) {
       const localMediaID = getNextLocalUploadID();
-      let ids;
+      let ids: ?MediaIDs;
       if (
         selection.step === 'photo_library' ||
         selection.step === 'photo_capture' ||
@@ -877,10 +886,8 @@ class InputStateContainer extends React.PureComponent<Props, State> {
     const { hasWiFi } = this.props;
 
     const uploadStart = Date.now();
-    let uploadExceptionMessage,
-      uploadResult,
-      uploadThumbnailResult,
-      mediaMissionResult;
+    let uploadExceptionMessage, uploadResult, uploadThumbnailResult;
+    let mediaMissionResult: MediaMissionResult;
 
     try {
       if (supportsEncryptedMultimedia) {
@@ -1014,74 +1021,66 @@ class InputStateContainer extends React.PureComponent<Props, State> {
         uploadResult &&
         uploadThumbnailResult)
     ) {
-      const { encryptionKey } = processedMedia;
       const { id, uri, dimensions, loop } = uploadResult;
       serverID = id;
 
-      const mediaSourcePayload =
-        processedMedia.mediaType === 'encrypted_photo' ||
-        processedMedia.mediaType === 'encrypted_video'
-          ? {
-              type: processedMedia.mediaType,
-              blobURI: uri,
-              encryptionKey,
-            }
-          : {
-              type: uploadResult.mediaType,
-              uri,
-            };
-      let updateMediaPayload = {
-        messageID: localMessageID,
-        currentMediaID: localMediaID,
-        mediaUpdate: {
-          id,
-          ...mediaSourcePayload,
-          dimensions,
-          localMediaSelection: undefined,
-          loop: uploadResult.mediaType === 'video' ? loop : undefined,
-        },
-      };
-
-      if (
-        processedMedia.mediaType === 'video' ||
-        processedMedia.mediaType === 'encrypted_video'
-      ) {
+      let mediaUpdate: MediaShape;
+      if (processedMedia.mediaType === 'encrypted_video') {
         invariant(uploadThumbnailResult, 'uploadThumbnailResult exists');
         const { uri: thumbnailURI, id: thumbnailID } = uploadThumbnailResult;
-        const { thumbnailEncryptionKey, thumbHash: thumbnailThumbHash } =
-          processedMedia;
-
-        if (processedMedia.mediaType === 'encrypted_video') {
-          updateMediaPayload = {
-            ...updateMediaPayload,
-            mediaUpdate: {
-              ...updateMediaPayload.mediaUpdate,
-              thumbnailID,
-              thumbnailBlobURI: thumbnailURI,
-              thumbnailEncryptionKey,
-              thumbnailThumbHash,
-            },
-          };
-        } else {
-          updateMediaPayload = {
-            ...updateMediaPayload,
-            mediaUpdate: {
-              ...updateMediaPayload.mediaUpdate,
-              thumbnailID,
-              thumbnailURI,
-              thumbnailThumbHash,
-            },
-          };
-        }
+        mediaUpdate = {
+          id,
+          type: 'encrypted_video',
+          blobURI: uri,
+          encryptionKey: processedMedia.encryptionKey,
+          dimensions,
+          loop,
+          localMediaSelection: undefined,
+          thumbnailID,
+          thumbnailBlobURI: thumbnailURI,
+          thumbnailEncryptionKey: processedMedia.thumbnailEncryptionKey,
+          thumbnailThumbHash: processedMedia.thumbHash,
+        };
+      } else if (processedMedia.mediaType === 'video') {
+        invariant(uploadThumbnailResult, 'uploadThumbnailResult exists');
+        const { uri: thumbnailURI, id: thumbnailID } = uploadThumbnailResult;
+        mediaUpdate = {
+          id,
+          type: 'video',
+          uri,
+          dimensions,
+          loop,
+          localMediaSelection: undefined,
+          thumbnailID,
+          thumbnailURI,
+          thumbnailThumbHash: processedMedia.thumbHash,
+        };
+      } else if (processedMedia.mediaType === 'encrypted_photo') {
+        mediaUpdate = {
+          id,
+          type: 'encrypted_photo',
+          blobURI: uri,
+          encryptionKey: processedMedia.encryptionKey,
+          dimensions,
+          localMediaSelection: undefined,
+          thumbHash: processedMedia.thumbHash,
+        };
       } else {
-        updateMediaPayload = {
-          ...updateMediaPayload,
-          mediaUpdate: {
-            ...updateMediaPayload.mediaUpdate,
-            thumbHash: processedMedia.thumbHash,
-          },
+        mediaUpdate = {
+          id,
+          type: 'photo',
+          uri,
+          dimensions,
+          localMediaSelection: undefined,
+          thumbHash: processedMedia.thumbHash,
         };
       }
+
+      const updateMediaPayload: UpdateMultimediaMessageMediaPayload = {
+        messageID: localMessageID,
+        currentMediaID: localMediaID,
+        mediaUpdate,
+      };
 
       // When we dispatch this action, it updates Redux and triggers the
       // componentDidUpdate in this class. componentDidUpdate will handle
@@ -1259,7 +1258,7 @@ class InputStateContainer extends React.PureComponent<Props, State> {
       }
     }
 
-    let uploadOptions = {
+    let uploadOptions: NativeFileSystemUploadOptions = {
       uploadType: FileSystem.FileSystemUploadType.MULTIPART,
       fieldName: 'multimedia',
       headers: {
@@ -1604,13 +1603,13 @@ class InputStateContainer extends React.PureComponent<Props, State> {
       },
     }));
 
-    const uploadFileInputs = retryMedia.map(singleMedia => {
+    const uploadFileInputs: UploadFileInput[] = retryMedia.map(singleMedia => {
       invariant(
         singleMedia.localMediaSelection,
         'localMediaSelection should be set on locally created Media',
       );
 
-      let ids;
+      let ids: MediaIDs;
       if (singleMedia.type === 'photo') {
         ids = { type: 'photo', localMediaID: singleMedia.id };
       } else {
@@ -1691,7 +1690,7 @@ class InputStateContainer extends React.PureComponent<Props, State> {
   }> {
     const start = Date.now();
 
-    const getResult = () => ({
+    const getResult = (): { +steps: $ReadOnlyArray<MediaMissionStep> } => ({
       steps: [
         {
           step: 'wait_for_capture_uri_unload',

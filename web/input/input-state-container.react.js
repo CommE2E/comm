@@ -63,10 +63,12 @@ import {
 import type { AuxUserStore } from 'lib/types/aux-user-types.js';
 import type { CalendarQuery } from 'lib/types/entry-types.js';
 import type {
+  Media,
   MediaMission,
   MediaMissionFailure,
   MediaMissionResult,
   MediaMissionStep,
+  MediaShape,
 } from 'lib/types/media-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import {
@@ -347,7 +349,7 @@ class InputStateContainer extends React.PureComponent<Props, State> {
       const { uploads, threadID } = assignedUploads;
       const creatorID = this.props.viewerID;
       invariant(creatorID, 'need viewer ID in order to send a message');
-      const media = uploads.map(
+      const media: $ReadOnlyArray<Media> = uploads.map(
         ({
           localID,
           serverID,
@@ -740,16 +742,26 @@ class InputStateContainer extends React.PureComponent<Props, State> {
       pushModal(<InvalidUploadModal />);
 
       const time = Date.now() - selectionTime;
-      const reports = [];
+      const reports: Array<{
+        mediaMission: MediaMission,
+        uploadLocalID?: ?string,
+        uploadServerID?: ?string,
+        messageLocalID?: ?string,
+      }> = [];
       for (const appendResult of appendResults) {
         const { steps } = appendResult;
         let { result } = appendResult;
-        let uploadLocalID;
+        let uploadLocalID: ?string;
         if (result.success) {
           uploadLocalID = result.pendingUpload.localID;
           result = { success: false, reason: 'web_sibling_validation_failed' };
         }
-        const mediaMission = { steps, result, userTime: time, totalTime: time };
+        const mediaMission: MediaMission = {
+          steps,
+          result,
+          userTime: time,
+          totalTime: time,
+        };
         reports.push({ mediaMission, uploadLocalID });
       }
       this.queueMediaMissionReports(reports);
@@ -1095,22 +1107,31 @@ class InputStateContainer extends React.PureComponent<Props, State> {
     if (uploadAfterPreload.messageID) {
       const { mediaType, uri, dimensions } = result;
       const { thumbHash } = upload;
-      let mediaUpdate = {
-        dimensions,
-        ...(thumbHash ? { thumbHash } : undefined),
-      };
+      let mediaUpdate: MediaShape;
       if (!isEncrypted) {
-        mediaUpdate = {
-          ...mediaUpdate,
-          type: mediaType,
-          uri,
-        };
+        if (mediaType === 'photo') {
+          mediaUpdate = {
+            dimensions,
+            thumbHash,
+            type: 'photo',
+            uri,
+          };
+        } else {
+          mediaUpdate = {
+            dimensions,
+            loop: result.loop,
+            type: 'video',
+            uri,
+          };
+        }
       } else {
+        invariant(encryptionKey, 'encrypted media should have encryption key');
         mediaUpdate = {
-          ...mediaUpdate,
-          type: outputMediaType,
           blobURI: uri,
+          dimensions,
           encryptionKey,
+          thumbHash,
+          type: 'encrypted_photo',
         };
       }
       this.props.dispatch({

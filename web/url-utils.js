@@ -3,7 +3,10 @@
 import invariant from 'invariant';
 import _keyBy from 'lodash/fp/keyBy.js';
 
-import type { WebNavInfo } from 'lib/types/nav-types.js';
+import type {
+  WebNavigationTab,
+  WebNavInfo,
+} from 'lib/types/nav-types.js';
 import type { AccountUserInfo } from 'lib/types/user-types.js';
 import {
   startDateForYearAndMonth,
@@ -113,7 +116,7 @@ function navInfoFromURL(
     activeChatThreadID = navInfo.activeChatThreadID;
   }
 
-  let tab = 'chat';
+  let tab: WebNavigationTab = 'chat';
   if (urlInfo.calendar) {
     tab = 'calendar';
   } else if (urlInfo.settings) {

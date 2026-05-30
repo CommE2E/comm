@@ -41,7 +41,7 @@ const loadingStatusSelector = createLoadingStatusSelector(
   policyAcknowledgmentActionTypes,
 );
 
-const safeAreaEdges = ['top', 'bottom'];
+const safeAreaEdges = [('top': 'top'), ('bottom': 'bottom')];
 
 function TermsAndPrivacyModal(props: Props): React.Node {
   const loadingStatus = useSelector(loadingStatusSelector);

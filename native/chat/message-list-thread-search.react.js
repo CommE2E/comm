@@ -32,7 +32,7 @@ type Props = {
 const inputProps = {
   placeholder: 'username',
   autoFocus: true,
-  returnKeyType: 'go',
+  returnKeyType: ('go': 'go'),
 };
 
 const MessageListThreadSearch: React.ComponentType<Props> = React.memo(

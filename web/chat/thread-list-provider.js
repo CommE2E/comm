@@ -17,6 +17,7 @@ import {
   threadIsPending,
   useIsThreadInChatList,
 } from 'lib/shared/thread-utils.js';
+import type { SidebarThreadItem } from 'lib/shared/sidebar-item-utils.js';
 import { threadTypeIsSidebar } from 'lib/shared/threads/thread-specs.js';
 
 import { useSelector } from '../redux/redux-utils.js';
@@ -41,7 +42,7 @@ type ThreadListProviderProps = {
   +children: React.Node,
 };
 function ThreadListProvider(props: ThreadListProviderProps): React.Node {
-  const [activeTab, setActiveTab] = React.useState('Home');
+  const [activeTab, setActiveTab] = React.useState<ChatTabType>('Home');
 
   const activeChatThreadItem = useActiveChatThreadItem();
   const activeThreadInfo = activeChatThreadItem?.threadInfo;
@@ -147,7 +148,7 @@ function ThreadListProvider(props: ThreadListProviderProps): React.Node {
         indexToInsert = parentItem.sidebars.length;
       }
 
-      const activeSidebar = {
+      const activeSidebar: SidebarThreadItem = {
         type: 'sidebar',
         lastUpdatedTime: activeChatThreadItem.lastUpdatedTime,
         mostRecentNonLocalMessage:
