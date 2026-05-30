@@ -100,7 +100,7 @@ function LoadableVideo(
     if (!uri || !uri.endsWith('.m3u8')) {
       return null;
     }
-    const videoJsOptions = {
+    const videoJsOptions: VideoJsOptions = {
       autoplay: false,
       controls: true,
       responsive: true,
