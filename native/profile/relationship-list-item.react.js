@@ -46,25 +46,26 @@ import {
 import { useSelector } from '../redux/redux-utils.js';
 import { type Colors, useColors, useStyles } from '../themes/colors.js';
 import type { VerticalBounds } from '../types/layout-types.js';
+import type { ViewStyleObj } from '../types/react-native.js';
 import { useNavigateToUserProfileBottomSheet } from '../user-profile/user-profile-utils.js';
 import { unknownErrorAlertDetails } from '../utils/alert-messages.js';
 import Alert from '../utils/alert.js';
 
 const unboundStyles = {
-  container: {
+  container: ({
     flex: 1,
     flexDirection: 'row',
     paddingHorizontal: 24,
     paddingVertical: 10,
     backgroundColor: 'panelForeground',
     borderColor: 'panelForegroundBorder',
-  },
+  }: ViewStyleObj),
   borderBottom: {
     borderBottomWidth: 1,
   },
-  buttonContainer: {
+  buttonContainer: ({
     flexDirection: 'row',
-  },
+  }: ViewStyleObj),
   editButtonWithMargin: {
     marginLeft: 15,
   },

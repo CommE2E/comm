@@ -36,7 +36,7 @@ import {
   type VerticalBounds,
   type LayoutCoordinates,
 } from '../types/layout-types.js';
-import type { LayoutChangeEvent } from '../types/react-native.js';
+import type { LayoutChangeEvent, ViewStyleObj } from '../types/react-native.js';
 import {
   AnimatedView,
   type ViewStyle,
@@ -437,7 +437,7 @@ function createTooltip<
       );
     }
 
-    let triangleStyle;
+    let triangleStyle: ViewStyleObj;
     const { initialCoordinates } = params;
     const { x, width } = initialCoordinates;
     const extraLeftSpace = x;

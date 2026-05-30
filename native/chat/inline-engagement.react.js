@@ -30,6 +30,7 @@ import GestureTouchableOpacity from '../components/gesture-touchable-opacity.rea
 import { MessageReactionsModalRouteName } from '../navigation/route-names.js';
 import { useStyles } from '../themes/colors.js';
 import type { ChatComposedMessageInfoItemWithHeight } from '../types/chat-types.js';
+import type { ViewStyleObj } from '../types/react-native.js';
 
 function dummyNodeForInlineEngagementHeightMeasurement(
   sidebarInfo: ?ThreadInfo,
@@ -346,13 +347,13 @@ function InlineEngagement(props: Props): React.Node {
 }
 
 const unboundStyles = {
-  inlineEngagement: {
+  inlineEngagement: ({
     flexDirection: 'row',
     marginBottom: inlineEngagementStyle.marginBottom,
     marginLeft: avatarOffset,
     flexWrap: 'wrap',
     top: inlineEngagementStyle.topOffset,
-  },
+  }: ViewStyleObj),
   dummyInlineEngagement: {
     marginRight: 8,
   },
@@ -365,14 +366,14 @@ const unboundStyles = {
     flexDirection: 'row-reverse',
     marginLeft: inlineEngagementRightStyle.marginLeft,
   },
-  sidebar: {
+  sidebar: ({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
     marginTop: inlineEngagementStyle.marginTop,
-  },
+  }: ViewStyleObj),
   dummySidebar: {
     paddingRight: 8,
     // 14 (icon) + 4 (marginRight of icon) + 8 (original left padding)
@@ -403,7 +404,7 @@ const unboundStyles = {
     color: 'listForegroundLabel',
     fontWeight: 'bold',
   },
-  reactionsContainer: {
+  reactionsContainer: ({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
@@ -411,7 +412,7 @@ const unboundStyles = {
     paddingVertical: 4,
     borderRadius: 8,
     marginTop: inlineEngagementStyle.marginTop,
-  },
+  }: ViewStyleObj),
   dummyReactionContainer: {
     marginRight: 4,
   },

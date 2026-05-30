@@ -12,14 +12,15 @@ import Button from './button.react.js';
 import SingleLine from './single-line.react.js';
 import ThreadAvatar from '../avatars/thread-avatar.react.js';
 import { type Colors, useColors, useStyles } from '../themes/colors.js';
+import type { ViewStyleObj } from '../types/react-native.js';
 import type { TextStyle, ViewStyle } from '../types/styles.js';
 
 const unboundStyles = {
-  button: {
+  button: ({
     alignItems: 'center',
     flexDirection: 'row',
     paddingLeft: 13,
-  },
+  }: ViewStyleObj),
   text: {
     color: 'modalForegroundLabel',
     fontSize: 16,

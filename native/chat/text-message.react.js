@@ -100,7 +100,7 @@ class TextMessage extends React.PureComponent<Props> {
       ...viewProps
     } = this.props;
 
-    let swipeOptions = 'none';
+    let swipeOptions: 'reply' | 'sidebar' | 'both' | 'none' = 'none';
     const canReply = this.canReply();
     const canNavigateToSidebar = this.canNavigateToSidebar();
     if (isLinkModalActive) {

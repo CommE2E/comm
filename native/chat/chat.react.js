@@ -111,6 +111,7 @@ import MessageSearch from '../search/message-search.react.js';
 import SearchHeader from '../search/search-header.react.js';
 import SearchMessagesButton from '../search/search-messages-button.react.js';
 import { useColors, useStyles } from '../themes/colors.js';
+import type { ViewStyleObj } from '../types/react-native.js';
 
 const unboundStyles = {
   keyboardAvoidingView: {
@@ -249,7 +250,7 @@ const header = (props: StackHeaderProps) => {
   return <ChatHeader {...castProps} />;
 };
 
-const headerRightStyle = { flexDirection: 'row' };
+const headerRightStyle: ViewStyleObj = { flexDirection: 'row' };
 
 function MessageListHeaderRight({
   threadInfo,
