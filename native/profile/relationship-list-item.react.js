@@ -52,6 +52,7 @@ import {
 } from '../themes/colors.js';
 import type { VerticalBounds } from '../types/layout-types.js';
 import type { ViewStyleObj } from '../types/react-native.js';
+import type { ViewStyle } from '../types/styles.js';
 import { useNavigateToUserProfileBottomSheet } from '../user-profile/user-profile-utils.js';
 import { unknownErrorAlertDetails } from '../utils/alert-messages.js';
 import Alert from '../utils/alert.js';
@@ -146,7 +147,10 @@ class RelationshipListItem extends React.PureComponent<Props> {
       [BlockListRouteName]: false,
     }[relationshipListRoute.name];
 
-    const borderBottom = lastListItem ? null : this.props.styles.borderBottom;
+    const containerStyle: ViewStyle = this.props.styles.container;
+    const borderBottom: ?ViewStyle = lastListItem
+      ? null
+      : this.props.styles.borderBottom;
 
     let editButton = null;
     if (removeUserLoadingStatus === 'loading') {
@@ -216,7 +220,7 @@ class RelationshipListItem extends React.PureComponent<Props> {
     return (
       <TouchableOpacity
         onPress={this.onPressUser}
-        style={[this.props.styles.container, borderBottom]}
+        style={[containerStyle, borderBottom]}
       >
         <UserAvatar size="S" userID={this.props.userInfo.id} />
         <SingleLine style={this.props.styles.username}>

@@ -10,8 +10,13 @@ import Button from './button.react.js';
 import ProtocolIcon from './protocol-icon.react.js';
 import SingleLine from './single-line.react.js';
 import UserAvatar from '../avatars/user-avatar.react.js';
-import { type Colors, useColors, useStyles } from '../themes/colors.js';
-import type { TextStyle } from '../types/styles.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../themes/colors.js';
+import type { TextStyle, ViewStyle } from '../types/styles.js';
 import Alert from '../utils/alert.js';
 import CommLogo from '../vectors/comm-logo.react.js';
 
@@ -49,14 +54,15 @@ type Props = {
   ...BaseProps,
   // Redux state
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
 };
 class UserListUser extends React.PureComponent<Props> {
   render(): React.Node {
     const { userInfo } = this.props;
     let notice = null;
     if (userInfo.notice) {
-      notice = <Text style={this.props.styles.notice}>{userInfo.notice}</Text>;
+      const noticeStyle: TextStyle = this.props.styles.notice;
+      notice = <Text style={noticeStyle}>{userInfo.notice}</Text>;
     }
     const { modalIosHighlightUnderlay: underlayColor } = this.props.colors;
 
