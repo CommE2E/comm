@@ -11,7 +11,9 @@ import type { AuthNavigationProp } from './auth-navigator.react.js';
 import { RegistrationContext } from './registration-context.js';
 import RegistrationTextInput from './registration-text-input.react.js';
 import type { CoolOrNerdMode } from './registration-types.js';
-import PrimaryButton from '../../components/primary-button.react.js';
+import PrimaryButton, {
+  type PrimaryButtonVariant,
+} from '../../components/primary-button.react.js';
 import { commRustModule } from '../../native-modules.js';
 import {
   type NavigationRoute,
@@ -111,7 +113,7 @@ function UsernameSelection(props: Props): React.Node {
     username,
   ]);
 
-  let buttonVariant = 'disabled';
+  let buttonVariant: PrimaryButtonVariant = 'disabled';
   if (usernameSearchLoading) {
     buttonVariant = 'loading';
   } else if (validUsername) {

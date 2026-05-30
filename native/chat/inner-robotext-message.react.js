@@ -169,7 +169,7 @@ const unboundStyles = {
   dummyRobotext: {
     fontFamily: 'Arial',
     fontSize: 15,
-    textAlign: 'center',
+    textAlign: ('center': 'center'),
   },
 };
 

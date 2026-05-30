@@ -11,7 +11,9 @@ import {
 } from 'lib/shared/community-utils.js';
 
 import type { TagFarcasterChannelNavigationProp } from './tag-farcaster-channel-navigator.react.js';
-import PrimaryButton from '../../components/primary-button.react.js';
+import PrimaryButton, {
+  type PrimaryButtonVariant,
+} from '../../components/primary-button.react.js';
 import TextInput from '../../components/text-input.react.js';
 import type { NavigationRoute } from '../../navigation/route-names.js';
 import { useStyles, useColors } from '../../themes/colors.js';
@@ -73,7 +75,7 @@ function TagFarcasterChannelByName(prop: Props): React.Node {
     );
   }, [error, styles.error, styles.errorPlaceholder]);
 
-  let submitButtonVariant = 'disabled';
+  let submitButtonVariant: PrimaryButtonVariant = 'disabled';
   if (isLoading) {
     submitButtonVariant = 'loading';
   } else if (channelSelectionText.length > 0) {
