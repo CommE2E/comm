@@ -81,8 +81,9 @@ function reducer(state: AppState = defaultState, inputAction: Action) {
   ) {
     // 1. Construct set of keys expected to be REHYDRATED
     const defaultKeys: $ReadOnlyArray<string> = Object.keys(defaultState);
+    const persistBlacklist = persistConfig.blacklist ?? [];
     const expectedKeys = defaultKeys.filter(
-      each => !persistConfig.blacklist.includes(each),
+      each => !persistBlacklist.includes(each),
     );
     const expectedKeysSet = new Set(expectedKeys);
 
