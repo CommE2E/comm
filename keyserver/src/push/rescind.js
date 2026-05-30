@@ -85,7 +85,7 @@ async function rescindPushNotifs(
     const deliveries = Array.isArray(rawDelivery) ? rawDelivery : [rawDelivery];
     const id = row.id.toString();
 
-    const rowParsedDeliveries = [];
+    const rowParsedDeliveries: ParsedDelivery[] = [];
 
     for (const delivery of deliveries) {
       if (

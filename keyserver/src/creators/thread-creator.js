@@ -11,6 +11,7 @@ import {
 import { isValidRawSidebarSourceMessageInfo } from 'lib/shared/message-utils.js';
 import { getThreadTypeParentRequirement } from 'lib/shared/thread-utils.js';
 import { threadTypeIsCommunityRoot } from 'lib/shared/threads/thread-specs.js';
+import type { CalendarQuery } from 'lib/types/entry-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import type { RawMessageInfo, MessageData } from 'lib/types/message-types.js';
 import { threadPermissions } from 'lib/types/thread-permission-types.js';
@@ -287,7 +288,7 @@ async function createThread(
       const existingThreadID = existingThreadResult[0].id.toString();
 
       invariant(request.calendarQuery, 'calendar query should exist');
-      const calendarQuery = {
+      const calendarQuery: CalendarQuery = {
         ...request.calendarQuery,
         filters: [
           ...request.calendarQuery.filters,

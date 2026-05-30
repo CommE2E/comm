@@ -4,6 +4,7 @@ import invariant from 'invariant';
 
 import { sortUserIDs } from 'lib/shared/relationship-utils.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
+import type { MessageData } from 'lib/types/message-types.js';
 import {
   type RelationshipErrors,
   type UndirectedRelationshipRow,
@@ -74,10 +75,10 @@ async function updateRelationships(
       await fetchFriendRequestRelationshipOperations(viewer, userIDs);
     errors = { ...errors, ...friendRequestErrors };
 
-    const undirectedInsertRows = [];
+    const undirectedInsertRows: UndirectedRelationshipRow[] = [];
     const directedInsertRows = [];
     const directedDeleteIDs = [];
-    const messageDatas = [];
+    const messageDatas: MessageData[] = [];
     const now = Date.now();
     for (const userID of Object.keys(userRelationshipOperations)) {
       const operations = userRelationshipOperations[userID];
@@ -181,7 +182,7 @@ async function updateRelationships(
     updateIDs.push(...userIDs);
 
     const directedRows = [];
-    const undirectedRows = [];
+    const undirectedRows: UndirectedRelationshipRow[] = [];
     for (const userID of userIDs) {
       directedRows.push([viewer.userID, userID, directedStatus.BLOCKED]);
       const [user1, user2] = sortUserIDs(viewer.userID, userID);
@@ -253,7 +254,9 @@ async function updateRelationships(
       userIDsToCreateRobotextFor,
     );
 
-    const insertRows = [...userIDsToFIDs.keys()].map(otherUserID => {
+    const insertRows: UndirectedRelationshipRow[] = [
+      ...userIDsToFIDs.keys(),
+    ].map(otherUserID => {
       const [user1, user2] = sortUserIDs(viewer.userID, otherUserID);
       return { user1, user2, status: undirectedStatus.FRIEND };
     });
@@ -261,7 +264,7 @@ async function updateRelationships(
     await createUpdates(updateDatas);
 
     const now = Date.now();
-    const messageDatas = usersToCreateRobotextFor.map(
+    const messageDatas: MessageData[] = usersToCreateRobotextFor.map(
       ([otherUserID, otherUserFID]) => ({
         type: messageTypes.UPDATE_RELATIONSHIP,
         threadID: threadIDPerUser[otherUserID],

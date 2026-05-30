@@ -77,7 +77,7 @@ async function fetchFriendRequestRelationshipOperations(
         relationship.user2.toString() === viewer.userID,
     );
 
-    const operations = [];
+    const operations: RelationshipOperation[] = [];
     if (targetBlockedViewer) {
       if (viewerBlockedTarget) {
         operations.push('delete_directed');

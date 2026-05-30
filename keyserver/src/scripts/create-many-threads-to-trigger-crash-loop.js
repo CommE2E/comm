@@ -1,5 +1,7 @@
 // @flow
 
+import type { ServerNewThinThreadRequest } from 'lib/types/thread-types.js';
+
 import { main } from './utils.js';
 import { createThread } from '../creators/thread-creator.js';
 import { createScriptViewer } from '../session/scripts.js';
@@ -16,7 +18,11 @@ async function createThreads(
   const threads = [];
   const viewer = createScriptViewer(spammingUserID);
   const initialMemberIDs = [spammedUserID];
-  const threadRequest = { type: 3, initialMemberIDs, parentThreadID: '1' };
+  const threadRequest: ServerNewThinThreadRequest = {
+    type: 3,
+    initialMemberIDs,
+    parentThreadID: '1',
+  };
 
   for (let i = 0; i < n; i++) {
     const threadResponse = await createThread(viewer, threadRequest);

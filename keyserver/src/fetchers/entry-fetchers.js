@@ -16,7 +16,10 @@ import type {
   RawEntryInfo,
   RawEntryInfos,
 } from 'lib/types/entry-types.js';
-import { calendarThreadFilterTypes } from 'lib/types/filter-types.js';
+import {
+  calendarThreadFilterTypes,
+  type CalendarFilter,
+} from 'lib/types/filter-types.js';
 import type { HistoryRevisionInfo } from 'lib/types/history-types.js';
 import { threadPermissions } from 'lib/types/thread-permission-types.js';
 import type { ThreadPermission } from 'lib/types/thread-permission-types.js';
@@ -331,7 +334,7 @@ async function fetchEntryInfosForThreadThisWeek(
 ): Promise<$ReadOnlyArray<RawEntryInfo>> {
   const startDate = dateString(getSunday(0));
   const endDate = dateString(getSunday(1));
-  const filters = [
+  const filters: $ReadOnlyArray<CalendarFilter> = [
     { type: 'not_deleted' },
     { type: 'threads', threadIDs: [threadID] },
   ];
