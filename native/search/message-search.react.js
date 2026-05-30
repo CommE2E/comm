@@ -19,6 +19,7 @@ import SearchFooter from './search-footer.react.js';
 import { MessageSearchContext } from './search-provider.react.js';
 import { useHeightMeasurer } from '../chat/chat-context.js';
 import type { ChatNavigationProp } from '../chat/chat.react.js';
+import type { NativeChatMessageItem } from '../chat/message-data.react.js';
 import { MessageListContextProvider } from '../chat/message-list-types.js';
 import MessageResult from '../chat/message-result.react.js';
 import ListLoadingIndicator from '../components/list-loading-indicator.react.js';
@@ -114,16 +115,18 @@ function MessageSearch(props: MessageSearchProps): React.Node {
     messageListData(threadInfo.id, translatedSearchResults),
   );
 
-  const filteredChatMessageInfos = React.useMemo(() => {
-    const result = filterChatMessageInfosForSearch(
-      chatMessageInfos,
-      translatedSearchResults,
-    );
-    if (result && !endReached) {
-      return [...result, { itemType: 'loader' }];
-    }
-    return result;
-  }, [chatMessageInfos, endReached, translatedSearchResults]);
+  const filteredChatMessageInfos: ?$ReadOnlyArray<NativeChatMessageItem> =
+    React.useMemo(() => {
+      const result = filterChatMessageInfosForSearch(
+        chatMessageInfos,
+        translatedSearchResults,
+      );
+      if (result && !endReached) {
+        const loaderItem: NativeChatMessageItem = { itemType: 'loader' };
+        return [...result, loaderItem];
+      }
+      return result;
+    }, [chatMessageInfos, endReached, translatedSearchResults]);
 
   const [measuredMessages, setMeasuredMessages] = React.useState<
     $ReadOnlyArray<ChatMessageItemWithHeight>,

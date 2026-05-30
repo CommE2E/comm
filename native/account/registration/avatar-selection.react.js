@@ -83,7 +83,7 @@ function AvatarSelection(props: Props): React.Node {
   const setClientAvatarFromSelection = React.useCallback(
     (selection: UserAvatarSelection) => {
       if (selection.needsUpload) {
-        const newAvatarData = {
+        const newAvatarData: AvatarData = {
           ...selection,
           clientAvatar: {
             type: 'image',
@@ -103,7 +103,7 @@ function AvatarSelection(props: Props): React.Node {
             clientRequest.type !== 'non_keyserver_image',
           'image avatars need to be uploaded',
         );
-        const newAvatarData = {
+        const newAvatarData: AvatarData = {
           ...selection,
           clientAvatar: clientRequest,
         };
