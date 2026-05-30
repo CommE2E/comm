@@ -102,7 +102,6 @@
     "react-native-gesture-handler": "~2.28.0",
     "react-native-in-app-message": "^1.0.2",
     "react-native-keyboard-controller": "1.18.5",
-    "react-native-keyboard-input": "6.0.1",
     "react-native-keychain": "^8.0.0",
     "react-native-orientation-locker": "^1.7.0",
     "react-native-pager-view": "6.9.1",
@@ -132,15 +131,5 @@
   },
   "jest": {
     "preset": "react-native"
-  },
-  "expo": {
-    "autolinking": {
-      "ios": {
-        "exclude": [
-          "react-native-keyboard-input",
-          "react-native-keyboard-tracking-view"
-        ]
-      }
-    }
   }
 }

@@ -2767,10 +2767,6 @@ PODS:
     - React-perflogger (= 0.81.6)
     - React-utils (= 0.81.6)
     - SocketRocket
-  - ReactNativeKeyboardInput (6.0.1):
-    - React
-  - ReactNativeKeyboardTrackingView (5.7.0):
-    - React
   - RNCAsyncStorage (2.2.0):
     - React-Core
   - RNCClipboard (1.11.1):
@@ -3153,8 +3149,6 @@ DEPENDENCIES:
   - ReactAppDependencyProvider (from `build/generated/ios`)
   - ReactCodegen (from `build/generated/ios`)
   - ReactCommon/turbomodule/core (from `../../node_modules/react-native/ReactCommon`)
-  - ReactNativeKeyboardInput (from `../node_modules/react-native-keyboard-input`)
-  - ReactNativeKeyboardTrackingView (from `../../node_modules/react-native-keyboard-tracking-view`)
   - "RNCAsyncStorage (from `../../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCClipboard (from `../../node_modules/@react-native-clipboard/clipboard`)"
   - "RNCMaskedView (from `../../node_modules/@react-native-masked-view/masked-view`)"
@@ -3394,10 +3388,6 @@ EXTERNAL SOURCES:
     :path: build/generated/ios
   ReactCommon:
     :path: "../../node_modules/react-native/ReactCommon"
-  ReactNativeKeyboardInput:
-    :path: "../node_modules/react-native-keyboard-input"
-  ReactNativeKeyboardTrackingView:
-    :path: "../../node_modules/react-native-keyboard-tracking-view"
   RNCAsyncStorage:
     :path: "../../node_modules/@react-native-async-storage/async-storage"
   RNCClipboard:
@@ -3537,8 +3527,6 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: 50d5506ddd091d4ed24b88b661ce9a0e17347357
   ReactCodegen: 15b85f7869c68348e3c70b0f22c4077932064719
   ReactCommon: 8fafefb37d562f9e4bbbc9081ca4501f178a97ec
-  ReactNativeKeyboardInput: 0de51075dc90a1a7f24479a27ac9e42b6b14dd4b
-  ReactNativeKeyboardTrackingView: 74b806040da51748eb7fcb6d7c5208d74b9f2916
   RNCAsyncStorage: b44e8a4e798c3e1f56bffccd0f591f674fb9198f
   RNCClipboard: 91b6f9cd212625c7e51928c365fba92cb39f7a26
   RNCMaskedView: 84430d0d76eff7473af742c3c2298ed23cc4a296
@@ -3559,6 +3547,6 @@ SPEC CHECKSUMS:
   VisionCamera: f56eaedde0d3fa095143b78374d29e89e71735f9
   Yoga: 3196a843cc5f4bc433f1a41cf17cdf804a01a529
 
-PODFILE CHECKSUM: 87ee42936faa2885d0223b5d0dfdb7434a24ca36
+PODFILE CHECKSUM: 42b8b13dc1232ae72b3d7f871fec7bd83a8fa718
 
 COCOAPODS: 1.15.2
