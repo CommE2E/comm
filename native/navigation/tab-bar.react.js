@@ -2,7 +2,7 @@
 
 import { BottomTabBar } from '@react-navigation/bottom-tabs';
 import * as React from 'react';
-import { Platform, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,10 +14,7 @@ import { useSafeArea } from 'react-native-safe-area-context';
 
 import { useDispatch } from 'lib/utils/redux-utils.js';
 
-import {
-  KeyboardContext,
-  type KeyboardState,
-} from '../keyboard/keyboard-state.js';
+import { KeyboardContext } from '../keyboard/keyboard-state.js';
 import { updateDimensionsActiveType } from '../redux/action-types.js';
 import { useSelector } from '../redux/redux-utils.js';
 import type { LayoutChangeEvent } from '../types/react-native.js';
@@ -31,39 +28,12 @@ function TabBar(props: Props) {
   const keyboardState = React.useContext(KeyboardContext);
   const shouldHideTabBar = keyboardState?.mediaGalleryOpen;
 
-  const prevKeyboardStateRef = React.useRef<?KeyboardState>();
   React.useEffect(() => {
-    prevKeyboardStateRef.current = keyboardState;
-  }, [keyboardState]);
-  const prevKeyboardState = prevKeyboardStateRef.current;
-
-  const setTabBar = React.useCallback(
-    (toValue: number) => {
-      const keyboardIsShowing = keyboardState && keyboardState.keyboardShowing;
-      const keyboardWasShowing =
-        prevKeyboardState && prevKeyboardState.keyboardShowing;
-      if (keyboardIsShowing === keyboardWasShowing) {
-        tabBarVisible.value = toValue;
-        return;
-      }
-      tabBarVisible.value = withTiming(toValue, {
-        duration: tabBarAnimationDuration,
-        easing: Easing.inOut(Easing.ease),
-      });
-    },
-    [keyboardState, prevKeyboardState, tabBarVisible],
-  );
-
-  const prevShouldHideTabBarRef = React.useRef<?boolean>(false);
-  React.useEffect(() => {
-    const prevShouldHideTabBar = prevShouldHideTabBarRef.current;
-    if (shouldHideTabBar && !prevShouldHideTabBar) {
-      setTabBar(0);
-    } else if (!shouldHideTabBar && prevShouldHideTabBar) {
-      setTabBar(1);
-    }
-    prevShouldHideTabBarRef.current = shouldHideTabBar;
-  }, [shouldHideTabBar, setTabBar]);
+    tabBarVisible.value = withTiming(shouldHideTabBar ? 0 : 1, {
+      duration: tabBarAnimationDuration,
+      easing: Easing.inOut(Easing.ease),
+    });
+  }, [shouldHideTabBar, tabBarVisible]);
 
   const reduxTabBarHeight = useSelector(state => state.dimensions.tabBarHeight);
   const dispatch = useDispatch();
@@ -88,9 +58,7 @@ function TabBar(props: Props) {
       if (rawHeight > 100 || rawHeight <= 0) {
         return;
       }
-      if (Platform.OS === 'android') {
-        setTabBarHeight(rawHeight);
-      }
+      setTabBarHeight(rawHeight);
       const height = rawHeight - insets.bottom;
       if (height > 0) {
         setReduxTabBarHeight(height);
@@ -111,14 +79,6 @@ function TabBar(props: Props) {
     () => [animatedStyle, styles.container],
     [animatedStyle],
   );
-
-  if (Platform.OS !== 'android') {
-    return (
-      <View onLayout={handleLayout} style={styles.container}>
-        <BottomTabBar {...props} />
-      </View>
-    );
-  }
 
   return (
     <Animated.View style={containerStyle}>

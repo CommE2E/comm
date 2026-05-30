@@ -1,7 +1,7 @@
 // @flow
 
 import Icon from '@expo/vector-icons/FontAwesome5.js';
-import { useNavigationState } from '@react-navigation/native';
+import { useIsFocused, useNavigationState } from '@react-navigation/native';
 import invariant from 'invariant';
 import * as React from 'react';
 import { Text, View } from 'react-native';
@@ -43,6 +43,9 @@ import RelationshipPrompt from './relationship-prompt.react.js';
 import ContentLoading from '../components/content-loading.react.js';
 import SelectProtocolDropdown from '../components/select-protocol-dropdown.react.js';
 import { InputStateContext } from '../input/input-state.js';
+import KeyboardInputHost, {
+  useGalleryLayout,
+} from '../keyboard/keyboard-input-host.react.js';
 import {
   OverlayContext,
   type OverlayContextType,
@@ -61,6 +64,7 @@ import {
   useStyles,
 } from '../themes/colors.js';
 import type { ChatMessageItemWithHeight } from '../types/chat-types.js';
+import { AnimatedView } from '../types/styles.js';
 
 const unboundStyles = {
   pinnedCountBanner: {
@@ -329,7 +333,7 @@ const ConnectedMessageListContainer: React.ComponentType<BaseProps> =
     const inputState = React.useContext(InputStateContext);
     invariant(inputState, 'inputState should be set in MessageListContainer');
 
-    const isFocused = props.navigation.isFocused();
+    const isFocused = useIsFocused();
     const { setPendingThreadUpdateHandler } = inputState;
     React.useEffect(() => {
       if (!isFocused) {
@@ -495,6 +499,7 @@ const ConnectedMessageListContainer: React.ComponentType<BaseProps> =
     }
 
     const headerHeight = useHeaderHeight();
+    const { panelHeight, chatStyle } = useGalleryLayout();
 
     return (
       <MessageListContextProvider threadInfo={threadInfo}>
@@ -507,23 +512,29 @@ const ConnectedMessageListContainer: React.ComponentType<BaseProps> =
           style={styles.keyboardAvoidingView}
           keyboardVerticalOffset={headerHeight}
         >
-          <MessageListContainer
-            {...props}
-            usernameInputText={usernameInputText}
-            updateUsernameInput={updateUsernameInput}
-            userInfoInputArray={userInfoInputArray}
-            updateTagInput={updateTagInput}
-            resolveToUser={resolveToUser}
-            userSearchResults={userSearchResults}
-            threadInfo={threadInfo}
-            genesisThreadInfo={genesisThreadInfo}
-            messageListData={messageListData}
-            colors={colors}
-            styles={styles}
-            overlayContext={overlayContext}
-            measureMessages={measureMessages}
-          />
+          <AnimatedView style={chatStyle}>
+            <MessageListContainer
+              {...props}
+              usernameInputText={usernameInputText}
+              updateUsernameInput={updateUsernameInput}
+              userInfoInputArray={userInfoInputArray}
+              updateTagInput={updateTagInput}
+              resolveToUser={resolveToUser}
+              userSearchResults={userSearchResults}
+              threadInfo={threadInfo}
+              genesisThreadInfo={genesisThreadInfo}
+              messageListData={messageListData}
+              colors={colors}
+              styles={styles}
+              overlayContext={overlayContext}
+              measureMessages={measureMessages}
+            />
+          </AnimatedView>
         </KeyboardAvoidingView>
+        <KeyboardInputHost
+          threadID={isFocused ? threadInfo.id : null}
+          panelHeight={panelHeight}
+        />
       </MessageListContextProvider>
     );
   });
