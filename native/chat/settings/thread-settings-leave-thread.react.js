@@ -22,7 +22,12 @@ import {
   type NavContextType,
 } from '../../navigation/navigation-context.js';
 import { useSelector } from '../../redux/redux-utils.js';
-import { type Colors, useColors, useStyles } from '../../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../../themes/colors.js';
 import type { ViewStyleObj } from '../../types/react-native.js';
 import type { ViewStyle } from '../../types/styles.js';
 import { unknownErrorAlertDetails } from '../../utils/alert-messages.js';
@@ -54,7 +59,7 @@ type Props = {
   +loadingStatus: LoadingStatus,
   +otherUsersButNoOtherAdmins: boolean,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +leaveThread: (input: UseLeaveThreadInput) => Promise<LeaveThreadResult>,
   +navContext: ?NavContextType,
 };

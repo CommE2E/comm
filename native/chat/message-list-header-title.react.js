@@ -13,7 +13,7 @@ import type { ChatNavigationProp } from './chat.react.js';
 import ThreadAvatar from '../avatars/thread-avatar.react.js';
 import Button from '../components/button.react.js';
 import { ThreadSettingsRouteName } from '../navigation/route-names.js';
-import { useStyles } from '../themes/colors.js';
+import { type StyleSheetOf, useStyles } from '../themes/colors.js';
 import type { ViewStyleObj } from '../types/react-native.js';
 
 const unboundStyles = {
@@ -39,7 +39,7 @@ type BaseProps = {
 };
 type Props = {
   ...BaseProps,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   +title: string,
 };
 class MessageListHeaderTitle extends React.PureComponent<Props> {

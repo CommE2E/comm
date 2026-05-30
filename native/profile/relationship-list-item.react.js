@@ -44,7 +44,12 @@ import {
   BlockListRouteName,
 } from '../navigation/route-names.js';
 import { useSelector } from '../redux/redux-utils.js';
-import { type Colors, useColors, useStyles } from '../themes/colors.js';
+import {
+  type Colors,
+  type StyleSheetOf,
+  useColors,
+  useStyles,
+} from '../themes/colors.js';
 import type { VerticalBounds } from '../types/layout-types.js';
 import type { ViewStyleObj } from '../types/react-native.js';
 import { useNavigateToUserProfileBottomSheet } from '../user-profile/user-profile-utils.js';
@@ -104,7 +109,7 @@ type Props = {
   // Redux state
   +removeUserLoadingStatus: LoadingStatus,
   +colors: Colors,
-  +styles: $ReadOnly<typeof unboundStyles>,
+  +styles: StyleSheetOf<typeof unboundStyles>,
   // Redux dispatch functions
   +dispatchActionPromise: DispatchActionPromise,
   // async functions that hit server APIs

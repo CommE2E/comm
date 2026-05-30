@@ -51,7 +51,7 @@ function CommunityDrawerNavigator(props: Props): React.Node {
   const { width: screenWidth } = useWindowDimensions();
   const screenOptions = React.useMemo(
     () => ({
-      drawerStyle: styles.drawerStyle,
+      drawerStyle: { ...styles.drawerStyle },
       headerShown: false,
       swipeEnabled,
       swipeEdgeWidth: screenWidth,

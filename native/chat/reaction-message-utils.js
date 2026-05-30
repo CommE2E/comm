@@ -50,7 +50,6 @@ type WritableContainerStyle = {
   right?: number,
   bottom?: number,
   top?: number,
-  ...
 };
 type ContainerStyle = $ReadOnly<WritableContainerStyle>;
 

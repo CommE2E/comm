@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 
 import LoadableButton from './loadable-button.react.js';
 import { useStyles, useColors } from '../themes/colors.js';
+import type { ViewStyle } from '../types/styles.js';
 
 type RelationshipButtonType =
   | 'add'
@@ -28,7 +29,7 @@ function RelationshipButton(props: Props): React.Node {
   const colors = useColors();
 
   const buttonStyle = React.useMemo(() => {
-    const result: Array<$Values<typeof styles>> = [styles.buttonContainer];
+    const result: Array<ViewStyle> = [styles.buttonContainer];
 
     if (type === 'add' || type === 'accept' || type === 'unblock') {
       result.push(styles.greenButton);
