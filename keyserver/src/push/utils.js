@@ -295,6 +295,9 @@ type WritableWNSPushResult = {
   invalidTokens?: $ReadOnlyArray<string>,
 };
 type WNSPushResult = $ReadOnly<WritableWNSPushResult>;
+type WNSSinglePushResult =
+  | { +wnsID: string }
+  | { +error: WNSPushError };
 async function wnsPush(
   targetedNotifications: $ReadOnlyArray<TargetedWNSNotification>,
 ): Promise<WNSPushResult> {
@@ -329,11 +332,13 @@ async function wnsPush(
   );
   for (let i = 0; i < pushResults.length; i++) {
     const pushResult = await pushResults[i];
-    if (pushResult.error) {
-      errors.push(pushResult.error);
+    if ('error' in pushResult) {
+      const { error } = pushResult;
+      errors.push(error);
+      const status = typeof error === 'string' ? null : error.status;
       if (
-        pushResult.error === 'invalidDomain' ||
-        wnsInvalidTokenErrorCodes.includes(pushResult.error?.status)
+        error === 'invalidDomain' ||
+        (status !== null && wnsInvalidTokenErrorCodes.includes(status))
       ) {
         invalidTokens.push(deviceTokens[i]);
       }
@@ -357,7 +362,11 @@ async function wnsPush(
   return result;
 }
 
-async function wnsSinglePush(token: string, notification: string, url: string) {
+async function wnsSinglePush(
+  token: string,
+  notification: string,
+  url: string,
+): Promise<WNSSinglePushResult> {
   const parsedURL = new URL(url);
   const domain = parsedURL.hostname.split('.').slice(-3);
   if (

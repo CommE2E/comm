@@ -76,7 +76,7 @@ class RelationshipChangeset {
   }
 
   _getRows(): $ReadOnlyArray<UndirectedRelationshipRow> {
-    const rows = [];
+    const rows: UndirectedRelationshipRow[] = [];
     for (const [key, status] of this.relationships) {
       if (status === 'existing') {
         continue;

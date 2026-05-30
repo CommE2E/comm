@@ -75,7 +75,7 @@ async function processClientResponses(
 
   const promises = [];
   let activityUpdates: Array<ActivityUpdate> = [];
-  let stateCheckStatus = null;
+  let stateCheckStatus: ?StateCheckStatus = null;
   const clientSentPlatformDetails = clientResponses.some(
     response => response.type === serverRequestTypes.PLATFORM_DETAILS,
   );

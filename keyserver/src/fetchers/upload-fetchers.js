@@ -3,7 +3,13 @@
 import ip from 'internal-ip';
 import _keyBy from 'lodash/fp/keyBy.js';
 
-import type { Media, Image, EncryptedImage } from 'lib/types/media-types.js';
+import type {
+  Media,
+  Image,
+  Video,
+  EncryptedImage,
+  EncryptedVideo,
+} from 'lib/types/media-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import type { MediaMessageServerDBContent } from 'lib/types/messages/media.js';
 import { getUploadIDsFromMediaMessageServerDBContents } from 'lib/types/messages/media.js';
@@ -376,7 +382,7 @@ function constructMediaFromMediaMessageContentsAndUploadRows(
     );
 
     if (encryptionKey) {
-      const video = {
+      const video: EncryptedVideo = {
         type: 'encrypted_video',
         id: primaryUploadID,
         blobURI: primaryUploadURI,
@@ -387,9 +393,10 @@ function constructMediaFromMediaMessageContentsAndUploadRows(
         thumbnailEncryptionKey: thumbnailUploadExtra.encryptionKey,
         thumbnailThumbHash,
       };
-      media.push(loop ? { ...video, loop } : video);
+      const videoWithLoop: EncryptedVideo = loop ? { ...video, loop } : video;
+      media.push(videoWithLoop);
     } else {
-      const video = {
+      const video: Video = {
         type: 'video',
         id: primaryUploadID,
         uri: primaryUploadURI,
@@ -398,7 +405,8 @@ function constructMediaFromMediaMessageContentsAndUploadRows(
         thumbnailURI: thumbnailUploadURI,
         thumbnailThumbHash,
       };
-      media.push(loop ? { ...video, loop } : video);
+      const videoWithLoop: Video = loop ? { ...video, loop } : video;
+      media.push(videoWithLoop);
     }
   }
 

@@ -10,6 +10,7 @@ import type {
   CreateOrUpdateFarcasterChannelTagResponse,
 } from 'lib/types/community-types.js';
 import { threadPermissions } from 'lib/types/thread-permission-types.js';
+import type { ThreadChanges } from 'lib/types/thread-types.js';
 import type { BlobOperationResult } from 'lib/utils/blob-service.js';
 import { ServerError } from 'lib/utils/errors.js';
 import { tShape } from 'lib/utils/validation-utils.js';
@@ -166,7 +167,7 @@ async function createOrUpdateFarcasterChannelTag(
     };
   }
 
-  let changes = {};
+  let changes: ThreadChanges = {};
   if (!avatar) {
     changes = { ...changes, avatar: { type: 'farcaster' } };
   }
