@@ -2,34 +2,20 @@
 
 import invariant from 'invariant';
 import * as React from 'react';
-import { TextInput } from 'react-native';
-import { KeyboardAccessoryView } from 'react-native-keyboard-input';
+import { BackHandler, Platform } from 'react-native';
+import { OverKeyboardView } from 'react-native-keyboard-controller';
 
 import type { MediaLibrarySelection } from 'lib/types/media-types.js';
 import type { ThreadInfo } from 'lib/types/minimally-encoded-thread-permissions-types.js';
 
 import { KeyboardContext, type KeyboardState } from './keyboard-state.js';
 import { type InputState, InputStateContext } from '../input/input-state.js';
-import { mediaGalleryKeyboardName } from '../media/media-gallery-keyboard.react.js';
+import MediaGalleryKeyboard from '../media/media-gallery-keyboard.react.js';
 import { activeMessageListSelector } from '../navigation/nav-selectors.js';
 import { NavContext } from '../navigation/navigation-context.js';
-import { useStyles } from '../themes/colors.js';
 
-const unboundStyles = {
-  // This is a special style needed by 'react-native-keyboard-input':
-  // https://github.com/wix/react-native-keyboard-input/blob/acb3a58e96988026f449b48e8b49f49164684d9f/src/KeyboardAccessoryView.js#L115
-  kbInitialProps: {
-    backgroundColor: 'listBackground',
-  },
-};
-
-type BaseProps = {
-  +textInputRef?: ?React.ElementRef<typeof TextInput>,
-};
 type Props = {
-  ...BaseProps,
   // Redux state
-  +styles: $ReadOnly<typeof unboundStyles>,
   +activeMessageList: ?string,
   // withKeyboardState
   +keyboardState: KeyboardState,
@@ -52,32 +38,24 @@ class KeyboardInputHost extends React.PureComponent<Props> {
   }
 
   render(): React.Node {
-    const kbComponent = KeyboardInputHost.mediaGalleryOpen(this.props)
-      ? mediaGalleryKeyboardName
-      : null;
-    const kbInitialProps = {
-      ...this.props.styles.kbInitialProps,
-      threadInfo: this.props.keyboardState.getMediaGalleryThread(),
-    };
-    return (
-      <KeyboardAccessoryView
-        kbInputRef={this.props.textInputRef}
-        kbComponent={kbComponent}
-        kbInitialProps={kbInitialProps}
+    const mediaGalleryOpen = KeyboardInputHost.mediaGalleryOpen(this.props);
+    const mediaGallery = mediaGalleryOpen ? (
+      <MediaGalleryKeyboard
+        threadInfo={this.props.keyboardState.getMediaGalleryThread()}
         onItemSelected={this.onMediaGalleryItemSelected}
-        onKeyboardResigned={this.hideMediaGallery}
-        manageScrollView={false}
       />
+    ) : null;
+    return (
+      <OverKeyboardView visible={mediaGalleryOpen}>
+        {mediaGallery}
+      </OverKeyboardView>
     );
   }
 
-  onMediaGalleryItemSelected = async (
-    keyboardName: string,
-    result: {
-      +selections: $ReadOnlyArray<MediaLibrarySelection>,
-      +threadInfo: ?ThreadInfo,
-    },
-  ) => {
+  onMediaGalleryItemSelected = async (result: {
+    +selections: $ReadOnlyArray<MediaLibrarySelection>,
+    +threadInfo: ?ThreadInfo,
+  }) => {
     const { keyboardState } = this.props;
     keyboardState.dismissKeyboard();
 
@@ -100,19 +78,31 @@ class KeyboardInputHost extends React.PureComponent<Props> {
   };
 }
 
-const ConnectedKeyboardInputHost: React.ComponentType<BaseProps> = React.memo(
-  function ConnectedKeyboardInputHost(props: BaseProps) {
+const ConnectedKeyboardInputHost: React.ComponentType<{}> = React.memo(
+  function ConnectedKeyboardInputHost() {
     const inputState = React.useContext(InputStateContext);
     const keyboardState = React.useContext(KeyboardContext);
     invariant(keyboardState, 'keyboardState should be initialized');
     const navContext = React.useContext(NavContext);
-    const styles = useStyles(unboundStyles);
     const activeMessageList = activeMessageListSelector(navContext);
+
+    const { mediaGalleryOpen, hideMediaGallery } = keyboardState;
+    React.useEffect(() => {
+      if (!mediaGalleryOpen || Platform.OS !== 'android') {
+        return undefined;
+      }
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          hideMediaGallery();
+          return true;
+        },
+      );
+      return () => subscription.remove();
+    }, [mediaGalleryOpen, hideMediaGallery]);
 
     return (
       <KeyboardInputHost
-        {...props}
-        styles={styles}
         activeMessageList={activeMessageList}
         keyboardState={keyboardState}
         inputState={inputState}
