@@ -15,7 +15,6 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import { TextInputKeyboardMangerIOS } from 'react-native-keyboard-input';
 import {
   Easing,
   FadeInDown,
@@ -91,9 +90,7 @@ import {
   type EditInputBarMessageParameters,
   InputStateContext,
 } from '../input/input-state.js';
-import KeyboardInputHost from '../keyboard/keyboard-input-host.react.js';
 import { KeyboardContext } from '../keyboard/keyboard-state.js';
-import { getKeyboardHeight } from '../keyboard/keyboard.js';
 import { getDefaultTextMessageRules } from '../markdown/rules.react.js';
 import {
   activeThreadSelector,
@@ -858,23 +855,9 @@ function ConnectedChatInputBarBase({
     );
   }, [calendarQuery, dispatchActionPromise, joinThread, rawThreadInfo]);
 
-  const setIOSKeyboardHeight = React.useCallback(() => {
-    if (Platform.OS !== 'ios') {
-      return;
-    }
-    const textInput = textInputRef.current;
-    if (!textInput) {
-      return;
-    }
-    const keyboardHeight = getKeyboardHeight();
-    if (keyboardHeight === null || keyboardHeight === undefined) {
-      return;
-    }
-    TextInputKeyboardMangerIOS.setKeyboardHeight(textInput, keyboardHeight);
-  }, []);
-
   const showMediaGallery = React.useCallback(() => {
     invariant(keyboardState, 'keyboardState should be initialized');
+    textInputRef.current?.focus();
     keyboardState.showMediaGallery(threadInfo);
   }, [keyboardState, threadInfo]);
 
@@ -948,15 +931,9 @@ function ConnectedChatInputBarBase({
       hideButtons();
     } else if (mediaGalleryOpen && !mediaGalleryWasOpenRef.current) {
       expandButtons();
-      setIOSKeyboardHeight();
     }
     mediaGalleryWasOpenRef.current = mediaGalleryOpen;
-  }, [
-    expandButtons,
-    hideButtons,
-    keyboardState?.mediaGalleryOpen,
-    setIOSKeyboardHeight,
-  ]);
+  }, [expandButtons, hideButtons, keyboardState?.mediaGalleryOpen]);
 
   const prevEditedMessage = React.useRef<?MessageInfo>();
   React.useEffect(() => {
@@ -1146,11 +1123,6 @@ function ConnectedChatInputBarBase({
     );
   }
 
-  const keyboardInputHost =
-    Platform.OS === 'android' ? null : (
-      <KeyboardInputHost textInputRef={textInputRef.current} />
-    );
-
   const editingLabelStyle = React.useMemo(
     () => [{ color: threadColor }, styles.editingLabel],
     [threadColor, styles.editingLabel],
@@ -1190,7 +1162,6 @@ function ConnectedChatInputBarBase({
       {joinButton}
       {editedMessage}
       {content}
-      {keyboardInputHost}
     </AnimatedView>
   );
 }
