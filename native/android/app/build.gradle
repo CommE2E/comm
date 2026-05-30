@@ -346,7 +346,6 @@ dependencies {
     implementation "com.google.firebase:firebase-core:21.1.0"
     implementation "com.google.firebase:firebase-messaging:21.1.0"
     implementation "me.leolin:ShortcutBadger:1.1.21@aar"
-    implementation project(':reactnativekeyboardinput')
     implementation "androidx.multidex:multidex:2.0.1"
 
     implementation "androidx.lifecycle:lifecycle-process:2.5.1"
