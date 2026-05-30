@@ -11,7 +11,9 @@ import {
 
 import RegistrationTextInput from '../account/registration/registration-text-input.react.js';
 import FarcasterPrompt from '../components/farcaster-prompt.react.js';
-import PrimaryButton from '../components/primary-button.react.js';
+import PrimaryButton, {
+  type PrimaryButtonVariant,
+} from '../components/primary-button.react.js';
 import { FarcasterAuthContextProvider } from '../farcaster-auth/farcaster-auth-context-provider.react.js';
 import { useGetAuthToken } from '../farcaster-auth/farcaster-auth-utils.js';
 import {
@@ -78,7 +80,7 @@ function InnerConnectFarcasterDCs(props: Props): React.Node {
     setFocused(false);
   }, []);
 
-  let buttonVariant = 'enabled';
+  let buttonVariant: PrimaryButtonVariant = 'enabled';
   if (!mnemonic) {
     buttonVariant = 'disabled';
   } else if (signingInProgress) {

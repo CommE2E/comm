@@ -7,11 +7,14 @@ import { Text, View } from 'react-native';
 import { logTypes, useDebugLogs } from 'lib/components/debug-logs-context.js';
 import type { ThreadInfo } from 'lib/types/minimally-encoded-thread-permissions-types.js';
 import { getMessageForException } from 'lib/utils/errors.js';
+import type { PinMessageAction } from 'lib/utils/pin-message-utils.js';
 import { usePinMessageAction } from 'lib/utils/pin-message-utils.js';
 
 import MessageResult from './message-result.react.js';
 import Modal from '../components/modal.react.js';
-import PrimaryButton from '../components/primary-button.react.js';
+import PrimaryButton, {
+  type PrimaryButtonVariant,
+} from '../components/primary-button.react.js';
 import type { AppNavigationProp } from '../navigation/app-navigator.react.js';
 import type { NavigationRoute } from '../navigation/route-names.js';
 import { useStyles } from '../themes/colors.js';
@@ -27,6 +30,14 @@ type TogglePinModalProps = {
   +route: NavigationRoute<'TogglePinModal'>,
 };
 
+type TogglePinModalInfo = {
+  +name: string,
+  +action: PinMessageAction,
+  +confirmationText: string,
+  +buttonText: string,
+  +buttonVariant: PrimaryButtonVariant,
+};
+
 function TogglePinModal(props: TogglePinModalProps): React.Node {
   const { navigation, route } = props;
   const { item, threadInfo } = route.params;
@@ -38,7 +49,7 @@ function TogglePinModal(props: TogglePinModalProps): React.Node {
   const pinMessageAction = usePinMessageAction();
   const { addLog } = useDebugLogs();
 
-  const modalInfo = React.useMemo(() => {
+  const modalInfo: TogglePinModalInfo = React.useMemo(() => {
     if (isPinned) {
       return {
         name: 'Remove Pinned Message',

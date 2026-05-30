@@ -7,10 +7,17 @@ import Button from './button.react.js';
 import { useColors, useStyles } from '../themes/colors.js';
 import type { ViewStyle, TextStyle } from '../types/styles';
 
+export type PrimaryButtonVariant =
+  | 'enabled'
+  | 'disabled'
+  | 'loading'
+  | 'outline'
+  | 'danger';
+
 type Props = {
   +onPress: () => mixed,
   +label?: string,
-  +variant?: 'enabled' | 'disabled' | 'loading' | 'outline' | 'danger',
+  +variant?: PrimaryButtonVariant,
   +children?: React.Node,
   +style?: ViewStyle,
   +textStyle?: TextStyle,
