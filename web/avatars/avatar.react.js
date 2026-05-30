@@ -21,7 +21,7 @@ type Props = {
 function Avatar(props: Props): React.Node {
   const { avatarInfo, size, showSpinner } = props;
 
-  let loadingIndicatorSize;
+  let loadingIndicatorSize: 'small' | 'medium' | 'large';
   if (size === 'XS') {
     loadingIndicatorSize = 'small';
   } else if (size === 'S') {
