@@ -18,7 +18,7 @@ function SearchFooter(props: { +text: string }): React.Node {
 const unboundStyles = {
   message: {
     color: 'panelInputSecondaryForeground',
-    size: 14,
+    fontSize: 14,
     fontWeight: '400',
     textAlign: 'center',
   },

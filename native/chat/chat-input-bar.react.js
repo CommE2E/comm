@@ -969,7 +969,7 @@ function ConnectedChatInputBarBase({
 
   const currentlyEditMode = isEditMode();
   const expandoButtonsViewStyle: Array<ViewStyle> = React.useMemo(() => {
-    const combined = [styles.innerExpandoButtons];
+    const combined: Array<ViewStyle> = [styles.innerExpandoButtons];
     if (currentlyEditMode) {
       combined.push({ display: 'none' });
     }

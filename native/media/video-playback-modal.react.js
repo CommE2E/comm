@@ -628,7 +628,7 @@ function VideoPlaybackModal(props: Props): React.Node {
                   progress={percentElapsed / 100}
                   height={4}
                   width={null}
-                  color={styles.progressBar.color}
+                  color="white"
                   style={styles.expand}
                 />
               </View>
@@ -739,7 +739,6 @@ const unboundStyles = {
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
-    color: 'white',
     paddingRight: 10,
     display: 'flex',
     flexDirection: 'row',

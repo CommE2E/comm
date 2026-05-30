@@ -513,7 +513,7 @@ export default function ChatComponent(props: Props): React.Node {
           ? () => <ComposeThreadButton navigate={navigation.navigate} />
           : undefined,
       headerBackTitleVisible: false,
-      headerStyle: styles.threadListHeaderStyle,
+      headerStyle: { ...styles.threadListHeaderStyle },
     }),
     [styles.threadListHeaderStyle],
   );

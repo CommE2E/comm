@@ -25,7 +25,7 @@ function ColorSelectorButton(props: ColorSelectorButtonProps): React.Node {
   }, [color, styles.button]);
 
   const outerRingSelectedStyle = React.useMemo(() => {
-    const result = [styles.outerRingSelected];
+    const result: Array<ViewStyle> = [styles.outerRingSelected];
     if (outerRingSelectedColorStyle) {
       result.push(outerRingSelectedColorStyle);
     }

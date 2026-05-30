@@ -31,6 +31,7 @@ import { MessageReactionsModalRouteName } from '../navigation/route-names.js';
 import { useStyles } from '../themes/colors.js';
 import type { ChatComposedMessageInfoItemWithHeight } from '../types/chat-types.js';
 import type { ViewStyleObj } from '../types/react-native.js';
+import type { TextStyle, ViewStyle } from '../types/styles.js';
 
 function dummyNodeForInlineEngagementHeightMeasurement(
   sidebarInfo: ?ThreadInfo,
@@ -162,7 +163,10 @@ function InlineEngagement(props: Props): React.Node {
   const styles = useStyles(unboundStyles);
 
   const editedLabelStyle = React.useMemo(() => {
-    const stylesResult = [styles.messageLabel, styles.messageLabelColor];
+    const stylesResult: Array<TextStyle> = [
+      styles.messageLabel,
+      styles.messageLabelColor,
+    ];
     if (isLeft) {
       stylesResult.push(styles.messageLabelLeft);
     } else {
@@ -207,7 +211,10 @@ function InlineEngagement(props: Props): React.Node {
   const repliesText = getInlineEngagementSidebarText(sidebarThreadInfo);
 
   const sidebarStyle = React.useMemo(() => {
-    const stylesResult = [styles.sidebar, styles.sidebarColor];
+    const stylesResult: Array<ViewStyle> = [
+      styles.sidebar,
+      styles.sidebarColor,
+    ];
 
     if (Object.keys(reactions).length === 0) {
       return stylesResult;
@@ -267,7 +274,7 @@ function InlineEngagement(props: Props): React.Node {
   }, [navigate, reactions]);
 
   const reactionStyle = React.useMemo(() => {
-    const stylesResult = [
+    const stylesResult: Array<ViewStyle> = [
       styles.reactionsContainer,
       styles.reactionsContainerColor,
     ];
@@ -326,9 +333,7 @@ function InlineEngagement(props: Props): React.Node {
   ]);
 
   const inlineEngagementPositionStyle = React.useMemo(() => {
-    const styleResult: Array<$Values<typeof styles>> = [
-      styles.inlineEngagement,
-    ];
+    const styleResult: Array<ViewStyle> = [styles.inlineEngagement];
     if (isRight) {
       styleResult.push(styles.rightInlineEngagement);
     } else if (isCenter) {
