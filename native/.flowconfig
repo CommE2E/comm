@@ -77,6 +77,7 @@ deprecated-type=error
 unsafe-getters-setters=warn
 unnecessary-invariant=warn
 unused-promise=error
+libdef-override=off
 
 [strict]
 deprecated-type
