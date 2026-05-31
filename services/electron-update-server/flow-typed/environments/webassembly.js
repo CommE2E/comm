@@ -1,6 +1,3 @@
-// flow-typed signature: 9969c915cbf9983e3cbdd60f6f0e174b
-// flow-typed version: 840509ea9d/webassembly/flow_>=v0.261.x
-
 // https://github.com/WebAssembly/design/blob/master/JS.md
 // https://developer.mozilla.org/en-US/docs/WebAssembly
 // https://github.com/WebAssembly/design/blob/master/Web.md
