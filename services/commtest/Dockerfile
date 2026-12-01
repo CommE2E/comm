@@ -1,8 +1,8 @@
-FROM rust:1.88-bullseye
+FROM rust:1.88-bookworm
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
   build-essential cmake git libgtest-dev libssl-dev zlib1g-dev \
-  gnupg software-properties-common python3-pip
+  gnupg lsb-release python3-venv
 
 # These steps are required to install terraform
 RUN wget -O- https://apt.releases.hashicorp.com/gpg | \
@@ -30,7 +30,8 @@ WORKDIR /home/root/services/commtest
 RUN rustup target add aarch64-unknown-linux-gnu
 
 # Install cargo lambda
-RUN pip3 install cargo-lambda
+ENV PATH="/opt/cargo-lambda/bin:${PATH}"
+RUN python3 -m venv /opt/cargo-lambda && pip install cargo-lambda
 
 # Install more recent version of protobuf, must be ran as root
 COPY scripts/install_protobuf.sh ../../scripts/install_protobuf.sh
