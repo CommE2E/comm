@@ -1,6 +1,5 @@
 // @flow
 
-import type { Account as OlmAccount } from '@commapp/vodozemac';
 import cluster from 'cluster';
 import schedule from 'node-schedule';
 
@@ -28,7 +27,6 @@ import { deleteStaleSIWENonceEntries } from '../deleters/siwe-nonce-deleters.js'
 import { deleteInaccessibleThreads } from '../deleters/thread-deleters.js';
 import { deleteExpiredUpdates } from '../deleters/update-deleters.js';
 import { deleteUnassignedUploads } from '../deleters/upload-deleters.js';
-import { fetchCallUpdateOlmAccount } from '../updaters/olm-account-updater.js';
 import { validateAndUploadAccountPrekeys } from '../utils/olm-utils.js';
 import {
   isPrimaryNode,
@@ -84,17 +82,12 @@ if (cluster.isMaster) {
       '0 0 * * *', // every day at midnight in the keyserver's timezone
       async () => {
         try {
-          await fetchCallUpdateOlmAccount(
-            'content',
-            (contentAccount: OlmAccount) =>
-              fetchCallUpdateOlmAccount(
-                'notifications',
-                (notifAccount: OlmAccount) =>
-                  validateAndUploadAccountPrekeys(contentAccount, notifAccount),
-              ),
-          );
+          await validateAndUploadAccountPrekeys();
         } catch (e) {
-          console.warn('encountered error while trying to validate prekeys', e);
+          console.warn(
+            'encountered error while trying to validate prekeys',
+            e.message,
+          );
         }
       },
     );
