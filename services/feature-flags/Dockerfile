@@ -1,7 +1,7 @@
-FROM rust:1.88-bullseye as builder
+FROM rust:1.88-bookworm as builder
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
-  build-essential cmake git libgtest-dev libssl-dev zlib1g-dev \
+  build-essential cmake git libgtest-dev libssl-dev protobuf-compiler zlib1g-dev \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /home/root/services/feature-flags
@@ -21,7 +21,7 @@ COPY services/feature-flags ./
 RUN cargo build --release --target-dir /out
 
 # Runner stage
-FROM debian:bullseye-slim as runner
+FROM debian:bookworm-slim as runner
 
 # Update dependencies, install ca-certificates which are required for TLS
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \

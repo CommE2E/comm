@@ -1,4 +1,4 @@
-FROM rust:1.88-bullseye as builder
+FROM rust:1.88-bookworm as builder
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
   build-essential cmake git libgtest-dev libssl-dev zlib1g-dev \
@@ -22,7 +22,7 @@ COPY shared ../../shared/
 
 RUN cargo build --release --target-dir /out
 
-FROM debian:bullseye-slim as runner
+FROM debian:bookworm-slim as runner
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
   ca-certificates \
