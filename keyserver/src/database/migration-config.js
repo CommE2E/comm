@@ -1068,6 +1068,15 @@ const migrations: $ReadOnlyArray<Migration> = [
       addNewUserSurfacedPermission(userSurfacedPermissions.DELETE_OWN_MESSAGES),
     migrationType: 'run_simultaneously_with_requests',
   },
+  {
+    version: 74,
+    migrationPromise: () =>
+      dbQuery(SQL`
+        ALTER TABLE olm_accounts MODIFY COLUMN pickled_olm_account
+          MEDIUMTEXT CHARACTER SET latin1 COLLATE latin1_bin NOT NULL
+      `),
+    migrationType: 'run_simultaneously_with_requests',
+  },
 ];
 const versions: $ReadOnlyArray<number> = migrations.map(
   migration => migration.version,
