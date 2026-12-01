@@ -56,6 +56,7 @@
     "prettier": "^3.6.2"
   },
   "resolutions": {
+    "**/sqlite3/node-gyp": "npm:@electron/node-gyp@^10.2.0-electron.1",
     "react-native-flipper": "https://registry.yarnpkg.com/@favware/skip-dependency/-/skip-dependency-1.1.1.tgz"
   }
 }
