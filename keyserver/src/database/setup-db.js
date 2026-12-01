@@ -300,7 +300,7 @@ async function createTables() {
         pickling_key text 
           CHARACTER SET latin1 
           COLLATE latin1_bin NOT NULL,
-        pickled_olm_account text 
+        pickled_olm_account mediumtext
           CHARACTER SET latin1 
           COLLATE latin1_bin NOT NULL
       ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_bin;
