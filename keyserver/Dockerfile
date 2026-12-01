@@ -1,4 +1,4 @@
-FROM node:20.19.5-bullseye
+FROM node:20.19.5-bookworm
 
 #-------------------------------------------------------------------------------
 # STEP 0: SET UP USER
@@ -33,7 +33,7 @@ RUN \
     groupmod --new-name comm `getent group $HOST_GID | cut -d: -f1`; \
   fi && \
   if [ -z "`getent passwd $HOST_UID`" ]; then \
-    adduser --system --uid $HOST_UID --ingroup comm --shell /bin/bash comm; \
+    adduser --system --uid $HOST_UID --ingroup comm --home /home/comm --shell /bin/bash comm; \
   else \
     usermod --login comm --gid $HOST_GID --home /home/comm --move-home \
       `getent passwd $HOST_UID | cut -d: -f1`; \
@@ -43,12 +43,6 @@ RUN \
 # STEP 1: INSTALL PREREQS
 # Install prereqs first so we don't have to reinstall them if anything changes
 #-------------------------------------------------------------------------------
-
-# We need to add the MariaDB repo to apt in order to install mariadb-client
-RUN wget https://downloads.mariadb.com/MariaDB/mariadb_repo_setup \
-  && chmod +x mariadb_repo_setup \
-  && ./mariadb_repo_setup --mariadb-server-version=10.11 --skip-maxscale \
-  && rm mariadb_repo_setup
 
 # We need rsync in the prod-build yarn script
 # We need mariadb-client so we can use mysqldump for backups
