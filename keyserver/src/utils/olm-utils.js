@@ -252,6 +252,7 @@ export {
   uploadNewOneTimeKeys,
   getContentSigningKey,
   validateAndUploadAccountPrekeys,
+  publishSavedPrekeys,
   publishPrekeysToIdentity,
   getNewDeviceKeyUpload,
   markPrekeysAsPublished,
