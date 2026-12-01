@@ -16,6 +16,7 @@ import { publishPrekeys, uploadOneTimeKeys } from './identity-utils.js';
 import { unpickleAccountAndUseCallback } from './olm-objects.js';
 import { fetchPickledOlmAccount } from '../fetchers/olm-account-fetchers.js';
 import { fetchCallUpdateOlmAccount } from '../updaters/olm-account-updater.js';
+import type { IdentityInfo } from '../user/identity.js';
 import { verifyUserLoggedIn } from '../user/login.js';
 
 async function markPrekeysAsPublished(): Promise<void> {
@@ -205,6 +206,7 @@ function validateAndUploadAccountPrekeys(
 async function publishPrekeysToIdentity(
   contentAccount: OlmAccount,
   notifAccount: OlmAccount,
+  identityInfo?: IdentityInfo,
 ): Promise<void> {
   const deviceID = contentAccount.ed25519_key;
 
@@ -214,11 +216,14 @@ async function publishPrekeysToIdentity(
     getAccountPrekeysSet(notifAccount);
 
   if (!contentPrekeySignature || !notifPrekeySignature) {
-    console.warn('Unable to create valid signature for a prekey');
-    return;
+    throw new ServerError('invalid_prekey');
   }
 
+  if (!identityInfo) {
+    identityInfo = await verifyUserLoggedIn();
+  }
   await publishPrekeys(
+    identityInfo,
     deviceID,
     contentPrekey,
     contentPrekeySignature,
