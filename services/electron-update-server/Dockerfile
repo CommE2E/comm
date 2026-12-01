@@ -1,4 +1,4 @@
-FROM node:20.19.5-bullseye
+FROM node:20.19.5-bookworm
 
 WORKDIR /home/comm/
 
