@@ -29,6 +29,7 @@ import { deleteInaccessibleThreads } from '../deleters/thread-deleters.js';
 import { deleteExpiredUpdates } from '../deleters/update-deleters.js';
 import { deleteUnassignedUploads } from '../deleters/upload-deleters.js';
 import { fetchCallUpdateOlmAccount } from '../updaters/olm-account-updater.js';
+import { verifyUserLoggedIn } from '../user/login.js';
 import { validateAndUploadAccountPrekeys } from '../utils/olm-utils.js';
 import {
   isPrimaryNode,
@@ -84,13 +85,18 @@ if (cluster.isMaster) {
       '0 0 * * *', // every day at midnight in the keyserver's timezone
       async () => {
         try {
+          const identityInfo = await verifyUserLoggedIn();
           await fetchCallUpdateOlmAccount(
             'content',
             (contentAccount: OlmAccount) =>
               fetchCallUpdateOlmAccount(
                 'notifications',
                 (notifAccount: OlmAccount) =>
-                  validateAndUploadAccountPrekeys(contentAccount, notifAccount),
+                  validateAndUploadAccountPrekeys(
+                    identityInfo,
+                    contentAccount,
+                    notifAccount,
+                  ),
               ),
           );
         } catch (e) {
