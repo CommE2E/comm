@@ -34,6 +34,7 @@ import { updateChangedUndirectedRelationships } from '../updaters/relationship-u
 import { updateRolesAndPermissionsForAllThreads } from '../updaters/thread-permission-updaters.js';
 import { updateThread } from '../updaters/thread-updaters.js';
 import { ensureUserCredentials } from '../user/checks.js';
+import { verifyUserLoggedIn } from '../user/login.js';
 import type { PickledOlmAccount } from '../utils/olm-objects.js';
 import {
   createPickledOlmAccount,
@@ -671,6 +672,7 @@ const migrations: $ReadOnlyArray<Migration> = [
     version: 46,
     migrationPromise: async () => {
       try {
+        const identityInfo = await verifyUserLoggedIn();
         const [content, notif] = await Promise.all([
           fetchPickledOlmAccount('content'),
           fetchPickledOlmAccount('notifications'),
@@ -679,7 +681,11 @@ const migrations: $ReadOnlyArray<Migration> = [
           content,
           (contentAccount: OlmAccount) =>
             unpickleAccountAndUseCallback(notif, (notifAccount: OlmAccount) =>
-              publishPrekeysToIdentity(contentAccount, notifAccount),
+              publishPrekeysToIdentity(
+                contentAccount,
+                notifAccount,
+                identityInfo,
+              ),
             ),
         );
       } catch (e) {
