@@ -120,24 +120,14 @@ async function uploadOneTimeKeys(
 }
 
 async function publishPrekeys(
+  identityInfo: IdentityInfo,
   deviceID: string,
   contentPrekey: string,
   contentPrekeySignature: string,
   notifPrekey: string,
   notifPrekeySignature: string,
 ): Promise<void> {
-  const [rustAPI, identityInfo] = await Promise.all([
-    getRustAPI(),
-    verifyUserLoggedIn(),
-  ]);
-
-  if (!identityInfo) {
-    console.warn(
-      'Attempted to refresh prekeys before registering with Identity service',
-    );
-    return;
-  }
-
+  const rustAPI = await getRustAPI();
   await authVerifiedEndpoint(
     rustAPI.publishPrekeys(
       identityInfo.userId,
