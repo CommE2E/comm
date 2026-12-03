@@ -187,16 +187,18 @@ async function signUsingOlmAccount(message: string): Promise<string> {
 async function validateAndUploadAccountPrekeys(): Promise<void> {
   const needsPublication = await updateOlmAccountPair(
     (content, notifications) => {
-      if (content.unpublished_prekey()) {
+      if (content.unpublished_prekey() || notifications.unpublished_prekey()) {
         return true;
       }
-      if (shouldRotatePrekey(content)) {
+      if (shouldRotatePrekey(content) || shouldRotatePrekey(notifications)) {
         content.generate_prekey();
         notifications.generate_prekey();
         return true;
       }
       if (shouldForgetPrekey(content)) {
         content.forget_old_prekey();
+      }
+      if (shouldForgetPrekey(notifications)) {
         notifications.forget_old_prekey();
       }
       return false;
@@ -211,7 +213,7 @@ async function publishSavedPrekeys(): Promise<void> {
   // Login can update the Olm accounts. Finish it before locking the rows.
   const identityInfo = await verifyUserLoggedIn();
   await updateOlmAccountPair<void>(async (content, notifications) => {
-    if (content.unpublished_prekey()) {
+    if (content.unpublished_prekey() || notifications.unpublished_prekey()) {
       await publishPrekeysToIdentity(content, notifications, identityInfo);
     }
   });
