@@ -16,6 +16,7 @@ import { publishPrekeys, uploadOneTimeKeys } from './identity-utils.js';
 import { unpickleAccountAndUseCallback } from './olm-objects.js';
 import { fetchPickledOlmAccount } from '../fetchers/olm-account-fetchers.js';
 import { fetchCallUpdateOlmAccount } from '../updaters/olm-account-updater.js';
+import type { IdentityInfo } from '../user/identity.js';
 import { verifyUserLoggedIn } from '../user/login.js';
 
 async function markPrekeysAsPublished(): Promise<void> {
@@ -182,29 +183,28 @@ async function signUsingOlmAccount(message: string): Promise<string> {
   return result;
 }
 
-function validateAndUploadAccountPrekeys(
+async function validateAndUploadAccountPrekeys(
   contentAccount: OlmAccount,
   notifAccount: OlmAccount,
 ): Promise<void> {
-  if (contentAccount.unpublished_prekey()) {
-    return publishPrekeysToIdentity(contentAccount, notifAccount);
-  }
   // Since keys are rotated synchronously, only check validity of one
   if (shouldRotatePrekey(contentAccount)) {
     contentAccount.generate_prekey();
     notifAccount.generate_prekey();
-    return publishPrekeysToIdentity(contentAccount, notifAccount);
   }
-  if (shouldForgetPrekey(contentAccount)) {
+  if (contentAccount.unpublished_prekey()) {
+    const identityInfo = await verifyUserLoggedIn();
+    await publishPrekeysToIdentity(contentAccount, notifAccount, identityInfo);
+  } else if (shouldForgetPrekey(contentAccount)) {
     contentAccount.forget_old_prekey();
     notifAccount.forget_old_prekey();
   }
-  return Promise.resolve();
 }
 
 async function publishPrekeysToIdentity(
   contentAccount: OlmAccount,
   notifAccount: OlmAccount,
+  identityInfo: IdentityInfo,
 ): Promise<void> {
   const deviceID = contentAccount.ed25519_key;
 
@@ -219,6 +219,7 @@ async function publishPrekeysToIdentity(
   }
 
   await publishPrekeys(
+    identityInfo,
     deviceID,
     contentPrekey,
     contentPrekeySignature,
