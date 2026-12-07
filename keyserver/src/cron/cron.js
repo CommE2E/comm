@@ -1,6 +1,5 @@
 // @flow
 
-import type { Account as OlmAccount } from '@commapp/vodozemac';
 import cluster from 'cluster';
 import schedule from 'node-schedule';
 
@@ -28,7 +27,7 @@ import { deleteStaleSIWENonceEntries } from '../deleters/siwe-nonce-deleters.js'
 import { deleteInaccessibleThreads } from '../deleters/thread-deleters.js';
 import { deleteExpiredUpdates } from '../deleters/update-deleters.js';
 import { deleteUnassignedUploads } from '../deleters/upload-deleters.js';
-import { fetchCallUpdateOlmAccount } from '../updaters/olm-account-updater.js';
+import { updateOlmAccountPair } from '../updaters/olm-account-pair-updater.js';
 import { verifyUserLoggedIn } from '../user/login.js';
 import { validateAndUploadAccountPrekeys } from '../utils/olm-utils.js';
 import {
@@ -86,18 +85,12 @@ if (cluster.isMaster) {
       async () => {
         try {
           const identityInfo = await verifyUserLoggedIn();
-          await fetchCallUpdateOlmAccount(
-            'content',
-            (contentAccount: OlmAccount) =>
-              fetchCallUpdateOlmAccount(
-                'notifications',
-                (notifAccount: OlmAccount) =>
-                  validateAndUploadAccountPrekeys(
-                    identityInfo,
-                    contentAccount,
-                    notifAccount,
-                  ),
-              ),
+          await updateOlmAccountPair((contentAccount, notifAccount) =>
+            validateAndUploadAccountPrekeys(
+              identityInfo,
+              contentAccount,
+              notifAccount,
+            ),
           );
         } catch (e) {
           console.warn('encountered error while trying to validate prekeys', e);
