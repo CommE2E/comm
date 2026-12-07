@@ -27,8 +27,6 @@ import { deleteStaleSIWENonceEntries } from '../deleters/siwe-nonce-deleters.js'
 import { deleteInaccessibleThreads } from '../deleters/thread-deleters.js';
 import { deleteExpiredUpdates } from '../deleters/update-deleters.js';
 import { deleteUnassignedUploads } from '../deleters/upload-deleters.js';
-import { updateOlmAccountPair } from '../updaters/olm-account-pair-updater.js';
-import { verifyUserLoggedIn } from '../user/login.js';
 import { validateAndUploadAccountPrekeys } from '../utils/olm-utils.js';
 import {
   isPrimaryNode,
@@ -84,16 +82,12 @@ if (cluster.isMaster) {
       '0 0 * * *', // every day at midnight in the keyserver's timezone
       async () => {
         try {
-          const identityInfo = await verifyUserLoggedIn();
-          await updateOlmAccountPair<void>((contentAccount, notifAccount) =>
-            validateAndUploadAccountPrekeys(
-              identityInfo,
-              contentAccount,
-              notifAccount,
-            ),
-          );
+          await validateAndUploadAccountPrekeys();
         } catch (e) {
-          console.warn('encountered error while trying to validate prekeys', e);
+          console.warn(
+            'encountered error while trying to validate prekeys',
+            e.message,
+          );
         }
       },
     );
