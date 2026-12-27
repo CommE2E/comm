@@ -134,7 +134,7 @@ registerConfig({
   calendarRangeInactivityLimit: null,
   platformDetails: {
     platform: electron?.platform ?? 'web',
-    codeVersion: 218,
+    codeVersion: 219,
     stateVersion: persistConfig.version,
     ...desktopDetails,
   },

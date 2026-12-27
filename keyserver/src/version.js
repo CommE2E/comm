@@ -1,3 +1,3 @@
 // @flow
 
-export const keyserverCodeVersion = 218;
+export const keyserverCodeVersion = 219;
