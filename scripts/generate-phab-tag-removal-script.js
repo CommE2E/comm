@@ -22,10 +22,7 @@ const getDifferentialDataFromPhabricator = async () => {
 const getRevisionsToBeRemoved = differentialData => {
   const revisionsToBeRemoved = [];
   for (const diff of differentialData.data['result']) {
-    if (
-      diff['statusName'] === 'Abandonded' ||
-      diff['statusName'] === 'Closed'
-    ) {
+    if (diff['statusName'] === 'Abandoned' || diff['statusName'] === 'Closed') {
       revisionsToBeRemoved.push(...diff['diffs']);
     }
   }
