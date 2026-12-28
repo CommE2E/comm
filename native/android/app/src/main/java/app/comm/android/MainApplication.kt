@@ -8,41 +8,45 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.database.CursorWindow
 import android.os.Build
+
 import app.comm.android.comminitializermodule.CommInitializerPackage
 import app.comm.android.commservices.CommServicesPackage
 import app.comm.android.notifications.CommAndroidNotificationsPackage
+
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
-import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
+import com.facebook.react.ReactHost
+import com.facebook.react.common.ReleaseLevel
+import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint
 import com.facebook.react.defaults.DefaultReactNativeHost
+
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ReactNativeHostWrapper
+
 import org.conscrypt.OpenSSLProvider
 import java.lang.reflect.Field
 import java.security.Security
 
-
 class MainApplication : Application(), ReactApplication {
+
   override val reactNativeHost: ReactNativeHost = ReactNativeHostWrapper(
     this,
     object : DefaultReactNativeHost(this) {
-      override fun getPackages(): List<ReactPackage> {
-        val packages = PackageList(this).packages
-        packages.add(CommAndroidNotificationsPackage())
-        packages.add(CommServicesPackage())
-        packages.add(CommInitializerPackage())
-        return packages
-      }
+      override fun getPackages(): List<ReactPackage> =
+        PackageList(this).packages.apply {
+          add(CommAndroidNotificationsPackage())
+          add(CommServicesPackage())
+          add(CommInitializerPackage())
+        }
 
       override fun getJSMainModuleName(): String = ".expo/.virtual-metro-entry"
 
       override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
 
       override val isNewArchEnabled: Boolean = BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
-      override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED
     }
   )
 
@@ -79,7 +83,12 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     Security.insertProviderAt(OpenSSLProvider(), 1)
-    
+
+    DefaultNewArchitectureEntryPoint.releaseLevel = try {
+      ReleaseLevel.valueOf(BuildConfig.REACT_NATIVE_RELEASE_LEVEL.uppercase())
+    } catch (e: IllegalArgumentException) {
+      ReleaseLevel.STABLE
+    }
     loadReactNative(this)
     ApplicationLifecycleDispatcher.onApplicationCreate(this)
     try {
