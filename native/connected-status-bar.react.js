@@ -1,37 +1,40 @@
 // @flow
 
+import { NavigationBar } from '@zoontek/react-native-navigation-bar';
 import * as React from 'react';
-import { SystemBars } from 'react-native-edge-to-edge';
-
-import { globalLoadingStatusSelector } from 'lib/selectors/loading-selectors.js';
+import { Platform, StatusBar } from 'react-native';
 
 import { useSelector } from './redux/redux-utils.js';
 
+const statusBarStyles = {
+  default: 'default',
+  light: 'light-content',
+  dark: 'dark-content',
+} as const;
+
 type Props = {
-  +barStyle?: 'default' | 'light' | 'dark',
+  +barStyle?: $Keys<typeof statusBarStyles>,
   +animated?: boolean,
   +hidden?: boolean,
 };
 export default function ConnectedStatusBar(props: Props): React.Node {
-  const globalLoadingStatus = useSelector(globalLoadingStatusSelector);
   const activeTheme = useSelector(state => state.globalThemeInfo.activeTheme);
-  const { barStyle: inBarStyle, ...statusBarProps } = props;
+  const {
+    barStyle = activeTheme === 'light' ? 'dark' : 'light',
+    animated = true,
+    hidden,
+  } = props;
 
-  let barStyle = inBarStyle;
-  if (!barStyle) {
-    if (activeTheme === 'light') {
-      barStyle = 'dark';
-    } else {
-      barStyle = 'light';
-    }
-  }
-
-  const fetchingSomething = globalLoadingStatus === 'loading';
+  // KeyboardController uses translucent to account for the top inset.
   return (
-    <SystemBars
-      {...statusBarProps}
-      style={barStyle}
-      networkActivityIndicatorVisible={fetchingSomething}
-    />
+    <>
+      <StatusBar
+        barStyle={statusBarStyles[barStyle]}
+        animated={animated}
+        hidden={hidden}
+        translucent
+      />
+      {Platform.OS === 'android' && <NavigationBar hidden={hidden} />}
+    </>
   );
 }

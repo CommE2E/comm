@@ -405,7 +405,9 @@ function Root() {
                                                     <BottomSheetProvider>
                                                       <RegistrationContextProvider>
                                                         <SQLiteDataHandler />
-                                                        <ConnectedStatusBar />
+                                                        <ConnectedStatusBar
+                                                          hidden={false}
+                                                        />
                                                         <ReduxPersistGate
                                                           persistor={getPersistor()}
                                                         >
