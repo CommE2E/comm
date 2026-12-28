@@ -1,4 +1,5 @@
 import ExpoModulesCore
+import React
 
 // This type corresponds to the BlobData interface in react-native
 struct BlobMetadata: Record {
