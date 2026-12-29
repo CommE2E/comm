@@ -89,7 +89,7 @@ class Day extends React.PureComponent<Props, State> {
 
     const entries = this.props.entryInfos
       .filter(entryInfo =>
-        _some(['id', entryInfo.threadID])(this.props.onScreenThreadInfos),
+        _some(['id', entryInfo.threadID], this.props.onScreenThreadInfos),
       )
       .map((entryInfo, i) => {
         const key = entryKey(entryInfo);
