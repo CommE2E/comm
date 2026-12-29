@@ -295,9 +295,7 @@ type WritableWNSPushResult = {
   invalidTokens?: $ReadOnlyArray<string>,
 };
 type WNSPushResult = $ReadOnly<WritableWNSPushResult>;
-type WNSSinglePushResult =
-  | { +wnsID: string }
-  | { +error: WNSPushError };
+type WNSSinglePushResult = { +wnsID: string } | { +error: WNSPushError };
 async function wnsPush(
   targetedNotifications: $ReadOnlyArray<TargetedWNSNotification>,
 ): Promise<WNSPushResult> {

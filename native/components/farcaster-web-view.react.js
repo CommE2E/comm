@@ -1,7 +1,7 @@
 // @flow
 
 import * as React from 'react';
-import { View, Linking, StyleSheet } from 'react-native';
+import { View, Linking } from 'react-native';
 import WebView from 'react-native-webview';
 
 import { logTypes, useDebugLogs } from 'lib/components/debug-logs-context.js';
@@ -66,7 +66,7 @@ function FarcasterWebView(props: Props): React.Node {
   return webView;
 }
 
-const styles = StyleSheet.create({
+const styles = {
   webViewContainer: {
     height: 0,
     overflow: 'hidden',
@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
   connectButtonContainer: {
     marginHorizontal: 16,
   },
-});
+} as const;
 
 export default FarcasterWebView;

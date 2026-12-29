@@ -16,7 +16,7 @@ import {
   useColors,
   useStyles,
 } from '../themes/colors.js';
-import type { TextStyle, ViewStyle } from '../types/styles.js';
+import type { TextStyle } from '../types/styles.js';
 import Alert from '../utils/alert.js';
 import CommLogo from '../vectors/comm-logo.react.js';
 

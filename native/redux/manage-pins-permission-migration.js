@@ -1,8 +1,6 @@
 // @flow
 
-import type {
-  ThreadPermissionInfo,
-} from 'lib/types/thread-permission-types.js';
+import type { ThreadPermissionInfo } from 'lib/types/thread-permission-types.js';
 import type {
   LegacyRawThreadInfo,
   LegacyMemberInfo,
