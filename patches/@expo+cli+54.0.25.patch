@@ -1,5 +1,5 @@
 diff --git a/node_modules/@expo/cli/build/src/start/interface/interactiveActions.js b/node_modules/@expo/cli/build/src/start/interface/interactiveActions.js
-index 1604ed4..7c93ac7 100644
+index 1604ed4..35be17f 100644
 --- a/node_modules/@expo/cli/build/src/start/interface/interactiveActions.js
 +++ b/node_modules/@expo/cli/build/src/start/interface/interactiveActions.js
 @@ -80,12 +80,17 @@ class DevServerManagerActions {
@@ -15,13 +15,13 @@ index 1604ed4..7c93ac7 100644
                  }
 +                if (nativeRuntimeUrl !== devServerUrl) {
 +                    // When using a custom scheme, the IP in the deep link URL is difficult to read, so we print the LAN address too.
-+                    Log.log((0, _commandsTable).printItem(_chalk.default`Dev server LAN address: {underline ${devServerUrl}}`));
++                    _log.log((0, _commandsTable.printItem)((0, _chalk().default)`Dev server LAN address: {underline ${devServerUrl}}`));
 +                }
                  if (_env.env.__EXPO_E2E_TEST) {
                      // Print the URL to stdout for tests
                      console.info(`[__EXPO_E2E_TEST:server] ${JSON.stringify({
 diff --git a/node_modules/@expo/cli/build/src/start/server/BundlerDevServer.js b/node_modules/@expo/cli/build/src/start/server/BundlerDevServer.js
-index c0ebf7e..b3ee4c5 100644
+index f2d8a1c..b051a1b 100644
 --- a/node_modules/@expo/cli/build/src/start/server/BundlerDevServer.js
 +++ b/node_modules/@expo/cli/build/src/start/server/BundlerDevServer.js
 @@ -293,6 +293,16 @@ class BundlerDevServer {
@@ -42,31 +42,37 @@ index c0ebf7e..b3ee4c5 100644
      }
      getDevServerUrlOrAssert(options = {}) {
 diff --git a/node_modules/@expo/cli/build/src/utils/scheme.js b/node_modules/@expo/cli/build/src/utils/scheme.js
-index 5ae91c4..9abb63a 100644
+index 5ae91c4..534347e 100644
 --- a/node_modules/@expo/cli/build/src/utils/scheme.js
 +++ b/node_modules/@expo/cli/build/src/utils/scheme.js
-@@ -133,7 +133,9 @@ function sortLongest(obj) {
+@@ -133,7 +133,13 @@ function sortLongest(obj) {
  }
  async function getSchemesForIosAsync(projectRoot) {
      try {
 -        const infoPlistBuildProperty = (0, _getInfoPlistPath().getInfoPlistPathFromPbxproj)(projectRoot);
 +        // see https://github.com/expo/expo/discussions/20875 for details on this patch
 +        // if this patch ever breaks, it can be worked around by adding a --scheme flag to the expo start command
-+        const infoPlistBuildProperty = (0, _getInfoPlistPath).getInfoPlistPathFromPbxproj(projectRoot, { buildConfiguration: 'Debug' });
++        // Release registers comm:// for app links, not for starting Metro.
++        if (process.env.NODE_ENV === 'production') {
++            return [];
++        }
++        const infoPlistBuildProperty = (0, _getInfoPlistPath().getInfoPlistPathFromPbxproj)(projectRoot, { buildConfiguration: 'Debug' });
          debug(`ios application Info.plist path:`, infoPlistBuildProperty);
          if (infoPlistBuildProperty) {
              const configPath = _path().default.join(projectRoot, 'ios', infoPlistBuildProperty);
-@@ -154,6 +156,14 @@ async function getSchemesForAndroidAsync(projectRoot) {
+@@ -153,7 +159,15 @@ async function getSchemesForAndroidAsync(projectRoot) {
+     try {
          const configPath = await _configplugins().AndroidConfig.Paths.getAndroidManifestAsync(projectRoot);
          const manifest = await _configplugins().AndroidConfig.Manifest.readAndroidManifestAsync(configPath);
-         const schemes = await _configplugins().AndroidConfig.Scheme.getSchemesFromManifest(manifest);
+-        const schemes = await _configplugins().AndroidConfig.Scheme.getSchemesFromManifest(manifest);
++        const schemes = _configplugins().AndroidConfig.Scheme.getSchemesFromManifest(manifest, 'expo-development-client');
 +        // see https://github.com/expo/expo/discussions/20875 for details on this patch
 +        // if this patch ever breaks, it can be worked around by adding a --scheme flag to the expo start command
-+        if (schemes.length < 1) {
-+          const debugManifestPath = _path.default.join(projectRoot, 'android/app/src/debug/AndroidManifest.xml');
-+          const debugManifest = await _configPlugins.AndroidConfig.Manifest.readAndroidManifestAsync(debugManifestPath);
-+          const debugSchemes = await _configPlugins.AndroidConfig.Scheme.getSchemesFromManifest(debugManifest);
-+          schemes.push(...debugSchemes);
++        if (!schemes.length && process.env.NODE_ENV !== 'production') {
++            const debugManifestPath = _path().default.join(projectRoot, 'android/app/src/debug/AndroidManifest.xml');
++            const debugManifest = await _configplugins().AndroidConfig.Manifest.readAndroidManifestAsync(debugManifestPath);
++            const debugSchemes = _configplugins().AndroidConfig.Scheme.getSchemesFromManifest(debugManifest, 'expo-development-client');
++            schemes.push(...debugSchemes);
 +        }
          debug(`android application schemes:`, schemes);
          return resolveExpoOrLongestScheme(schemes);
