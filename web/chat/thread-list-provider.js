@@ -10,6 +10,7 @@ import {
   useFlattenedChatListData,
 } from 'lib/selectors/chat-selectors.js';
 import { threadInfoSelector } from 'lib/selectors/thread-selectors.js';
+import type { SidebarThreadItem } from 'lib/shared/sidebar-item-utils.js';
 import {
   threadInBackgroundChatList,
   threadInHomeChatList,
@@ -17,7 +18,6 @@ import {
   threadIsPending,
   useIsThreadInChatList,
 } from 'lib/shared/thread-utils.js';
-import type { SidebarThreadItem } from 'lib/shared/sidebar-item-utils.js';
 import { threadTypeIsSidebar } from 'lib/shared/threads/thread-specs.js';
 
 import { useSelector } from '../redux/redux-utils.js';

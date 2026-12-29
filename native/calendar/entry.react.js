@@ -81,10 +81,7 @@ import { NavContext } from '../navigation/navigation-context.js';
 import { ThreadPickerModalRouteName } from '../navigation/route-names.js';
 import { useSelector } from '../redux/redux-utils.js';
 import { colors, type StyleSheetOf, useStyles } from '../themes/colors.js';
-import type {
-  LayoutChangeEvent,
-  ViewStyleObj,
-} from '../types/react-native.js';
+import type { LayoutChangeEvent, ViewStyleObj } from '../types/react-native.js';
 import Alert from '../utils/alert.js';
 import { waitForInteractions } from '../utils/timers.js';
 

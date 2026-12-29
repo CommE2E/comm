@@ -6,8 +6,8 @@ import type {
   RoleDeletionRequest,
   RoleDeletionResult,
 } from 'lib/types/thread-types.js';
-import type { UpdateData } from 'lib/types/update-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
+import type { UpdateData } from 'lib/types/update-types.js';
 import { ServerError } from 'lib/utils/errors.js';
 
 import { createUpdates } from '../creators/update-creator.js';

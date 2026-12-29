@@ -3,8 +3,8 @@
 import mysql from 'mysql2/promise.js';
 
 import bots from 'lib/facts/bots.js';
-import type { MessageData } from 'lib/types/message-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
+import type { MessageData } from 'lib/types/message-types.js';
 import { getCommConfig } from 'lib/utils/comm-config.js';
 
 import createMessages from '../creators/message-creator.js';

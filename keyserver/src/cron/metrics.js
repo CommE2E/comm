@@ -1,8 +1,8 @@
 // @flow
 
 import bots from 'lib/facts/bots.js';
-import type { MessageData } from 'lib/types/message-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
+import type { MessageData } from 'lib/types/message-types.js';
 
 import createMessages from '../creators/message-creator.js';
 import { dbQuery, SQL } from '../database/database.js';

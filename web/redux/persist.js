@@ -39,8 +39,8 @@ import { messageStoreMessagesBlocklistTransform } from 'lib/shared/transforms/me
 import { unshimDMOperations } from 'lib/shared/unshim-utils.js';
 import { defaultAlertInfos } from 'lib/types/alert-types.js';
 import { databaseIdentifier } from 'lib/types/database-identifier-types.js';
-import type { DraftStoreOperation } from 'lib/types/draft-types.js';
 import { dmOperationTypes } from 'lib/types/dm-ops.js';
+import type { DraftStoreOperation } from 'lib/types/draft-types.js';
 import { defaultCalendarQuery } from 'lib/types/entry-types.js';
 import type { ThreadHashingStatus } from 'lib/types/integrity-types.js';
 import type { KeyserverInfo } from 'lib/types/keyserver-types.js';
