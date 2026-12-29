@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 
 import { type GlobalTheme } from 'lib/types/theme-types.js';
 
-import { getStylesForTheme } from '../themes/colors.js';
+import { getStylesForTheme, type StyleSheetOf } from '../themes/colors.js';
 
 const unboundStyles = {
   link: {
@@ -95,9 +95,9 @@ const unboundStyles = {
   insideListView: {
     flexShrink: 1,
   },
-} as const;
+};
 
-export type MarkdownStyles = typeof unboundStyles;
+export type MarkdownStyles = StyleSheetOf<typeof unboundStyles>;
 
 const getMarkdownStyles: GlobalTheme => MarkdownStyles = _memoize(
   (theme: GlobalTheme) => {
