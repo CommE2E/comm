@@ -149,7 +149,7 @@ async function sendPushNotifs(pushInfo: PushInfo) {
         );
         return threadInfoFromRawThreadInfo(rawThreadInfo, userID, userInfos);
       }),
-      _pickBy(threadInfo => threadInfo),
+      _pickBy(Boolean),
     )(serverThreadInfos);
     for (const notifInfo of usersToCollapsableNotifInfo[userID]) {
       preparePromises.push(
