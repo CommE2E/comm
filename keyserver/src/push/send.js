@@ -55,7 +55,7 @@ import {
   threadInfoFromRawThreadInfo,
 } from 'lib/shared/thread-utils.js';
 import { hasMinCodeVersion } from 'lib/shared/version-utils.js';
-import type { Platform, PlatformDetails } from 'lib/types/device-types.js';
+import type { PlatformDetails } from 'lib/types/device-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import {
   type RawMessageInfo,
@@ -188,15 +188,27 @@ async function sendPushNotifs(pushInfo: PushInfo) {
   ]);
 }
 
-type PreparePushResult = {
-  +platform: Platform,
-  +notificationInfo: NotificationInfo,
-  +notification:
-    | TargetedAPNsNotification
-    | TargetedAndroidNotification
-    | TargetedWebNotification
-    | TargetedWNSNotification,
-};
+type PreparePushResult =
+  | {
+      +platform: 'ios' | 'macos',
+      +notification: TargetedAPNsNotification,
+      +notificationInfo: NotificationInfo,
+    }
+  | {
+      +platform: 'android',
+      +notification: TargetedAndroidNotification,
+      +notificationInfo: NotificationInfo,
+    }
+  | {
+      +platform: 'web',
+      +notification: TargetedWebNotification,
+      +notificationInfo: NotificationInfo,
+    }
+  | {
+      +platform: 'windows',
+      +notification: TargetedWNSNotification,
+      +notificationInfo: NotificationInfo,
+    };
 
 async function preparePushNotif(input: {
   keyserverID: string,
@@ -534,8 +546,8 @@ async function deliverPushNotifsInEncryptionOrder(
 ): Promise<$ReadOnlyArray<PushResult>> {
   const deliveryPromises: Array<Promise<$ReadOnlyArray<PushResult>>> = [];
 
-  const groupedByDevice = _groupBy(
-    preparedPushNotif => preparedPushNotif.deviceToken,
+  const groupedByDevice = _groupBy<string, PreparePushResult>(
+    preparedPushNotif => preparedPushNotif.notification.deliveryID,
   )(preparedPushNotifs);
 
   for (const preparedPushNotifsForDevice of values(groupedByDevice)) {
@@ -546,27 +558,30 @@ async function deliverPushNotifsInEncryptionOrder(
     const deviceDeliveryPromise = (async () => {
       const deliveries = [];
       for (const preparedPushNotif of orderedPushNotifsForDevice) {
-        const { platform, notification, notificationInfo } = preparedPushNotif;
+        const { notificationInfo } = preparedPushNotif;
         let delivery: PushResult;
-        if (platform === 'ios' || platform === 'macos') {
+        if (
+          preparedPushNotif.platform === 'ios' ||
+          preparedPushNotif.platform === 'macos'
+        ) {
           delivery = await sendAPNsNotification(
-            platform,
-            [notification],
+            preparedPushNotif.platform,
+            [preparedPushNotif.notification],
             notificationInfo,
           );
-        } else if (platform === 'android') {
+        } else if (preparedPushNotif.platform === 'android') {
           delivery = await sendAndroidNotification(
-            [notification],
+            [preparedPushNotif.notification],
             notificationInfo,
           );
-        } else if (platform === 'web') {
+        } else if (preparedPushNotif.platform === 'web') {
           delivery = await sendWebNotifications(
-            [notification],
+            [preparedPushNotif.notification],
             notificationInfo,
           );
-        } else if (platform === 'windows') {
+        } else if (preparedPushNotif.platform === 'windows') {
           delivery = await sendWNSNotification(
-            [notification],
+            [preparedPushNotif.notification],
             notificationInfo,
           );
         }
