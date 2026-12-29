@@ -100,9 +100,9 @@ import {
 import { databaseIdentifier } from 'lib/types/database-identifier-types.js';
 import { dmOperationTypes } from 'lib/types/dm-ops.js';
 import { defaultCalendarQuery } from 'lib/types/entry-types.js';
-import type { ThreadHashingStatus } from 'lib/types/integrity-types.js';
 import type { EntryStore } from 'lib/types/entry-types.js';
 import { defaultCalendarFilters } from 'lib/types/filter-types.js';
+import type { ThreadHashingStatus } from 'lib/types/integrity-types.js';
 import type { KeyserverInfo } from 'lib/types/keyserver-types.js';
 import {
   messageTypes,

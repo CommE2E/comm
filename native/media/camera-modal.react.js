@@ -894,8 +894,7 @@ const CameraModal: React.ComponentType<Props> = React.memo(function CameraModal(
     );
   }
 
-  const torchMode: 'off' | 'on' =
-    flashMode === 'auto' ? 'off' : flashMode;
+  const torchMode: 'off' | 'on' = flashMode === 'auto' ? 'off' : flashMode;
 
   const camera = hasPermission ? (
     <ReanimatedCamera

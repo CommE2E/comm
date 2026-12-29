@@ -3,10 +3,7 @@
 import invariant from 'invariant';
 import _keyBy from 'lodash/fp/keyBy.js';
 
-import type {
-  WebNavigationTab,
-  WebNavInfo,
-} from 'lib/types/nav-types.js';
+import type { WebNavigationTab, WebNavInfo } from 'lib/types/nav-types.js';
 import type { AccountUserInfo } from 'lib/types/user-types.js';
 import {
   startDateForYearAndMonth,
