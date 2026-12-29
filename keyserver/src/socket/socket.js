@@ -678,15 +678,16 @@ class Socket {
   // The Socket will timeout by calling this.ws.terminate()
   // serverRequestSocketTimeout milliseconds after the last
   // time resetTimeout is called
-  resetTimeout: { +cancel: () => void } & (() => void) = _debounce(
+  resetTimeout: { +cancel: () => void, ... } & (() => void) = _debounce(
     () => this.ws.terminate(),
     serverRequestSocketTimeout,
   );
 
-  debouncedAfterActivity: { +cancel: () => void } & (() => void) = _debounce(
-    () => this.setStateCheckConditions({ activityRecentlyOccurred: false }),
-    stateCheckInactivityActivationInterval,
-  );
+  debouncedAfterActivity: { +cancel: () => void, ... } & (() => void) =
+    _debounce(
+      () => this.setStateCheckConditions({ activityRecentlyOccurred: false }),
+      stateCheckInactivityActivationInterval,
+    );
 
   markActivityOccurred = () => {
     if (this.ws.readyState !== 1) {
