@@ -11,6 +11,12 @@ import {
 import { dbQuery, SQL } from '../database/database.js';
 import type { Viewer } from '../session/viewer.js';
 
+type RelationshipRow = {
+  +user1: number,
+  +user2: number,
+  +status: number,
+};
+
 type RelationshipOperation =
   | 'delete_directed'
   | 'friend'
@@ -43,7 +49,7 @@ async function fetchFriendRequestRelationshipOperations(
 
   const [result] = await dbQuery(query);
 
-  const relationshipsByUserId = _groupBy(
+  const relationshipsByUserId = _groupBy<string, RelationshipRow>(
     ({ user1, user2 }) => (user1.toString() === viewer.userID ? user2 : user1),
     result,
   );
