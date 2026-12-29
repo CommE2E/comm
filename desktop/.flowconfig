@@ -1,3 +1,7 @@
+[ignore]
+; Require a shared declaration for each Lodash import.
+.*/node_modules/lodash/.*
+
 [include]
 ../lib
 

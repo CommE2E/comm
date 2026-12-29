@@ -1,4 +1,6 @@
 [ignore]
+; Require a shared declaration for each Lodash import.
+.*/node_modules/lodash/.*
 .*/node_modules/react-native-fs/FS.common.js
 .*/node_modules/react-native-gesture-handler/Swipeable.js
 .*/fbjs/lib/keyMirrorRecursive.js.flow

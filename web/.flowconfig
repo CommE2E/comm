@@ -1,4 +1,6 @@
 [ignore]
+; Require a shared declaration for each Lodash import.
+.*/node_modules/lodash/.*
 .*/opaque-ke-wasm
 
 [include]
