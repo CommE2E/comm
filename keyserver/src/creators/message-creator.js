@@ -17,7 +17,6 @@ import {
 } from 'lib/shared/message-utils.js';
 import { messageNotifyTypes } from 'lib/shared/messages/message-spec.js';
 import { messageSpecs } from 'lib/shared/messages/message-specs.js';
-import type { PlatformDetails } from 'lib/types/device-types.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
 import {
   messageDataLocalID,
@@ -47,6 +46,7 @@ import {
 import { fetchOtherSessionsForViewer } from '../fetchers/session-fetchers.js';
 import { fetchServerThreadInfos } from '../fetchers/thread-fetchers.js';
 import { sendPushNotifs, sendRescindNotifs } from '../push/send.js';
+import { platformDetailsFromCookie } from '../session/platform-details.js';
 import type { Viewer } from '../session/viewer.js';
 import { earliestFocusedTimeConsideredExpired } from '../shared/focused-times.js';
 import { publisher } from '../socket/redis.js';
@@ -345,16 +345,6 @@ async function postMessageSend(
     const threadID = row.thread.toString();
     const deviceToken = row.device_token;
     const focusedUser = !!row.focused_user;
-    const { platform } = row;
-    invariant(
-      platform === 'ios' ||
-        platform === 'android' ||
-        platform === 'web' ||
-        platform === 'windows' ||
-        platform === 'macos',
-      'invalid platform',
-    );
-    const versions = JSON.parse(row.versions);
     const cookieID = row.id;
     let thisUserInfo = perUserInfo.get(userID);
     if (!thisUserInfo) {
@@ -391,18 +381,11 @@ async function postMessageSend(
         }
       }
     }
-    if (deviceToken && cookieID) {
-      let platformDetails: PlatformDetails = {
-        platform,
-        codeVersion: versions ? versions.codeVersion : null,
-        stateVersion: versions ? versions.stateVersion : null,
-      };
-      if (versions.majorDesktopVersion) {
-        platformDetails = {
-          ...platformDetails,
-          majorDesktopVersion: versions.majorDesktopVersion,
-        };
-      }
+    const platformDetails = platformDetailsFromCookie(
+      row.platform,
+      row.versions,
+    );
+    if (deviceToken && cookieID && platformDetails) {
       thisUserInfo.devices.set(deviceToken, {
         deliveryID: deviceToken,
         cryptoID: cookieID.toString(),
