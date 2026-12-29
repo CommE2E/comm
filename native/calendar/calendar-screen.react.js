@@ -929,7 +929,7 @@ class CalendarScreen extends React.PureComponent<Props, State> {
       }
     }
     this.latestExtraData = {
-      activeEntries: _pickBy((_, key: string) => {
+      activeEntries: _pickBy((_: boolean, key: string) => {
         if (visibleEntries[key]) {
           return true;
         }
