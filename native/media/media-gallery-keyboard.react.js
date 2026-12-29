@@ -28,6 +28,8 @@ import { getCompatibleMediaURI } from './identifier-utils.js';
 import MediaGalleryMedia from './media-gallery-media.react.js';
 import SendMediaButton from './send-media-button.react.js';
 import Button from '../components/button.react.js';
+import { useKeyboardHeight } from '../keyboard/keyboard-hooks.js';
+import { getKeyboardHeight } from '../keyboard/keyboard.js';
 import type { DimensionsInfo } from '../redux/dimensions-updater.react.js';
 import { useSelector } from '../redux/redux-utils.js';
 import {
@@ -54,7 +56,7 @@ const unboundStyles = {
     position: 'absolute',
     left: 0,
     right: 0,
-    top: 0,
+    bottom: 0,
   },
   galleryHeader: {
     height: 56,
@@ -114,6 +116,7 @@ type BaseProps = {
 };
 type Props = {
   ...BaseProps,
+  +keyboardHeight: number,
   // Redux state
   +dimensions: DimensionsInfo,
   +foreground: boolean,
@@ -553,11 +556,11 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
 
     const { queuedMediaURIs } = this.state;
     const queueCount = queuedMediaURIs ? queuedMediaURIs.size : 0;
-    const bottomInset = Platform.select({
-      ios: -1 * this.props.dimensions.bottomInset,
-      default: 0,
-    });
-    const containerStyle = { bottom: bottomInset };
+    // OverKeyboardView spans the window. Android reports the keyboard height
+    // without the navigation bar, while iOS includes the bottom inset.
+    const { keyboardHeight, dimensions } = this.props;
+    const bottomInset = Platform.OS === 'android' ? dimensions.bottomInset : 0;
+    const containerStyle = { height: keyboardHeight + bottomInset };
     return (
       <GestureHandlerRootView
         style={[this.props.styles.container, containerStyle]}
@@ -687,11 +690,13 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
 
 function ConnectedMediaGalleryKeyboard(props: BaseProps): React.Node {
   const dimensions = useSelector(state => state.dimensions);
+  const height = useKeyboardHeight();
   const foreground = useIsAppForegrounded();
   const colors = useColors();
   const styles = useStyles(unboundStyles);
   return (
     <MediaGalleryKeyboard
+      keyboardHeight={height > 100 ? height : getKeyboardHeight()}
       dimensions={dimensions}
       foreground={foreground}
       colors={colors}

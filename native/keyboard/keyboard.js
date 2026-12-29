@@ -22,9 +22,10 @@ const isIPhoneX =
 const defaultKeyboardHeight = Platform.select({
   ios: isIPhoneX ? 335 : 216,
   android: 282.28,
+  default: 216,
 });
 let keyboardHeight = null;
-function getKeyboardHeight(): ?number {
+function getKeyboardHeight(): number {
   if (keyboardHeight !== null && keyboardHeight !== undefined) {
     return keyboardHeight;
   }
