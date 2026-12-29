@@ -1,6 +1,6 @@
 // @flow
 
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy.ts';
 import invariant from 'invariant';
 import * as React from 'react';
 import { Platform } from 'react-native';
@@ -97,6 +97,7 @@ import {
 import { getConfig } from 'lib/utils/config.js';
 import { getMessageForException, SendMessageError } from 'lib/utils/errors.js';
 import { values } from 'lib/utils/objects.js';
+import { ignorePromiseRejections } from 'lib/utils/promises.js';
 import {
   type DispatchActionPromise,
   useDispatchActionPromise,
@@ -133,13 +134,6 @@ type MediaIDs =
 type UploadFileInput = {
   +selection: NativeMediaSelection,
   +ids: MediaIDs,
-};
-type NativeFileSystemUploadOptions = {
-  +uploadType: mixed,
-  +fieldName: string,
-  +headers: { +[string]: string },
-  +parameters: { [string]: mixed },
-  +mimeType?: string,
 };
 type WritableCompletedUploads = {
   [localMessageID: string]: ?$ReadOnlySet<string>,
@@ -1228,7 +1222,7 @@ class InputStateContainer extends React.PureComponent<Props, State> {
       'InputStateContainer.performHTTPMultipartUpload sent incorrect input',
     );
 
-    const parameters: { [key: string]: mixed } = {};
+    const parameters: { [key: string]: string } = {};
     parameters.cookie = cookie;
     parameters.filename = name;
 
@@ -1258,7 +1252,7 @@ class InputStateContainer extends React.PureComponent<Props, State> {
       }
     }
 
-    let uploadOptions: NativeFileSystemUploadOptions = {
+    let uploadOptions: FileSystem.FileSystemUploadOptions = {
       uploadType: FileSystem.FileSystemUploadType.MULTIPART,
       fieldName: 'multimedia',
       headers: {
@@ -1288,10 +1282,13 @@ class InputStateContainer extends React.PureComponent<Props, State> {
       },
     );
     if (options && options.abortHandler) {
-      options.abortHandler(() => uploadTask.cancelAsync());
+      options.abortHandler(() =>
+        ignorePromiseRejections(uploadTask.cancelAsync()),
+      );
     }
     try {
       const response = await uploadTask.uploadAsync();
+      invariant(response, 'Multimedia upload was canceled');
       return JSON.parse(response.body);
     } catch (e) {
       throw new Error(
