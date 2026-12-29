@@ -475,7 +475,7 @@ class CalendarScreen extends React.PureComponent<Props, State> {
     if (!ldwh) {
       return;
     }
-    const todayIndex = _findIndex(['dateString', dateString(new Date())])(ldwh);
+    const todayIndex = _findIndex(['dateString', dateString(new Date())], ldwh);
     invariant(this.flatList, "scrollToToday called, but flatList isn't set");
     this.flatList.scrollToIndex({
       index: todayIndex,
@@ -669,7 +669,7 @@ class CalendarScreen extends React.PureComponent<Props, State> {
   }
 
   initialScrollIndex(data: $ReadOnlyArray<CalendarItemWithHeight>): number {
-    const todayIndex = _findIndex(['dateString', dateString(new Date())])(data);
+    const todayIndex = _findIndex(['dateString', dateString(new Date())], data);
     const heightOfTodayHeader = CalendarScreen.itemHeight(data[todayIndex]);
 
     let returnIndex = todayIndex;
@@ -941,20 +941,22 @@ class CalendarScreen extends React.PureComponent<Props, State> {
         // and then we could set scrolled-away entries to be inactive without
         // worrying about this edge case. Until then...
         const foundItem = _find(
-          item => item.entryInfo && entryKey(item.entryInfo) === key,
-        )(ldwh);
+          item =>
+            item.itemType === 'entryInfo' && entryKey(item.entryInfo) === key,
+          ldwh,
+        );
         return !!foundItem;
       })(this.latestExtraData.activeEntries),
       visibleEntries,
     };
 
-    const topLoader = _find({ key: 'TopLoader' })(info.viewableItems);
+    const topLoader = _find({ key: 'TopLoader' }, info.viewableItems);
     if (this.topLoaderWaitingToLeaveView && !topLoader) {
       this.topLoaderWaitingToLeaveView = false;
       this.topLoadingFromScroll = null;
     }
 
-    const bottomLoader = _find({ key: 'BottomLoader' })(info.viewableItems);
+    const bottomLoader = _find({ key: 'BottomLoader' }, info.viewableItems);
     if (this.bottomLoaderWaitingToLeaveView && !bottomLoader) {
       this.bottomLoaderWaitingToLeaveView = false;
       this.bottomLoadingFromScroll = null;
