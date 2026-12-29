@@ -1,7 +1,7 @@
 // @flow
 
-import { threadTypes } from 'lib/types/thread-types-enum.js';
 import type { ThreadPermissionInfo } from 'lib/types/thread-permission-types.js';
+import { threadTypes } from 'lib/types/thread-types-enum.js';
 import type {
   LegacyMemberInfo,
   LegacyRawThreadInfo,

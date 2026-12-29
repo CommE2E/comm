@@ -131,10 +131,7 @@ function ReactionSelectionPopover<RouteName: $Keys<TooltipModalParamList>>(
       if (bottom !== undefined) {
         return { position: 'absolute', left, bottom };
       }
-      invariant(
-        top !== undefined,
-        'top should be set when bottom is not set',
-      );
+      invariant(top !== undefined, 'top should be set when bottom is not set');
       return { position: 'absolute', left, top };
     }
 
