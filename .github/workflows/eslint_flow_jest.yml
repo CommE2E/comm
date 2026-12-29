@@ -45,6 +45,9 @@ jobs:
       - name: yarn ci-cleaninstall
         run: yarn ci-cleaninstall
 
+      - name: Check Lodash Flow aliases
+        run: node scripts/generate-lodash-flow-aliases.js --check
+
       - name: yarn eslint:all --max-warnings=0
         run: yarn eslint:all --max-warnings=0
 
