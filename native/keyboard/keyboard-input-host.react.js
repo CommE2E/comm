@@ -2,6 +2,7 @@
 
 import invariant from 'invariant';
 import * as React from 'react';
+import { StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 import { OverKeyboardView } from 'react-native-keyboard-controller';
 
 import type { MediaLibrarySelection } from 'lib/types/media-types.js';
@@ -48,6 +49,13 @@ class KeyboardInputHost extends React.PureComponent<Props> {
     ) : null;
     return (
       <OverKeyboardView visible={mediaGalleryOpen}>
+        <TouchableWithoutFeedback
+          accessibilityLabel="Close photo gallery"
+          accessibilityRole="button"
+          onPress={this.props.keyboardState.dismissKeyboard}
+        >
+          <View style={StyleSheet.absoluteFill} />
+        </TouchableWithoutFeedback>
         {mediaGallery}
       </OverKeyboardView>
     );
