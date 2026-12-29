@@ -30,6 +30,7 @@ import {
   getCookieHash,
   verifyCookieHash,
 } from './cookie-hash.js';
+import { platformDetailsFromCookie } from './platform-details.js';
 import { Viewer } from './viewer.js';
 import type { AnonymousViewerData, UserViewerData } from './viewer.js';
 import createIDs from '../creators/id-creator.js';
@@ -54,18 +55,6 @@ type SessionParameterInfo = {
   ipAddress: string,
   userAgent: ?string,
 };
-
-function assertPlatform(platform: ?string): Platform {
-  invariant(
-    platform === 'ios' ||
-      platform === 'android' ||
-      platform === 'web' ||
-      platform === 'windows' ||
-      platform === 'macos',
-    'invalid platform',
-  );
-  return platform;
-}
 
 type FetchViewerResult =
   | { +type: 'valid', +viewer: Viewer }
@@ -123,25 +112,10 @@ async function fetchUserViewer(
   }
 
   const cookieRow = result[0];
-  let platformDetails: PlatformDetails;
-  let versions = null;
-  if (cookieRow.versions) {
-    versions = JSON.parse(cookieRow.versions);
-    platformDetails = {
-      platform: assertPlatform(cookieRow.platform),
-      codeVersion: versions.codeVersion,
-      stateVersion: versions.stateVersion,
-    };
-  } else {
-    platformDetails = { platform: assertPlatform(cookieRow.platform) };
-  }
-
-  if (versions && versions.majorDesktopVersion) {
-    platformDetails = {
-      ...platformDetails,
-      majorDesktopVersion: versions.majorDesktopVersion,
-    };
-  }
+  const platformDetails = platformDetailsFromCookie(
+    cookieRow.platform,
+    cookieRow.versions,
+  );
 
   const deviceToken = cookieRow.device_token;
   const cookieHash = cookieRow.hash;
@@ -217,25 +191,10 @@ async function fetchAnonymousViewer(
   }
 
   const cookieRow = result[0];
-  let platformDetails: ?PlatformDetails = null;
-  let versions = null;
-  if (cookieRow.platform && cookieRow.versions) {
-    versions = JSON.parse(cookieRow.versions);
-    platformDetails = {
-      platform: assertPlatform(cookieRow.platform),
-      codeVersion: versions.codeVersion,
-      stateVersion: versions.stateVersion,
-    };
-  } else if (cookieRow.platform) {
-    platformDetails = { platform: assertPlatform(cookieRow.platform) };
-  }
-
-  if (platformDetails && versions && versions.majorDesktopVersion) {
-    platformDetails = {
-      ...platformDetails,
-      majorDesktopVersion: versions.majorDesktopVersion,
-    };
-  }
+  const platformDetails = platformDetailsFromCookie(
+    cookieRow.platform,
+    cookieRow.versions,
+  );
 
   const deviceToken = cookieRow.device_token;
   const cookieHash = cookieRow.hash;
