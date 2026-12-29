@@ -195,8 +195,8 @@ if (!BuildInvocation.isCleanRunning(project)) {
     }
 }
 
-gradle.projectsEvaluated {
-  tasks.named('createBundleReleaseJsAndAssets').configure {
+tasks.configureEach {
+  if (name == 'createBundleReleaseJsAndAssets') {
     dependsOn copyNativeRustLibraryFiles
   }
 }
