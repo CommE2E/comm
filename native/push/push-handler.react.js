@@ -682,8 +682,8 @@ class PushHandler extends React.PureComponent<Props, State> {
       return;
     }
 
-    const keyserverIDToMessageInfos = _groupBy(messageInfos =>
-      extractKeyserverIDFromIDOptional(messageInfos.threadID),
+    const keyserverIDToMessageInfos = _groupBy<string, RawMessageInfo>(
+      messageInfos => extractKeyserverIDFromIDOptional(messageInfos.threadID),
     )(rawMessageInfos);
 
     for (const keyserverID in keyserverIDToMessageInfos) {
