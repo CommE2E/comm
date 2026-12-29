@@ -64,6 +64,8 @@ One of the advantages of Phabricator’s approach is that larger, multi-part cha
 
 When creating a diff that depends on another, you should make sure to create a dependency relationship between those two diffs, so that your reviewers can see the stack on Phabricator. The easiest way to do that is to include `Depends on D123` in the commit text of the child commit, but the dependency relationship can also be specified using the Phabricator web UI.
 
+To run CI only on the last diff of a stack, add `[skip-ci]` to the title of each earlier diff, for example `[lib][skip-ci] Restore Lodash types`. Leave the marker out of both the title and the summary of the last diff so CI checks the full stack.
+
 You’ll find that mastering Git’s interactive rebase feature (`git rebase -i`) will help you a lot when working with stacks. Interactive rebases make it easy to “diff up” multiple commits at once, or to amend a specific commit in the middle of a stack in response to a review.
 
 ## Committing a diff
