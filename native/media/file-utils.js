@@ -1,7 +1,7 @@
 // @flow
 
 import base64 from 'base-64';
-import * as ExpoFileSystem from 'expo-file-system';
+import * as ExpoFileSystem from 'expo-file-system/legacy.ts';
 import * as MediaLibrary from 'expo-media-library';
 import invariant from 'invariant';
 import { Platform } from 'react-native';
@@ -159,9 +159,10 @@ async function fetchFileInfo(
   // if the target URI is a file in our app local cache dir, we shouldn't
   // replace it because it was already preprocessed by either our media
   // processing logic or cropped by expo-image-picker
+  const { cacheDirectory } = ExpoFileSystem;
   const isFileInCacheDir =
     uri.includes(temporaryDirectoryPath) ||
-    uri.includes(ExpoFileSystem.cacheDirectory);
+    (cacheDirectory && uri.includes(cacheDirectory));
   if (assetURI && assetURI !== uri && !isFileInCacheDir) {
     finalURI = assetURI;
     console.log(

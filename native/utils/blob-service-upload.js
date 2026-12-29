@@ -1,6 +1,7 @@
 // @flow
 
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy.ts';
+import invariant from 'invariant';
 import { Platform } from 'react-native';
 
 import type {
@@ -13,17 +14,9 @@ import { uploadPlaintextMediaResponseValidator } from 'lib/types/blob-service-ty
 import type { UploadPlaintextMediaResponse } from 'lib/types/blob-service-types.js';
 import type { BlobServiceUploadHandler } from 'lib/utils/blob-service-upload.js';
 import { getMessageForException } from 'lib/utils/errors.js';
+import { ignorePromiseRejections } from 'lib/utils/promises.js';
 import { createDefaultHTTPRequestHeaders } from 'lib/utils/services-utils.js';
 import { assertWithValidator } from 'lib/utils/validation-utils.js';
-
-type FileSystemUploadOptions = {
-  +uploadType: mixed,
-  +fieldName: string,
-  +httpMethod: string,
-  +parameters: { +blob_hash: string },
-  +headers: ?{ [string]: string },
-  +mimeType?: string,
-};
 
 const blobServiceUploadHandler: BlobServiceUploadHandler = async (
   url,
@@ -45,7 +38,7 @@ const blobServiceUploadHandler: BlobServiceUploadHandler = async (
   }
 
   const headers = authMetadata && createDefaultHTTPRequestHeaders(authMetadata);
-  let uploadOptions: FileSystemUploadOptions = {
+  let uploadOptions: FileSystem.FileSystemUploadOptions = {
     uploadType: FileSystem.FileSystemUploadType.MULTIPART,
     fieldName: 'blob_data',
     httpMethod: method,
@@ -74,7 +67,9 @@ const blobServiceUploadHandler: BlobServiceUploadHandler = async (
     },
   );
   if (options?.abortHandler) {
-    options.abortHandler(() => uploadTask.cancelAsync());
+    options.abortHandler(() =>
+      ignorePromiseRejections(uploadTask.cancelAsync()),
+    );
   }
   try {
     await uploadTask.uploadAsync();
@@ -106,7 +101,7 @@ async function plaintextMediaUploadHandler(
 
   const headers = authMetadata && createDefaultHTTPRequestHeaders(authMetadata);
   const optionalParams = customMetadata ? { metadata: customMetadata } : {};
-  const uploadOptions = {
+  const uploadOptions: FileSystem.FileSystemUploadOptions = {
     uploadType: FileSystem.FileSystemUploadType.MULTIPART,
     fieldName: 'file',
     httpMethod: 'POST',
@@ -129,10 +124,13 @@ async function plaintextMediaUploadHandler(
     },
   );
   if (options?.abortHandler) {
-    options.abortHandler(() => uploadTask.cancelAsync());
+    options.abortHandler(() =>
+      ignorePromiseRejections(uploadTask.cancelAsync()),
+    );
   }
   try {
     const result = await uploadTask.uploadAsync();
+    invariant(result, 'Media upload was canceled');
     const response = assertWithValidator(
       JSON.parse(result.body),
       uploadPlaintextMediaResponseValidator,
