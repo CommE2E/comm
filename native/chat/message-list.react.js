@@ -259,7 +259,7 @@ class MessageList extends React.PureComponent<Props, State> {
       }
     }
 
-    const loader = _find({ key: 'loader' })(info.viewableItems);
+    const loader = _find({ key: 'loader' }, info.viewableItems);
     if (!loader || this.state.loadingFromScroll) {
       return;
     }
