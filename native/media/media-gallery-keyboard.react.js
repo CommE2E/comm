@@ -168,7 +168,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
 
   componentDidMount() {
     this.mounted = true;
-    void this.fetchPhotos();
+    void this.fetchPhotos(undefined, true);
   }
 
   componentWillUnmount() {
@@ -249,14 +249,23 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
     }
   }
 
-  async fetchPhotos(after?: ?string) {
+  async fetchPhotos(after?: ?string, requestPermission: boolean = false) {
     if (this.fetchingPhotos) {
       return;
     }
     this.fetchingPhotos = true;
     try {
-      const hasPermission = await this.getPermissions();
-      if (!hasPermission) {
+      const permission = requestPermission
+        ? await MediaLibrary.requestPermissionsAsync(false, ['photo', 'video'])
+        : await MediaLibrary.getPermissionsAsync(false, ['photo', 'video']);
+      if (!this.mounted) {
+        return;
+      }
+      if (!permission.granted) {
+        this.guardedSetState({
+          selections: null,
+          error: "don't have permission :(",
+        });
         return;
       }
       const supportsSendingVideos = this.props.threadInfo
@@ -358,8 +367,9 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
         selections: null,
         error: 'something went wrong :(',
       });
+    } finally {
+      this.fetchingPhotos = false;
     }
-    this.fetchingPhotos = false;
   }
 
   openNativePicker = async () => {
@@ -442,21 +452,6 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
       });
     }
   };
-
-  async getPermissions(): Promise<boolean> {
-    let granted = false;
-    if (Platform.OS === 'android') {
-      const result = await MediaLibrary.getPermissionsAsync();
-      granted = result.granted;
-    } else {
-      const result = await MediaLibrary.requestPermissionsAsync();
-      granted = result.granted;
-    }
-    if (!granted) {
-      this.guardedSetState({ error: "don't have permission :(" });
-    }
-    return granted;
-  }
 
   get queueModeActive(): boolean {
     return !!this.state.queuedMediaURIs;
