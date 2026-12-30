@@ -38,13 +38,14 @@ function exportDatabaseContent(
 
 function isSQLiteSupported(): boolean {
   return (
+    !!browser?.os &&
     DB_SUPPORTED_OS.includes(browser.os) &&
     DB_SUPPORTED_BROWSERS.includes(browser.name)
   );
 }
 
 const isDesktopSafari: boolean =
-  browser &&
+  !!browser &&
   (browser.name === 'safari' || browser.name === 'ios-webview') &&
   browser.os === 'Mac OS';
 
