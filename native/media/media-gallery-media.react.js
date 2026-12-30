@@ -20,7 +20,7 @@ import {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import Video from 'react-native-video';
+import Video, { type VideoRef } from 'react-native-video';
 
 import { type MediaLibrarySelection } from 'lib/types/media-types.js';
 
@@ -215,7 +215,7 @@ function MediaGalleryMedia(props: Props): React.Node {
     [dimensionsStyle, mediaStyle],
   );
 
-  const videoRef = React.useRef(null);
+  const videoRef = React.useRef<?VideoRef>(null);
 
   // https://github.com/TheWidlarzGroup/react-native-video/issues/4497
   const onVideoEnd = React.useCallback(() => {
