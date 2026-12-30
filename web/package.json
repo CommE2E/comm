@@ -10,7 +10,7 @@
     "prod": "yarn workspace keyserver babel-build-comm-config && yarn webpack --config webpack.config.cjs --env prod --progress",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "build-db-wasm": "./scripts/run_emscripten.sh",
-    "clean-db-wasm": "rm -rf shared-worker/_generated/ && rm -rf shared-worker/sqlite/",
+    "clean-db-wasm": "rm -f shared-worker/_generated/*.js shared-worker/_generated/*.wasm && rm -rf shared-worker/sqlite/",
     "build-backup-client-wasm": "./scripts/run-wasmpack.sh",
     "codegen-identity-grpc": "./scripts/codegen-identity-grpc.sh",
     "postinstall": "bash ./scripts/postinstall.sh"
