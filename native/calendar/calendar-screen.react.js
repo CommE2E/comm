@@ -941,7 +941,8 @@ class CalendarScreen extends React.PureComponent<Props, State> {
         // and then we could set scrolled-away entries to be inactive without
         // worrying about this edge case. Until then...
         const foundItem = _find(
-          item => item.entryInfo && entryKey(item.entryInfo) === key,
+          (item: CalendarItemWithHeight) =>
+            item.itemType === 'entryInfo' && entryKey(item.entryInfo) === key,
         )(ldwh);
         return !!foundItem;
       })(this.latestExtraData.activeEntries),
