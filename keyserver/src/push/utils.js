@@ -6,7 +6,7 @@ import invariant from 'invariant';
 import nodeFetch from 'node-fetch';
 import type { Response } from 'node-fetch';
 import uuid from 'uuid';
-import webpush from 'web-push';
+import webpush, { type PushSubscription } from 'web-push';
 
 import type { PlatformDetails } from 'lib/types/device-types.js';
 import type {
@@ -247,7 +247,7 @@ async function webPush(
   const pushResults: $ReadOnlyArray<WebPushAttempt> = await Promise.all(
     targetedNotifications.map(
       async ({ notification, deliveryID: deviceTokenString }) => {
-        const deviceToken: PushSubscriptionJSON = JSON.parse(deviceTokenString);
+        const deviceToken: PushSubscription = JSON.parse(deviceTokenString);
         const notificationString = JSON.stringify(notification);
         try {
           await webpush.sendNotification(deviceToken, notificationString);
