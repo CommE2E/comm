@@ -1,10 +1,13 @@
 // @flow
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { ReactotronReactNative } from 'reactotron-react-native';
+import type { ReactotronReduxPlugin } from 'reactotron-redux';
 
 import { getDevServerHostname } from './utils/url-utils.js';
 
-let reactotron: any = null;
+type ReduxFeatures = ReturnType<ReactotronReduxPlugin>['features'];
+let reactotron: ?ReactotronReactNative<ReduxFeatures> = null;
 
 if (__DEV__) {
   const { default: Reactotron } = require('reactotron-react-native');
