@@ -65,7 +65,9 @@ async function loadPool(): Promise<Pool> {
 }
 
 function endPool() {
-  pool?.end();
+  pool
+    ?.end()
+    .catch(error => console.error('Failed to close database pool', error));
 }
 
 type SQLOrString = SQLStatement | string;
@@ -132,7 +134,11 @@ function setConnectionContext(newContext: ConnectionContext) {
     ...newContext,
   };
   if (!connectionContext.migrationsActive && migrationConnection) {
-    migrationConnection.end();
+    migrationConnection
+      .end()
+      .catch(error =>
+        console.error('Failed to close migration connection', error),
+      );
     migrationConnection = undefined;
   }
 }
@@ -190,7 +196,7 @@ async function dbQuery<T: QueryResult = Array<Object>>(
   } finally {
     clearTimeout(timeoutID);
     if (multipleStatements) {
-      connection.end();
+      await connection.end();
     }
   }
 }
