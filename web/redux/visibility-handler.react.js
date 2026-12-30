@@ -20,7 +20,9 @@ function VisibilityHandler(): React.Node {
   React.useEffect(() => {
     const listener = visibility.change(onVisibilityChange);
     return () => {
-      visibility.unbind(listener);
+      if (listener !== false) {
+        visibility.unbind(listener);
+      }
     };
   }, [visibility, onVisibilityChange]);
 
