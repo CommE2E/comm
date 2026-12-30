@@ -36,7 +36,7 @@ declare module '@expo/vector-icons' {
   >;
 
   declare export type IcoMoonConfig = {
-    +icons: Array<{
+    +icons: $ReadOnlyArray<{
       +properties: { +name: string, +code: number, ...  },
       ...
     }>,
