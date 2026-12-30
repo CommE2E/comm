@@ -1,6 +1,7 @@
 // @flow
 
 import Filter from 'bad-words';
+import type { ResultSetHeader } from 'mysql2';
 import uuid from 'uuid';
 
 import { inviteSecretRegex } from 'lib/shared/invite-links-constants.js';
@@ -209,7 +210,7 @@ async function createOrUpdatePublicLink(
     WHERE id = ${id}
   `;
   try {
-    result = (await dbQuery(createLinkQuery))[0];
+    result = (await dbQuery<ResultSetHeader>(createLinkQuery))[0];
   } catch (e) {
     await Promise.all([
       dbQuery(deleteIDs),

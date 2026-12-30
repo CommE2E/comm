@@ -1,5 +1,7 @@
 // @flow
 
+import type { ResultSetHeader } from 'mysql2';
+
 import { specialRoles } from 'lib/permissions/special-roles.js';
 import { getRolePermissionBlobs } from 'lib/permissions/thread-permissions.js';
 import { filteredThreadIDs } from 'lib/selectors/calendar-filter-selectors.js';
@@ -1057,7 +1059,7 @@ async function updateMessagePinForThread(
       AND m.pinned != ${pinnedValue}
   `;
 
-  const [result] = await dbQuery(query);
+  const [result] = await dbQuery<ResultSetHeader>(query);
 
   if (result.affectedRows === 0) {
     return {
