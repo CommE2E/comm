@@ -36,7 +36,7 @@ function FarcasterAuthContextProvider(props: Props): React.Node {
     +message: string,
     +mnemonic: string,
   }>(null);
-  const webViewRef = React.useRef(null);
+  const webViewRef = React.useRef<?WebView>(null);
 
   const onLoad = React.useCallback(() => {
     setLoaded(true);

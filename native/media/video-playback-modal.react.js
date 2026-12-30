@@ -19,7 +19,7 @@ import Animated, {
   Extrapolate,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Video from 'react-native-video';
+import Video, { type VideoRef, type OnProgressData } from 'react-native-video';
 
 import { MediaCacheContext } from 'lib/components/media-cache-provider.react.js';
 import { encryptedMediaBlobURI } from 'lib/media/media-utils.js';
@@ -49,23 +49,12 @@ import type {
   LayoutCoordinates,
 } from '../types/layout-types.js';
 
-type VideoRef = {
-  +seek: number => mixed,
-  ...
-};
-
 export type VideoPlaybackModalParams = {
   +presentedFrom: string,
   +mediaInfo: MediaInfo,
   +initialCoordinates: LayoutCoordinates,
   +verticalBounds: VerticalBounds,
   +item?: ?ChatMultimediaMessageInfoItem,
-};
-
-type ReactNativeVideoOnProgressData = {
-  +currentTime: number,
-  +playableDuration: number,
-  +seekableDuration: number,
 };
 
 type Props = {
@@ -498,7 +487,7 @@ function VideoPlaybackModal(props: Props): React.Node {
   const [spinnerVisible, setSpinnerVisible] = useState(true);
   const [timeElapsed, setTimeElapsed] = useState('0:00');
   const [totalDuration, setTotalDuration] = useState('0:00');
-  const videoRef = React.useRef<?VideoRef>();
+  const videoRef = React.useRef<?VideoRef>(null);
 
   const backgroundedOrInactive = useIsAppBackgroundedOrInactive();
   React.useEffect(() => {
@@ -519,16 +508,13 @@ function VideoPlaybackModal(props: Props): React.Node {
     videoRef.current.seek(0);
   }, []);
 
-  const progressCallback = React.useCallback(
-    (res: ReactNativeVideoOnProgressData) => {
-      setTimeElapsed(formatDuration(res.currentTime));
-      setTotalDuration(formatDuration(res.seekableDuration));
-      setPercentElapsed(
-        Math.ceil((res.currentTime / res.seekableDuration) * 100),
-      );
-    },
-    [],
-  );
+  const progressCallback = React.useCallback((res: OnProgressData) => {
+    setTimeElapsed(formatDuration(res.currentTime));
+    setTotalDuration(formatDuration(res.seekableDuration));
+    setPercentElapsed(
+      Math.ceil((res.currentTime / res.seekableDuration) * 100),
+    );
+  }, []);
 
   const readyForDisplayCallback = React.useCallback(() => {
     setSpinnerVisible(false);
