@@ -6,6 +6,7 @@ import invariant from 'invariant';
 import _cloneDeep from 'lodash/fp/cloneDeep.js';
 
 import type {
+  APNsCommunication,
   NotificationTargetDevice,
   SenderDeviceDescriptor,
   EncryptedNotifUtilsAPI,
@@ -23,6 +24,7 @@ async function encryptAPNsNotification(
   codeVersion?: ?number,
   notificationSizeValidator?: apn.Notification => boolean,
   blobHolder?: ?string,
+  communication?: ?APNsCommunication,
 ): Promise<{
   +notification: apn.Notification,
   +payloadSizeExceeded: boolean,
@@ -54,7 +56,20 @@ async function encryptAPNsNotification(
     ...payloadSansUnencryptedData,
     badge: notification.aps.badge.toString(),
     merged: notification.body,
+    // The original notification is also used for the plaintext fallback.
+    communication: communication ?? undefined,
   };
+
+  function setEncryptedPayload(target: apn.Notification, body: string) {
+    target.payload = {
+      ...target.payload,
+      ...senderDeviceDescriptor,
+      encryptedPayload: body,
+    };
+    if (codeVersion && codeVersion >= 254 && codeVersion % 2 === 0) {
+      target.aps = { alert: { body: 'ENCRYPTED' }, ...target.aps };
+    }
+  }
 
   try {
     const unencryptedSerializedPayload = JSON.stringify(unencryptedPayload);
@@ -63,7 +78,7 @@ async function encryptAPNsNotification(
     if (notificationSizeValidator) {
       dbPersistCondition = (serializedPayload: string) => {
         const notifCopy = _cloneDeep(encryptedNotification);
-        notifCopy.payload.encryptedPayload = serializedPayload;
+        setEncryptedPayload(notifCopy, serializedPayload);
         return notificationSizeValidator(notifCopy);
       };
     }
@@ -77,20 +92,8 @@ async function encryptAPNsNotification(
       dbPersistCondition,
     );
 
-    encryptedNotification.payload.encryptedPayload = serializedPayload.body;
-    encryptedNotification.payload = {
-      ...encryptedNotification.payload,
-      ...senderDeviceDescriptor,
-    };
-
-    if (codeVersion && codeVersion >= 254 && codeVersion % 2 === 0) {
-      encryptedNotification.aps = {
-        alert: { body: 'ENCRYPTED' },
-        ...encryptedNotification.aps,
-      };
-    }
-
     const encryptedPayloadHash = getOlmUtility().sha256(serializedPayload.body);
+    setEncryptedPayload(encryptedNotification, serializedPayload.body);
     return {
       notification: encryptedNotification,
       payloadSizeExceeded: !!dbPersistConditionViolated,
@@ -118,7 +121,7 @@ async function encryptAPNsNotification(
     return {
       notification: encryptedNotification,
       payloadSizeExceeded: notificationSizeValidator
-        ? notificationSizeValidator(_cloneDeep(encryptedNotification))
+        ? !notificationSizeValidator(_cloneDeep(encryptedNotification))
         : false,
     };
   }
@@ -131,6 +134,7 @@ function prepareEncryptedAPNsNotifications(
   notification: apn.Notification,
   codeVersion?: ?number,
   notificationSizeValidator?: apn.Notification => boolean,
+  communication?: ?APNsCommunication,
 ): Promise<
   $ReadOnlyArray<{
     +cryptoID: string,
@@ -143,7 +147,8 @@ function prepareEncryptedAPNsNotifications(
 > {
   const notificationPromises = devices.map(
     async ({ cryptoID, deliveryID, blobHolder }) => {
-      const notif = await encryptAPNsNotification(
+      const encryptNotification = encryptAPNsNotification.bind(
+        null,
         encryptedNotifUtilsAPI,
         cryptoID,
         senderDeviceDescriptor,
@@ -152,6 +157,15 @@ function prepareEncryptedAPNsNotifications(
         notificationSizeValidator,
         blobHolder,
       );
+      let notif = await encryptNotification(communication);
+      if (
+        communication &&
+        !notification.payload.messageInfos &&
+        !notif.notification.payload.encryptionFailed &&
+        notif.payloadSizeExceeded
+      ) {
+        notif = await encryptNotification();
+      }
       return { cryptoID, deliveryID, ...notif };
     },
   );
