@@ -5,7 +5,8 @@ let warnNatDevHostnameUndefined = true;
 const defaultNatDevHostname = '192.168.1.1';
 
 function readHostnameFromExpoConfig(): ?string {
-  const { natDevHostname: detectedHostname } = Constants.expoConfig.extra || {};
+  const { natDevHostname: detectedHostname } =
+    Constants.expoConfig?.extra || {};
   if (!detectedHostname || typeof detectedHostname !== 'string') {
     return null;
   }
