@@ -51,7 +51,7 @@ munge_underscores=true
 
 module.name_mapper='^react-native/\(.*\)$' -> '<PROJECT_ROOT>/../node_modules/react-native/\1'
 module.name_mapper='^@?[./a-zA-Z0-9$_-]+\.\(bmp\|gif\|jpg\|jpeg\|png\|psd\|svg\|webp\|m4v\|mov\|mp4\|mpeg\|mpg\|webm\|aac\|aiff\|caf\|m4a\|mp3\|wav\|html\|pdf\)$' -> '<PROJECT_ROOT>/node_modules/react-native/Libraries/Image/RelativeImageStub'
-module.name_mapper='^.*(\.js.raw)$' -> 'raw-files'
+module.name_mapper.extension='raw' -> '<PROJECT_ROOT>/flow/raw-files.js.flow'
 
 react.runtime=automatic
 
@@ -67,6 +67,7 @@ ban_spread_key_props=true
 sketchy-null-number=warn
 sketchy-null-mixed=warn
 sketchy-number=warn
+untyped-import=error
 untyped-type-import=error
 nonstrict-import=error
 deprecated-type=error
