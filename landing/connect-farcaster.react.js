@@ -1,6 +1,10 @@
 // @flow
 
-import { AuthKitProvider, useSignIn } from '@farcaster/auth-kit';
+import {
+  AuthKitProvider,
+  useSignIn,
+  type UseSignInData,
+} from '@farcaster/auth-kit';
 import * as React from 'react';
 
 import type { FarcasterWebViewMessage } from 'lib/types/farcaster-types.js';
@@ -21,10 +25,10 @@ function postMessageToNativeWebView(message: FarcasterWebViewMessage) {
   window.ReactNativeWebView?.postMessage?.(JSON.stringify(message));
 }
 
-type OnSuccessCallbackArgs = {
-  +fid: string,
-};
-function onSuccessCallback({ fid }: OnSuccessCallbackArgs) {
+function onSuccessCallback({ fid }: UseSignInData) {
+  if (fid === undefined) {
+    return;
+  }
   postMessageToNativeWebView({
     type: 'farcaster_data',
     fid: fid.toString(),
@@ -96,7 +100,7 @@ function ConnectFarcaster(): React.Node {
         log: `effect ran reconnect due to error. ${effectRunReason}`,
       });
     } else if (!channelToken) {
-      connect();
+      void connect();
       postMessageToNativeWebView({
         type: 'farcaster_log',
         log: `effect ran connect due to no channelToken. ${effectRunReason}`,
