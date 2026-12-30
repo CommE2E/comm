@@ -166,3 +166,12 @@ emcc -lembind \
 
 GENERATED_TAG="generated"
 sed -i -e "1i// @${GENERATED_TAG}" "$OUTPUT_FILE"
+
+cat > "${OUTPUT_FILE}.flow" <<EOF
+// @flow
+// @${GENERATED_TAG}
+
+import type { EmscriptenModuleFactory } from '../types/module.js';
+
+declare export default EmscriptenModuleFactory;
+EOF

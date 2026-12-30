@@ -1,0 +1,6 @@
+// @flow
+// @generated
+
+import type { EmscriptenModuleFactory } from '../types/module.js';
+
+declare export default EmscriptenModuleFactory;

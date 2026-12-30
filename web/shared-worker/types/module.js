@@ -101,3 +101,7 @@ declare export class EmscriptenModule {
     EmscriptenVector<ClientDBIntegrityThreadHash>,
   >;
 }
+
+export type EmscriptenModuleFactory = (options?: {
+  +locateFile?: (path: string, prefix: string) => string,
+}) => Promise<EmscriptenModule>;
