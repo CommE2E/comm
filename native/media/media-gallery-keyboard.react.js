@@ -243,7 +243,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
     }
   }
 
-  async fetchPhotos(after?: ?string) {
+  async fetchPhotos(after?: string) {
     if (this.fetchingPhotos) {
       return;
     }
@@ -333,7 +333,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
         appendOrPrepend = 'prepend';
       }
 
-      let newSelections = selections;
+      let newSelections: $ReadOnlyArray<MediaLibrarySelection> = selections;
       if (this.state.selections) {
         if (appendOrPrepend === 'prepend') {
           newSelections = [...newSelections, ...this.state.selections];
@@ -369,7 +369,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
         ? ['images', 'videos']
         : 'images';
 
-      const { assets, canceled } = await ImagePicker.launchImageLibraryAsync({
+      const { assets } = await ImagePicker.launchImageLibraryAsync({
         mediaTypes,
         allowsEditing: false,
         allowsMultipleSelection: canSendMultipleMedia,
@@ -379,7 +379,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
         videoExportPreset: ImagePicker.VideoExportPreset.Passthrough,
       });
 
-      if (canceled || assets.length === 0) {
+      if (!assets || assets.length === 0) {
         return;
       }
 
@@ -406,7 +406,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
             uri,
             filename,
             mediaNativeID,
-            duration,
+            duration: duration ?? 0,
             selectTime: 0,
             sendTime: 0,
             retries: 0,
