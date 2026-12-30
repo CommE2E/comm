@@ -4,11 +4,10 @@ import {
   requireNativeModule,
   NativeModulesProxy,
   EventEmitter,
+  type EventSubscription,
 } from 'expo-modules-core';
 import invariant from 'invariant';
 import { Platform } from 'react-native';
-
-import type { EmitterSubscription } from '../types/react-native.js';
 
 type Active = 'active';
 type Background = 'background';
@@ -35,12 +34,13 @@ export const initialStatus: ?LifecycleStatus =
 
 export function addAndroidLifecycleListener(
   listener: (state: LifecycleStatus) => mixed,
-): EmitterSubscription {
+): EventSubscription {
   invariant(
     Platform.OS === 'android' && emitter,
     'Only Android should call addAndroidLifecycleListener',
   );
-  return emitter.addListener('LIFECYCLE_CHANGE', ({ status }) =>
-    listener(status),
+  return emitter.addListener(
+    'LIFECYCLE_CHANGE',
+    ({ status }: { +status: LifecycleStatus }) => listener(status),
   );
 }
