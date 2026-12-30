@@ -1,22 +1,10 @@
 // @flow
 
 import invariant from 'invariant';
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transport } from 'nodemailer';
 
 import { getCommConfig } from 'lib/utils/comm-config.js';
 import { isDev } from 'lib/utils/dev-utils.js';
-
-type MailInfo = {
-  +from: string,
-  +to: string,
-  +subject: string,
-  +html: string,
-  ...
-};
-type Transport = {
-  +sendMail: (info: MailInfo) => Promise<mixed>,
-  ...
-};
 
 type PostmarkConfig = {
   +apiToken: string,
