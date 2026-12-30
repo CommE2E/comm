@@ -3,6 +3,7 @@
 import * as React from 'react';
 import {
   initialWindowMetrics,
+  type Metrics,
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
@@ -30,10 +31,6 @@ export type DimensionsInfo = {
   +rotated: boolean,
 };
 
-type Metrics = {
-  +frame: { +x: number, +y: number, +width: number, +height: number },
-  +insets: { +top: number, +left: number, +right: number, +bottom: number },
-};
 function dimensionsUpdateFromMetrics(metrics: ?Metrics): BaseDimensionsInfo {
   if (!metrics) {
     // This happens when the app gets booted to run a background task
