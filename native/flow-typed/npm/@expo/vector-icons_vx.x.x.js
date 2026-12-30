@@ -93,72 +93,72 @@ declare module '@expo/vector-icons' {
   declare export type ZocialIcon = Icon<ZocialGlyphs>;
 }
 
-declare module '@expo/vector-icons/AntDesign' {
+declare module '@expo/vector-icons/AntDesign.js' {
   import type { AntDesignIcon } from '@expo/vector-icons';
   declare module.exports: AntDesignIcon;
 }
 
-declare module '@expo/vector-icons/Entypo' {
+declare module '@expo/vector-icons/Entypo.js' {
   import type { EntypoIcon } from '@expo/vector-icons';
   declare module.exports: EntypoIcon;
 }
 
-declare module '@expo/vector-icons/EvilIcons' {
+declare module '@expo/vector-icons/EvilIcons.js' {
   import type { EvilIconsIcon } from '@expo/vector-icons';
   declare module.exports: EvilIconsIcon;
 }
 
-declare module '@expo/vector-icons/Feather' {
+declare module '@expo/vector-icons/Feather.js' {
   import type { FeatherIcon } from '@expo/vector-icons';
   declare module.exports: FeatherIcon;
 }
 
-declare module '@expo/vector-icons/FontAwesome' {
+declare module '@expo/vector-icons/FontAwesome.js' {
   import type { FontAwesomeIcon } from '@expo/vector-icons';
   declare module.exports: FontAwesomeIcon;
 }
 
-declare module '@expo/vector-icons/FontAwesome5' {
+declare module '@expo/vector-icons/FontAwesome5.js' {
   import type { FontAwesome5Icon } from '@expo/vector-icons';
   declare module.exports: FontAwesome5Icon;
 }
 
-declare module '@expo/vector-icons/Fontisto' {
+declare module '@expo/vector-icons/Fontisto.js' {
   import type { FontistoIcon } from '@expo/vector-icons';
   declare module.exports: FontistoIcon;
 }
 
-declare module '@expo/vector-icons/Foundation' {
+declare module '@expo/vector-icons/Foundation.js' {
   import type { FoundationIcon } from '@expo/vector-icons';
   declare module.exports: FoundationIcon;
 }
 
-declare module '@expo/vector-icons/Ionicons' {
+declare module '@expo/vector-icons/Ionicons.js' {
   import type { IoniconsIcon } from '@expo/vector-icons';
   declare module.exports: IoniconsIcon;
 }
 
-declare module '@expo/vector-icons/MaterialCommunityIcons' {
+declare module '@expo/vector-icons/MaterialCommunityIcons.js' {
   import type { MaterialCommunityIconsIcon } from '@expo/vector-icons';
   declare module.exports: MaterialCommunityIconsIcon;
 }
 
-declare module '@expo/vector-icons/MaterialIcons' {
+declare module '@expo/vector-icons/MaterialIcons.js' {
   import type { MaterialIconsIcon } from '@expo/vector-icons';
   declare module.exports: MaterialIconsIcon;
 }
 
-declare module '@expo/vector-icons/Octicons' {
+declare module '@expo/vector-icons/Octicons.js' {
   import type { OcticonsIcon } from '@expo/vector-icons';
   declare module.exports: OcticonsIcon;
 }
 
-declare module '@expo/vector-icons/SimpleLineIcons' {
+declare module '@expo/vector-icons/SimpleLineIcons.js' {
   import type { SimpleLineIconsIcon } from '@expo/vector-icons';
   declare module.exports: SimpleLineIconsIcon;
 }
 
-declare module '@expo/vector-icons/Zocial' {
+declare module '@expo/vector-icons/Zocial.js' {
   import type { ZocialIcon } from '@expo/vector-icons';
   declare module.exports: ZocialIcon;
 }
