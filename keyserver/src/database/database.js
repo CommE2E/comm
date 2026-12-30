@@ -2,7 +2,7 @@
 
 import type { ConnectionOptions, QueryResults, PoolOptions } from 'mysql';
 import mysql from 'mysql2';
-import mysqlPromise from 'mysql2/promise.js';
+import mysqlPromise, { type Connection } from 'mysql2/promise.js';
 import SQL from 'sql-template-strings';
 
 import { connectionLimit, queryWarnTime } from './consts.js';
@@ -11,13 +11,13 @@ import DatabaseMonitor from './monitor.js';
 import type { Pool, SQLOrString, SQLStatementType } from './types.js';
 import { getScriptContext } from '../scripts/script-context.js';
 
-const SQLStatement: SQLStatementType = SQL.SQLStatement;
+const SQLStatement = SQL.SQLStatement;
 
 const MYSQL_DUPLICATE_ENTRY_FOR_KEY_ERROR_CODE = 1062;
 const MYSQL_TABLE_DOESNT_EXIST_ERROR_CODE = 1146;
 const MYSQL_DEADLOCK_ERROR_CODE = 1213;
 
-let migrationConnection;
+let migrationConnection: ?Connection;
 async function getMigrationConnection() {
   if (migrationConnection) {
     return migrationConnection;
@@ -57,7 +57,9 @@ async function loadPool(): Promise<Pool> {
 }
 
 function endPool() {
-  pool?.end();
+  pool
+    ?.end()
+    .catch(error => console.error('Failed to close database pool', error));
 }
 
 function appendSQLArray(
@@ -122,7 +124,11 @@ function setConnectionContext(newContext: ConnectionContext) {
     ...newContext,
   };
   if (!connectionContext.migrationsActive && migrationConnection) {
-    migrationConnection.end();
+    migrationConnection
+      .end()
+      .catch(error =>
+        console.error('Failed to close migration connection', error),
+      );
     migrationConnection = undefined;
   }
 }
@@ -138,7 +144,7 @@ async function dbQuery(
   const triesLeft = options?.triesLeft ?? 2;
   const multipleStatements = options?.multipleStatements ?? false;
 
-  let connection;
+  let connection: Connection | Pool | void;
   if (connectionContext.migrationsActive) {
     connection = await getMigrationConnection();
   }
@@ -177,7 +183,7 @@ async function dbQuery(
   } finally {
     clearTimeout(timeoutID);
     if (multipleStatements) {
-      connection.end();
+      await connection.end();
     }
   }
 }
