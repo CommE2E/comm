@@ -23,8 +23,13 @@ async function main() {
       packageName: 'app.comm.android',
     });
 
+    const editId = insertResp.data.id;
+    if (!editId) {
+      throw new Error('Google Play did not return an edit ID');
+    }
+
     await androidPublisher.edits.bundles.upload({
-      editId: insertResp.data.id,
+      editId,
       packageName: 'app.comm.android',
       media: {
         mimeType: 'application/octet-stream',
@@ -34,7 +39,7 @@ async function main() {
 
     await androidPublisher.edits.commit({
       packageName: 'app.comm.android',
-      editId: insertResp.data.id,
+      editId,
     });
 
   } catch (error) {
