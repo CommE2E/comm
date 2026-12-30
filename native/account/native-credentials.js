@@ -76,7 +76,7 @@ function setNativeCredentials(credentials: UserCredentials): Promise<void> {
 
 async function deleteNativeKeychainCredentials() {
   try {
-    await resetInternetCredentials('comm.app');
+    await resetInternetCredentials({ server: 'comm.app' });
     storedNativeKeychainCredentials = {
       state: 'determined',
       credentials: undefined,
