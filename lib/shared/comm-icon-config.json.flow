@@ -1,0 +1,5 @@
+// @flow
+
+import type { IconSet } from 'react-icomoon';
+
+declare module.exports: IconSet;

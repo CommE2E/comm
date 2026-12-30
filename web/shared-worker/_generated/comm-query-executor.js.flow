@@ -1,0 +1,7 @@
+// @flow
+
+import type { EmscriptenModule } from '../types/module.js';
+
+declare export default (options: {
+  +locateFile: (path: string, prefix: string) => string,
+}) => Promise<EmscriptenModule>;
