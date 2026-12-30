@@ -61,16 +61,20 @@ function InlineMultimedia(props: Props): React.Node {
       size: 120,
       indeterminate: progressPercent === 0,
       progress: progressPercent,
-      fill: secondaryColor,
       unfilledColor: secondaryColor,
       color: props.spinnerColor,
-      thickness: 10,
       borderWidth: 0,
     };
 
     let progressSpinner;
     if (processingStep === 'transcoding') {
-      progressSpinner = <Progress.Circle {...progressSpinnerProps} />;
+      progressSpinner = (
+        <Progress.Circle
+          {...progressSpinnerProps}
+          fill={secondaryColor}
+          thickness={10}
+        />
+      );
     } else {
       progressSpinner = <Progress.Pie {...progressSpinnerProps} />;
     }
