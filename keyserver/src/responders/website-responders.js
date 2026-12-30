@@ -186,7 +186,7 @@ async function websiteResponder(req: $Request, res: $Response): Promise<void> {
 
   await new Promise((resolve, reject) => {
     let didError = false;
-    const { pipe }: { pipe: ($Response, options?: { end: boolean }) => mixed } =
+    const { pipe }: ReturnType<typeof renderToPipeableStream> =
       renderToPipeableStream(<Loading />, {
         onAllReady() {
           pipe(res);
