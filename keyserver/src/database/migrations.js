@@ -1,6 +1,7 @@
 // @flow
 
-import type { QueryResults } from 'mysql';
+import type { ResultSetHeader } from 'mysql2';
+import type { QueryResults } from 'mysql2/promise.js';
 
 import { isDev } from 'lib/utils/dev-utils.js';
 import { getMessageForException } from 'lib/utils/errors.js';
@@ -87,21 +88,21 @@ async function setUpDBAndReturnVersion(): Promise<number> {
   }
 }
 
-async function startTransaction(): Promise<QueryResults> {
+async function startTransaction(): Promise<QueryResults<ResultSetHeader>> {
   const beginTxnQuery = SQL`
         START TRANSACTION;
       `;
   return dbQuery(beginTxnQuery);
 }
 
-async function commitTransaction(): Promise<QueryResults> {
+async function commitTransaction(): Promise<QueryResults<ResultSetHeader>> {
   const endTxnQuery = SQL`
         COMMIT;
       `;
   return dbQuery(endTxnQuery);
 }
 
-async function rollbackTransaction(): Promise<QueryResults> {
+async function rollbackTransaction(): Promise<QueryResults<ResultSetHeader>> {
   const rollbackTxnQuery = SQL`
         ROLLBACK;
       `;

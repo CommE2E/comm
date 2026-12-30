@@ -1,6 +1,7 @@
 // @flow
 
-import type { QueryResults } from 'mysql';
+import type { ResultSetHeader } from 'mysql2';
+import type { QueryResults } from 'mysql2/promise.js';
 
 import ashoat from 'lib/facts/ashoat.js';
 import { getCommConfig } from 'lib/utils/comm-config.js';
@@ -115,7 +116,7 @@ async function thisKeyserverAdmin(): Promise<AdminData> {
 
 function saveMetadata(
   metadataMap: Map<MetadataKey, string>,
-): Promise<QueryResults> {
+): Promise<QueryResults<ResultSetHeader>> {
   const entries = [...metadataMap.entries()];
   const updateQuery = SQL`
     REPLACE INTO metadata (name, data)
@@ -137,7 +138,9 @@ async function clearMetadata(keys: $ReadOnlyArray<MetadataKey>): Promise<void> {
   await dbQuery(deleteQuery);
 }
 
-function saveIdentityInfo(userInfo: IdentityInfo): Promise<QueryResults> {
+function saveIdentityInfo(
+  userInfo: IdentityInfo,
+): Promise<QueryResults<ResultSetHeader>> {
   const metadataMap = new Map<MetadataKey, string>();
   metadataMap.set(metadataKeys.USER_ID, userInfo.userId);
   metadataMap.set(metadataKeys.ACCESS_TOKEN, userInfo.accessToken);
