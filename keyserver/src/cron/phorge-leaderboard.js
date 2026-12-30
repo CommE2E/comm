@@ -1,6 +1,7 @@
 // @flow
 
-import mysql from 'mysql2/promise.js';
+import invariant from 'invariant';
+import mysql, { type Connection as DBConnection } from 'mysql2/promise.js';
 
 import bots from 'lib/facts/bots.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
@@ -16,11 +17,6 @@ type PhorgeDBConfig = {
   +host: string,
   +user: string,
   +password: string,
-};
-
-type DBConnection = {
-  +query: string => Promise<Array<Array<any>>>,
-  ...
 };
 
 type LineCountLeaderboard = Array<{
@@ -218,6 +214,7 @@ async function postPhorgeLeaderboard() {
     folder: 'secrets',
     name: 'phorge_db_config',
   });
+  invariant(dbConfig, 'Phorge DB config missing');
   const conn = await mysql.createConnection(dbConfig);
 
   let monthlyLineCountResults: ?LineCountLeaderboard;
@@ -269,7 +266,7 @@ async function postPhorgeLeaderboard() {
       ] = yearlyResults;
     }
   } finally {
-    conn.end();
+    await conn.end();
   }
 
   const viewer = createScriptViewer(bots.commbot.userID);
