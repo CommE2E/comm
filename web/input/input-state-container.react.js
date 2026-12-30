@@ -652,9 +652,10 @@ class InputStateContainer extends React.PureComponent<Props, State> {
             const [uploadsWithMessageIDs, uploadsWithoutMessageIDs] =
               _partition('messageID')(pendingUploads);
             threadPendingUploads = _sortBy('localID')(uploadsWithoutMessageIDs);
-            const threadAssignedUploads = _groupBy('messageID')(
-              uploadsWithMessageIDs,
-            );
+            const threadAssignedUploads = _groupBy<
+              string,
+              PendingMultimediaUpload,
+            >('messageID')(uploadsWithMessageIDs);
             for (const messageID in threadAssignedUploads) {
               // lodash libdefs don't return $ReadOnlyArray
               assignedUploads[messageID] = [
