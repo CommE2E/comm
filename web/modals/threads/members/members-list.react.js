@@ -29,9 +29,9 @@ function ThreadMembersList(props: Props): React.Node {
 
   const groupedByFirstLetterMembers = React.useMemo(
     () =>
-      _groupBy(member => stringForUser(member)[0].toLowerCase())(
-        threadMembersWithENSNames,
-      ),
+      _groupBy<string, RelativeMemberInfo>(member =>
+        stringForUser(member)[0].toLowerCase(),
+      )(threadMembersWithENSNames),
     [threadMembersWithENSNames],
   );
 
