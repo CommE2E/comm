@@ -17,7 +17,7 @@ if (__DEV__ && global.HermesInternal && !global.__REDUX_DEVTOOLS_EXTENSION__) {
       connect({
         name,
         hostname: getDevServerHostname(),
-        ...remoteReduxDevServerConfig,
+        port: remoteReduxDevServerConfig.port,
       }),
   };
 }
