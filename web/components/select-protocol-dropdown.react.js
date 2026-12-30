@@ -84,7 +84,6 @@ function SelectProtocolDropdown(): React.Node {
         </div>
         <FontAwesomeIcon
           icon={faChevronDown}
-          size={14}
           onClick={onDropdownPress}
           className={classNames(css.chevron, css.iconClickable)}
         />
