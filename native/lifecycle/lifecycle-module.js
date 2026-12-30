@@ -40,7 +40,8 @@ export function addAndroidLifecycleListener(
     Platform.OS === 'android' && emitter,
     'Only Android should call addAndroidLifecycleListener',
   );
-  return emitter.addListener('LIFECYCLE_CHANGE', ({ status }) =>
-    listener(status),
+  return emitter.addListener(
+    'LIFECYCLE_CHANGE',
+    ({ status }: { +status: LifecycleStatus }) => listener(status),
   );
 }
