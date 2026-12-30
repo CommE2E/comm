@@ -83,6 +83,9 @@ function SIWE(): React.Node {
   const [inProgress, setInProgress] = React.useState(false);
 
   const onClick = React.useCallback(async () => {
+    if (!address || !signer) {
+      return;
+    }
     invariant(siweNonce, 'nonce must be present during SIWE attempt');
     invariant(siweMessageType, 'message type must be set during SIWE attempt');
     invariant(
@@ -177,7 +180,7 @@ function SIWE(): React.Node {
         </h1>
       </div>
     );
-  } else if (!signer) {
+  } else if (!address || !signer) {
     return null;
   } else {
     const { explanationStatement, buttonStatement, showTermsAgreement } =

@@ -120,7 +120,9 @@ function SIWELoginForm(props: SIWELoginFormProps): React.Node {
   );
 
   const onSignInButtonClick = React.useCallback(async () => {
-    invariant(signer, 'signer must be present during SIWE attempt');
+    if (!address || !signer) {
+      return;
+    }
     invariant(siweNonce, 'nonce must be present during SIWE attempt');
     await olmAPI.initializeCryptoAccount();
     const {
@@ -250,6 +252,7 @@ function SIWELoginForm(props: SIWELoginFormProps): React.Node {
           <Button
             variant="filled"
             onClick={onSignInButtonClick}
+            disabled={!address || !signer}
             buttonColor={signInButtonColor}
           >
             Sign in using this wallet
