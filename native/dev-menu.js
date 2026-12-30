@@ -35,5 +35,7 @@ if (__DEV__) {
     },
   ];
 
-  registerDevMenuItems(devMenuItems);
+  registerDevMenuItems(devMenuItems).catch(error =>
+    console.warn('Failed to register dev menu items', error),
+  );
 }
