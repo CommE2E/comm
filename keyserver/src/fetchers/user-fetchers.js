@@ -444,10 +444,13 @@ async function fetchLoggedInUserInfo(
     return loggedInUserInfo;
   }
 
-  const settings = settingsResult.reduce((prev, curr) => {
-    prev[curr.name] = curr.data;
-    return prev;
-  }, {});
+  const settings = settingsResult.reduce(
+    (prev, curr) => {
+      prev[curr.name] = curr.data;
+      return prev;
+    },
+    { default_user_notifications: undefined },
+  );
   loggedInUserInfo = { ...loggedInUserInfo, settings };
 
   return loggedInUserInfo;

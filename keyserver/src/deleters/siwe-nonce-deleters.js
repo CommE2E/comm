@@ -1,5 +1,7 @@
 // @flow
 
+import type { ResultSetHeader } from 'mysql2';
+
 import { legacyKeyserverSIWENonceLifetime } from 'lib/types/siwe-types.js';
 
 import { dbQuery, SQL } from '../database/database.js';
@@ -23,8 +25,8 @@ async function checkAndInvalidateSIWENonceEntry(
     DELETE FROM siwe_nonces
     WHERE nonce = ${nonce} AND creation_time > ${earliestValidCreationTime}
   `;
-  const [result] = await dbQuery(query);
-  return result.affectedRows && result.affectedRows > 0;
+  const [result] = await dbQuery<ResultSetHeader>(query);
+  return result.affectedRows > 0;
 }
 
 export { deleteStaleSIWENonceEntries, checkAndInvalidateSIWENonceEntry };

@@ -8,7 +8,7 @@ import _flow from 'lodash/fp/flow.js';
 import _groupBy from 'lodash/fp/groupBy.js';
 import _mapValues from 'lodash/fp/mapValues.js';
 import _pickBy from 'lodash/fp/pickBy.js';
-import type { QueryResults } from 'mysql';
+import type { QueryResults } from 'mysql2/promise.js';
 import t from 'tcomb';
 import uuidv4 from 'uuid/v4.js';
 
@@ -746,7 +746,9 @@ async function fetchInfos(pushInfo: PushInfo) {
   // These threadInfos won't have currentUser set
   const threadPromise = fetchServerThreadInfos({ threadIDs });
 
-  const oldNamesPromise: Promise<?QueryResults> = (async () => {
+  const oldNamesPromise: Promise<?QueryResults<
+    Array<{ +thread: number, +name: string }>,
+  >> = (async () => {
     if (threadWithChangedNamesToMessages.size === 0) {
       return undefined;
     }
