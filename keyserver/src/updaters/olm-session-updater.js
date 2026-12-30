@@ -6,7 +6,7 @@ import type { EncryptResult } from 'lib/types/encrypted-type.js';
 import { ServerError } from 'lib/utils/errors.js';
 import sleep from 'lib/utils/sleep.js';
 
-import { SQL, dbQuery } from '../database/database.js';
+import { SQL, dbQuery, dbQueryWithFinalSelect } from '../database/database.js';
 import { fetchPickledOlmAccount } from '../fetchers/olm-account-fetchers.js';
 import { unpickleSessionAndUseCallback } from '../utils/olm-objects.js';
 
@@ -70,8 +70,9 @@ async function encryptAndUpdateOlmSession(
       return { encryptedMessages, dbPersistConditionViolated: true };
     }
 
-    const [transactionResult] = await dbQuery(
-      SQL`
+    const selectResult = await dbQueryWithFinalSelect<{
+      +versionOnUpdateAttempt: number,
+    }>(SQL`
         START TRANSACTION;
 
         SELECT version INTO @currentVersion
@@ -89,11 +90,7 @@ async function encryptAndUpdateOlmSession(
         COMMIT;
 
         SELECT @currentVersion AS versionOnUpdateAttempt;
-      `,
-      { multipleStatements: true },
-    );
-
-    const selectResult = transactionResult.pop();
+      `);
     const [{ versionOnUpdateAttempt }] = selectResult;
 
     if (version === versionOnUpdateAttempt) {
