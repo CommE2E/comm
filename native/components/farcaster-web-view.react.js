@@ -2,12 +2,11 @@
 
 import * as React from 'react';
 import { View, Linking } from 'react-native';
-import WebView from 'react-native-webview';
+import WebView, { type WebViewMessageEvent } from 'react-native-webview';
 
 import { logTypes, useDebugLogs } from 'lib/components/debug-logs-context.js';
 import type { FarcasterWebViewMessage } from 'lib/types/farcaster-types.js';
 
-import type { WebViewMessageEvent } from '../types/web-view-types.js';
 import { defaultLandingURLPrefix } from '../utils/url-utils.js';
 
 const commConnectFarcasterURL = `${defaultLandingURLPrefix}/connect-farcaster`;
