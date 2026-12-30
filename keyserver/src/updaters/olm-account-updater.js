@@ -5,7 +5,7 @@ import { type Account as OlmAccount } from '@commapp/vodozemac';
 import { ServerError } from 'lib/utils/errors.js';
 import sleep from 'lib/utils/sleep.js';
 
-import { SQL, dbQuery } from '../database/database.js';
+import { SQL, dbQuery, dbQueryWithFinalSelect } from '../database/database.js';
 import { unpickleAccountAndUseCallback } from '../utils/olm-objects.js';
 
 const maxOlmAccountUpdateRetriesCount = 5;
@@ -50,8 +50,9 @@ async function fetchCallUpdateOlmAccount<T>(
       callback,
     );
 
-    const [transactionResult] = await dbQuery(
-      SQL`
+    const selectResult = await dbQueryWithFinalSelect<{
+      +versionOnUpdateAttempt: number,
+    }>(SQL`
         START TRANSACTION;
 
         SELECT version INTO @currentVersion
@@ -68,10 +69,7 @@ async function fetchCallUpdateOlmAccount<T>(
         COMMIT;
 
         SELECT @currentVersion AS versionOnUpdateAttempt;
-      `,
-      { multipleStatements: true },
-    );
-    const selectResult = transactionResult.pop();
+      `);
     const [{ versionOnUpdateAttempt }] = selectResult;
 
     if (version === versionOnUpdateAttempt) {
