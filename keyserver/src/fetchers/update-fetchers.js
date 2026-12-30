@@ -1,5 +1,7 @@
 // @flow
 
+import type { SQLStatement } from 'sql-template-strings';
+
 import { updateSpecs } from 'lib/shared/updates/update-specs.js';
 import type { CalendarQuery } from 'lib/types/entry-types.js';
 import { updateTypes, assertUpdateType } from 'lib/types/update-types-enum.js';
@@ -12,14 +14,13 @@ import {
   fetchUpdateInfosWithRawUpdateInfos,
 } from '../creators/update-creator.js';
 import { dbQuery, SQL } from '../database/database.js';
-import type { SQLStatementType } from '../database/types.js';
 import type { Viewer } from '../session/viewer.js';
 
 const defaultUpdateFetchResult = { updateInfos: [], userInfos: {} };
 
 async function fetchUpdateInfosWithQuery(
   viewerInfo: ViewerInfo,
-  query: SQLStatementType,
+  query: SQLStatement,
 ): Promise<FetchUpdatesResult> {
   if (!viewerInfo.viewer.loggedIn) {
     throw new ServerError('not_logged_in');

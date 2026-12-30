@@ -1,14 +1,14 @@
 // @flow
 
 import invariant from 'invariant';
+import type { SQLStatement } from 'sql-template-strings';
 
 import { cookieLifetime } from 'lib/types/session-types.js';
 
 import { dbQuery, SQL, mergeOrConditions } from '../database/database.js';
-import type { SQLStatementType } from '../database/types.js';
 
 async function deleteCookiesByConditions(
-  conditions: $ReadOnlyArray<SQLStatementType>,
+  conditions: $ReadOnlyArray<SQLStatement>,
 ) {
   invariant(conditions.length > 0, 'no conditions specified');
   const conditionClause = mergeOrConditions(conditions);

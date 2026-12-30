@@ -1,6 +1,7 @@
 // @flow
 
-import type { QueryResults } from 'mysql';
+import type { ResultSetHeader } from 'mysql2';
+import type { QueryResults } from 'mysql2/promise.js';
 
 import { dbQuery, SQL } from './database.js';
 
@@ -19,7 +20,9 @@ async function fetchDBVersion(): Promise<number> {
   return versionResult.data;
 }
 
-async function updateDBVersion(dbVersion: number): Promise<QueryResults> {
+async function updateDBVersion(
+  dbVersion: number,
+): Promise<QueryResults<ResultSetHeader>> {
   const updateQuery = SQL`
     INSERT INTO metadata (name, data)
     VALUES (${dbVersionMetadataKey}, ${dbVersion})

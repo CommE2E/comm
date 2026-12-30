@@ -1,13 +1,13 @@
 // @flow
 
 import invariant from 'invariant';
+import type { SQLStatement } from 'sql-template-strings';
 
 import { dbQuery, SQL, mergeOrConditions } from '../database/database.js';
-import type { SQLStatementType } from '../database/types.js';
 import type { Viewer } from '../session/viewer.js';
 
 async function deleteUpdatesByConditions(
-  conditions: $ReadOnlyArray<SQLStatementType>,
+  conditions: $ReadOnlyArray<SQLStatement>,
 ) {
   invariant(conditions.length > 0, 'no conditions specified');
   const conditionClause = mergeOrConditions(conditions);

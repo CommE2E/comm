@@ -1,5 +1,7 @@
 // @flow
 
+import type { SQLStatement } from 'sql-template-strings';
+
 import { hasMinCodeVersion } from 'lib/shared/version-utils.js';
 import type {
   InviteLinkWithHolder,
@@ -8,7 +10,6 @@ import type {
 } from 'lib/types/link-types.js';
 
 import { dbQuery, SQL } from '../database/database.js';
-import type { SQLStatementType } from '../database/types.js';
 import { Viewer } from '../session/viewer.js';
 
 async function verifyInviteLink(
@@ -91,7 +92,7 @@ async function checkIfInviteLinkIsValid(
 }
 
 async function fetchInviteLinksWithCondition(
-  condition: SQLStatementType,
+  condition: SQLStatement,
 ): Promise<$ReadOnlyArray<InviteLinkWithHolder>> {
   const query = SQL`
     SELECT i.name, i.role, i.community, i.expiration_time AS expirationTime, 

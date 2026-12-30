@@ -1,6 +1,7 @@
 // @flow
 
 import invariant from 'invariant';
+import type { SQLStatement } from 'sql-template-strings';
 
 import {
   type PushInfo,
@@ -50,7 +51,6 @@ import {
   mergeAndConditions,
 } from '../database/database.js';
 import { processQueryForSearch } from '../database/search-utils.js';
-import type { SQLStatementType } from '../database/types.js';
 import type { Viewer } from '../session/viewer.js';
 import {
   creationString,
@@ -425,7 +425,7 @@ type TimeFilterData =
       +excludedFromTimeFilter: $ReadOnlySet<string>,
     };
 type ParsedMessageSelectionCriteria = {
-  +sqlClause: SQLStatementType,
+  +sqlClause: SQLStatement,
   +timeFilterData: TimeFilterData,
 };
 function parseMessageSelectionCriteria(

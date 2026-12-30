@@ -1,23 +1,29 @@
 // @flow
 
-import type { ConnectionOptions, QueryResults, PoolOptions } from 'mysql';
-import mysql from 'mysql2';
-import mysqlPromise from 'mysql2/promise.js';
+import mysql, {
+  type ConnectionOptions,
+  type PoolOptions,
+} from 'mysql2';
+import mysqlPromise, {
+  type Connection,
+  type Pool,
+  type QueryResult,
+  type QueryResults,
+} from 'mysql2/promise.js';
 import SQL from 'sql-template-strings';
 
 import { connectionLimit, queryWarnTime } from './consts.js';
 import { getDBConfig } from './db-config.js';
 import DatabaseMonitor from './monitor.js';
-import type { Pool, SQLOrString, SQLStatementType } from './types.js';
 import { getScriptContext } from '../scripts/script-context.js';
 
-const SQLStatement: SQLStatementType = SQL.SQLStatement;
+const SQLStatement = SQL.SQLStatement;
 
 const MYSQL_DUPLICATE_ENTRY_FOR_KEY_ERROR_CODE = 1062;
 const MYSQL_TABLE_DOESNT_EXIST_ERROR_CODE = 1146;
 const MYSQL_DEADLOCK_ERROR_CODE = 1213;
 
-let migrationConnection;
+let migrationConnection: ?Connection;
 async function getMigrationConnection() {
   if (migrationConnection) {
     return migrationConnection;
@@ -60,11 +66,13 @@ function endPool() {
   pool?.end();
 }
 
+type SQLOrString = SQLStatement | string;
+
 function appendSQLArray(
-  sql: SQLStatementType,
-  sqlArray: $ReadOnlyArray<SQLStatementType>,
+  sql: SQLStatement,
+  sqlArray: $ReadOnlyArray<SQLStatement>,
   delimeter: SQLOrString,
-): SQLStatementType {
+): SQLStatement {
   if (sqlArray.length === 0) {
     return sql;
   }
@@ -74,16 +82,16 @@ function appendSQLArray(
     return sql;
   }
   return rest.reduce(
-    (prev: SQLStatementType, curr: SQLStatementType) =>
+    (prev: SQLStatement, curr: SQLStatement) =>
       prev.append(delimeter).append(curr),
     sql,
   );
 }
 
 function mergeConditions(
-  conditions: $ReadOnlyArray<SQLStatementType>,
-  delimiter: SQLStatementType,
-): SQLStatementType {
+  conditions: $ReadOnlyArray<SQLStatement>,
+  delimiter: SQLStatement,
+): SQLStatement {
   const sql = SQL` (`;
   appendSQLArray(sql, conditions, delimiter);
   sql.append(SQL`) `);
@@ -91,19 +99,19 @@ function mergeConditions(
 }
 
 function mergeAndConditions(
-  andConditions: $ReadOnlyArray<SQLStatementType>,
-): SQLStatementType {
+  andConditions: $ReadOnlyArray<SQLStatement>,
+): SQLStatement {
   return mergeConditions(andConditions, SQL` AND `);
 }
 
 function mergeOrConditions(
-  andConditions: $ReadOnlyArray<SQLStatementType>,
-): SQLStatementType {
+  andConditions: $ReadOnlyArray<SQLStatement>,
+): SQLStatement {
   return mergeConditions(andConditions, SQL` OR `);
 }
 
 // We use this fake result for dry runs
-const fakeResult: QueryResults = (() => {
+const fakeResult = (() => {
   const result: any = [];
   result.insertId = -1;
   return result;
@@ -131,14 +139,14 @@ type QueryOptions = {
   +triesLeft?: number,
   +multipleStatements?: boolean,
 };
-async function dbQuery(
-  statement: SQLStatementType,
+async function dbQuery<T: QueryResult = Array<Object>>(
+  statement: SQLStatement,
   options?: QueryOptions,
-): Promise<QueryResults> {
+): Promise<QueryResults<T>> {
   const triesLeft = options?.triesLeft ?? 2;
   const multipleStatements = options?.multipleStatements ?? false;
 
-  let connection;
+  let connection: Connection | Pool | void;
   if (connectionContext.migrationsActive) {
     connection = await getMigrationConnection();
   }
@@ -166,11 +174,14 @@ async function dbQuery(
       console.log(rawSQL(statement));
       return ([fakeResult]: any);
     }
-    return await connection.query(statement);
+    return await connection.query<T>(statement);
   } catch (e) {
     if (e.errno === MYSQL_DEADLOCK_ERROR_CODE && triesLeft > 0) {
       console.log('deadlock occurred, trying again', e);
-      return await dbQuery(statement, { ...options, triesLeft: triesLeft - 1 });
+      return await dbQuery<T>(statement, {
+        ...options,
+        triesLeft: triesLeft - 1,
+      });
     }
     e.query = statement.sql;
     throw e;
@@ -182,7 +193,7 @@ async function dbQuery(
   }
 }
 
-function rawSQL(statement: SQLStatementType): string {
+function rawSQL(statement: SQLStatement): string {
   return mysql.format(statement.sql, statement.values);
 }
 
