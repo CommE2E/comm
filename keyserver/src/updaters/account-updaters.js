@@ -29,7 +29,7 @@ import { ServerError } from 'lib/utils/errors.js';
 import { values } from 'lib/utils/objects.js';
 
 import { createUpdates } from '../creators/update-creator.js';
-import { dbQuery, SQL } from '../database/database.js';
+import { dbQuery, dbQueryWithFinalSelect, SQL } from '../database/database.js';
 import { getUploadURL, makeUploadURI } from '../fetchers/upload-fetchers.js';
 import { fetchKnownUserInfos } from '../fetchers/user-fetchers.js';
 import type { Viewer } from '../session/viewer.js';
@@ -181,8 +181,11 @@ async function updateUserAvatar(
         AND user_container = ${viewer.userID};
   `;
 
-  const [resultSet] = await dbQuery(query, { multipleStatements: true });
-  const selectResult = resultSet.pop();
+  const selectResult = await dbQueryWithFinalSelect<{
+    +upload_id: number,
+    +upload_secret: string,
+    +upload_extra: ?string,
+  }>(query);
 
   const knownUserInfos: UserInfos = await fetchKnownUserInfos(viewer);
   const updates: CreateUpdatesResult = await createUserAvatarUpdates(
@@ -209,6 +212,7 @@ async function updateUserAvatar(
       'uploadID of upload should match uploadID of UpdateUserAvatarRequest',
     );
     if (request.type === 'encrypted_image') {
+      invariant(upload_extra, 'Missing encrypted avatar metadata');
       const uploadExtra = JSON.parse(upload_extra);
       return {
         type: 'encrypted_image',

@@ -15,7 +15,7 @@ import { ServerError } from 'lib/utils/errors.js';
 import { tShape } from 'lib/utils/validation-utils.js';
 
 import {
-  dbQuery,
+  dbQueryWithFinalSelect,
   SQL,
   MYSQL_DUPLICATE_ENTRY_FOR_KEY_ERROR_CODE,
 } from '../database/database.js';
@@ -105,11 +105,10 @@ async function createOrUpdateFarcasterChannelTag(
   `;
 
   try {
-    const [transactionResult] = await dbQuery(query, {
-      multipleStatements: true,
-    });
-
-    const selectResult = transactionResult.pop();
+    const selectResult = await dbQueryWithFinalSelect<{
+      +oldFarcasterChannelID: ?string,
+      +oldBlobHolder: ?string,
+    }>(query);
     const [{ oldFarcasterChannelID, oldBlobHolder }] = selectResult;
 
     if (oldFarcasterChannelID && oldBlobHolder) {

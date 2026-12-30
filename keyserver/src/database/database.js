@@ -1,8 +1,10 @@
 // @flow
 
+import invariant from 'invariant';
 import mysql, {
   type ConnectionOptions,
   type PoolOptions,
+  type ResultSetHeader,
 } from 'mysql2';
 import mysqlPromise, {
   type Connection,
@@ -193,6 +195,17 @@ async function dbQuery<T: QueryResult = Array<Object>>(
   }
 }
 
+async function dbQueryWithFinalSelect<T: { ... }>(
+  statement: SQLStatement,
+): Promise<T[]> {
+  const [results] = await dbQuery<Array<ResultSetHeader | T[]>>(statement, {
+    multipleStatements: true,
+  });
+  const rows = results.pop();
+  invariant(Array.isArray(rows), 'Expected a final SELECT result');
+  return rows;
+}
+
 function rawSQL(statement: SQLStatement): string {
   return mysql.format(statement.sql, statement.values);
 }
@@ -215,6 +228,7 @@ export {
   mergeOrConditions,
   setConnectionContext,
   dbQuery,
+  dbQueryWithFinalSelect,
   rawSQL,
   MYSQL_DUPLICATE_ENTRY_FOR_KEY_ERROR_CODE,
   MYSQL_TABLE_DOESNT_EXIST_ERROR_CODE,
