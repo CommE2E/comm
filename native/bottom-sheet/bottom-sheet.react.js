@@ -18,7 +18,7 @@ type Props = {
 
 function ForwardedBottomSheet(
   props: Props,
-  ref: React.RefSetter<typeof GorhomBottomSheet>,
+  ref: React.RefSetter<React.ElementRef<typeof GorhomBottomSheet>>,
 ): React.Node {
   const { children, onClosed } = props;
 
@@ -77,9 +77,6 @@ const BottomSheet: BottomSheetComponentType = React.forwardRef<
 >(ForwardedBottomSheet);
 BottomSheet.displayName = 'BottomSheet';
 
-const MemoizedBottomSheet: typeof BottomSheet = React.memo<
-  Props,
-  React.ElementRef<typeof GorhomBottomSheet>,
->(BottomSheet);
+const MemoizedBottomSheet: typeof BottomSheet = React.memo(BottomSheet);
 
 export default MemoizedBottomSheet;
