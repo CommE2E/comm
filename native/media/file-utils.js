@@ -200,7 +200,7 @@ async function fetchAssetInfo(mediaNativeID: string): Promise<{
     // the suffix
     // https://github.com/expo/expo/issues/31857
     // https://forums.developer.apple.com/forums/thread/760499
-    localURI = assetInfo.localUri.replace(/#.*$/, '');
+    localURI = assetInfo.localUri?.replace(/#.*$/, '');
     if (Platform.OS === 'ios') {
       orientation = assetInfo.orientation;
     } else {
