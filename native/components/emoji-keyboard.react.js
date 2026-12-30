@@ -4,7 +4,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import _flatMap from 'lodash/fp/flatMap.js';
 import _keyBy from 'lodash/fp/keyBy.js';
 import * as React from 'react';
-import EmojiPicker, { useRecentPicksPersistence } from 'rn-emoji-keyboard';
+import EmojiPicker, {
+  useRecentPicksPersistence,
+  type EmojiType,
+  type JsonEmoji,
+} from 'rn-emoji-keyboard';
 import emojisData from 'rn-emoji-keyboard/src/assets/emojis.json';
 
 import { useColors } from '../themes/colors.js';
@@ -38,19 +42,11 @@ const useRecentPicksPersistenceArgs = {
   onStateChange: onStateChangeCallback,
 };
 
-type EmojiData = { +emoji: string, +name: string, ... };
 const keyedEmojiData = _keyBy('emoji')(
-  _flatMap<{ +data: EmojiData[], ... }, EmojiData>('data')(emojisData),
+  _flatMap<{ +data: JsonEmoji[], ... }, JsonEmoji>('data')(emojisData),
 );
 
-export type EmojiSelection = {
-  +emoji: string,
-  +name: string,
-  +slug: string,
-  +unicode_version: string,
-  +toneEnabled: string,
-  +alreadySelected?: boolean,
-};
+export type EmojiSelection = EmojiType;
 
 type Props = {
   +onEmojiSelected: (emoji: EmojiSelection) => mixed,
