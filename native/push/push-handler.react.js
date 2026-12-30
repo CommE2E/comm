@@ -144,7 +144,7 @@ type Props = {
 type State = {
   +inAppNotifProps: ?{
     +customComponent: React.Node,
-    +blurType: ?('xlight' | 'dark'),
+    +blurType: 'xlight' | 'dark',
     +onPress: () => void,
   },
 };
