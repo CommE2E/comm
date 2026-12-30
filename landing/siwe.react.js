@@ -23,6 +23,7 @@ import { http } from 'viem';
 import {
   createConfig,
   useAccount,
+  useDisconnect,
   useWalletClient,
   WagmiProvider,
 } from 'wagmi';
@@ -53,13 +54,18 @@ function postMessageToNativeWebView(message: SIWEWebViewMessage) {
 
 const projectId = process.env.COMM_WALLETCONNECT_KEY;
 const alchemyKey = process.env.COMM_ALCHEMY_KEY;
-const wallets = projectId
-  ? [rainbowWallet, metaMaskWallet, coinbaseWallet, walletConnectWallet]
+const wallets = [
+  rainbowWallet,
+  metaMaskWallet,
+  coinbaseWallet,
+  walletConnectWallet,
+];
+const connectors = projectId
+  ? connectorsForWallets([{ groupName: 'Recommended', wallets }], {
+      appName: 'Comm',
+      projectId,
+    })
   : [];
-const connectors = connectorsForWallets(
-  [{ groupName: 'Recommended', wallets }],
-  { appName: 'Comm', projectId },
-);
 const wagmiConfig = createConfig({
   connectors,
   chains: [mainnet],
@@ -121,9 +127,44 @@ const userTextsForSIWEMessageTypes = {
 
 const queryClient = new QueryClient();
 
+function WalletRetry(): React.Node {
+  const { disconnect, isPending, isError } = useDisconnect();
+
+  React.useEffect(() => {
+    postMessageToNativeWebView({ type: 'siwe_wallet_retry', visible: true });
+    return () => {
+      postMessageToNativeWebView({ type: 'siwe_wallet_retry', visible: false });
+    };
+  }, []);
+
+  return (
+    <div className={css.walletRetry}>
+      <h1>Wallet address unavailable</h1>
+      <p role="alert">
+        {isError
+          ? 'Couldn’t disconnect your wallet. Try again or cancel.'
+          : 'Reconnect your wallet to try again.'}
+      </p>
+      <button
+        className={css.button}
+        disabled={isPending}
+        onClick={() => disconnect()}
+      >
+        {isPending ? 'Disconnecting…' : 'Choose a wallet'}
+      </button>
+      <button
+        className={css.cancel}
+        onClick={() => postMessageToNativeWebView({ type: 'siwe_closed' })}
+      >
+        Cancel
+      </button>
+    </div>
+  );
+}
+
 function SIWE(): React.Node {
-  const { address } = useAccount();
-  const { data: signer } = useWalletClient();
+  const { address, status } = useAccount();
+  const { data: signer } = useWalletClient({ query: { enabled: !!address } });
   const {
     siweNonce,
     siwePrimaryIdentityPublicKey,
@@ -134,6 +175,8 @@ function SIWE(): React.Node {
   const [inProgress, setInProgress] = React.useState(false);
 
   const onClick = React.useCallback(async () => {
+    invariant(signer, 'signer must be present during SIWE attempt');
+    invariant(address, 'address must be present during SIWE attempt');
     invariant(siweNonce, 'nonce must be present during SIWE attempt');
     invariant(siweMessageType, 'message type must be set during SIWE attempt');
     invariant(
@@ -178,11 +221,11 @@ function SIWE(): React.Node {
   const prevModalOpen = React.useRef(false);
   const modalOpen = connectModalOpen || wcModalOpen;
   React.useEffect(() => {
-    if (!modalOpen && prevModalOpen.current && !signer) {
+    if (!modalOpen && prevModalOpen.current && status !== 'connected') {
       postMessageToNativeWebView({ type: 'siwe_closed' });
     }
     prevModalOpen.current = modalOpen;
-  }, [modalOpen, signer]);
+  }, [modalOpen, status]);
 
   const onWalletConnectModalUpdate = React.useCallback(
     (update: WalletConnectModalUpdate) => {
@@ -228,7 +271,9 @@ function SIWE(): React.Node {
         </h1>
       </div>
     );
-  } else if (!signer) {
+  } else if (status === 'connected' && !address) {
+    return <WalletRetry />;
+  } else if (!signer || !address) {
     return null;
   } else {
     const { explanationStatement, buttonStatement, showTermsAgreement } =
@@ -256,7 +301,7 @@ function SIWE(): React.Node {
           <p>Wallet Connected</p>
         </span>
         <div className={css.connectedWalletInfo}>
-          <ConnectedWalletInfo />
+          <ConnectedWalletInfo address={address} />
         </div>
         <p>{explanationStatement}</p>
         {termsOfUseAndPolicyInfo}
