@@ -9,7 +9,7 @@ import type {
 import { threadPermissions } from 'lib/types/thread-permission-types.js';
 import { ServerError } from 'lib/utils/errors.js';
 
-import { dbQuery, SQL } from '../database/database.js';
+import { dbQueryWithFinalSelect, SQL } from '../database/database.js';
 import { fetchServerThreadInfos } from '../fetchers/thread-fetchers.js';
 import { checkThreadPermission } from '../fetchers/thread-permission-fetchers.js';
 import { deleteBlob } from '../services/blob.js';
@@ -51,18 +51,17 @@ async function deleteFarcasterChannelTag(
     SELECT @currentBlobHolder AS blobHolder;
   `;
 
-  const [transactionResult] = await dbQuery(query, {
-    multipleStatements: true,
-  });
-
-  const selectResult = transactionResult.pop();
+  const selectResult = await dbQueryWithFinalSelect<{ +blobHolder: ?string }>(
+    query,
+  );
   const [row] = selectResult;
 
-  if (row?.blobHolder) {
+  const blobHolder = row?.blobHolder;
+  if (blobHolder) {
     await deleteBlob(
       {
         hash: farcasterChannelTagBlobHash(request.farcasterChannelID),
-        holder: row.blobHolder,
+        holder: blobHolder,
       },
       true,
     );
