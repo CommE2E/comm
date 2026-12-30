@@ -177,18 +177,18 @@ function useProcessSelectedMedia(): NativeMediaSelection => Promise<
 
 async function selectFromGallery(): Promise<?MediaLibrarySelection> {
   try {
-    const { assets, canceled } = await ImagePicker.launchImageLibraryAsync({
+    const { assets } = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       allowsMultipleSelection: false,
       quality: 1,
     });
 
-    if (canceled || assets.length === 0) {
+    const asset = assets?.pop();
+    if (!asset) {
       return undefined;
     }
 
-    const asset = assets.pop();
     const { width, height, assetId: mediaNativeID } = asset;
     const assetFilename =
       asset.fileName || filenameFromPathOrURI(asset.uri) || '';
