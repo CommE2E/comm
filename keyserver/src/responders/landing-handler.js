@@ -243,7 +243,7 @@ async function landingResponder(req: $Request, res: $Response) {
 
   await new Promise((resolve, reject) => {
     let didError = false;
-    const { pipe }: { pipe: ($Response, options?: { end: boolean }) => mixed } =
+    const { pipe }: ReturnType<typeof renderToPipeableStream> =
       renderToPipeableStream(
         <LandingSSR
           url={clientPath}
@@ -255,7 +255,7 @@ async function landingResponder(req: $Request, res: $Response) {
         />,
         {
           onAllReady() {
-            pipe(res, { end: false });
+            pipe(res);
             res.statusCode = didError ? 500 : 200;
 
             // prettier-ignore
