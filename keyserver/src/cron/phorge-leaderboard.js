@@ -1,6 +1,6 @@
 // @flow
 
-import mysql from 'mysql2/promise.js';
+import mysql, { type Connection as DBConnection } from 'mysql2/promise.js';
 
 import bots from 'lib/facts/bots.js';
 import { messageTypes } from 'lib/types/message-types-enum.js';
@@ -16,11 +16,6 @@ type PhorgeDBConfig = {
   +host: string,
   +user: string,
   +password: string,
-};
-
-type DBConnection = {
-  +query: string => Promise<Array<Array<any>>>,
-  ...
 };
 
 type LineCountLeaderboard = Array<{
@@ -74,7 +69,7 @@ async function getLineCountLeaderboard(
     GROUP BY d.username
     ORDER BY add_line_count DESC;
   `;
-  const [results] = await conn.query(query);
+  const [results] = await conn.query<LineCountLeaderboard>(query);
   return results;
 }
 
@@ -115,7 +110,7 @@ async function getNumRevisionsLandedLeaderboard(
     GROUP BY u.userName
     ORDER BY num_revisions_landed DESC;
   `;
-  const [results] = await conn.query(query);
+  const [results] = await conn.query<NumRevisionsLandedLeaderboard>(query);
   return results;
 }
 
@@ -177,7 +172,7 @@ async function getNumRevisionsReviewedLeaderboard(
     GROUP BY x.username
     ORDER BY num_revisions_reviewed DESC;
   `;
-  const [results] = await conn.query(query);
+  const [results] = await conn.query<NumRevisionsReviewedLeaderboard>(query);
   return results;
 }
 

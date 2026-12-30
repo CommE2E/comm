@@ -3,6 +3,7 @@
 import invariant from 'invariant';
 import _difference from 'lodash/fp/difference.js';
 import _max from 'lodash/fp/max.js';
+import type { SQLStatement } from 'sql-template-strings';
 
 import { localIDPrefix } from 'lib/shared/id-utils.js';
 import type {
@@ -19,7 +20,6 @@ import { ServerError } from 'lib/utils/errors.js';
 
 import { createUpdates } from '../creators/update-creator.js';
 import { dbQuery, SQL, mergeOrConditions } from '../database/database.js';
-import type { SQLStatementType } from '../database/types.js';
 import { deleteActivityForViewerSession } from '../deleters/activity-deleters.js';
 import {
   checkThread,
@@ -41,14 +41,14 @@ type ThreadStatus =
       +threadID: string,
       +newLastReadMessage: number,
       +curLastReadMessage: number,
-      +rescindCondition: SQLStatementType,
+      +rescindCondition: SQLStatement,
     }
   | {
       +focusActive: false,
       +threadID: string,
       +newLastReadMessage: ?number,
       +curLastReadMessage: number,
-      +rescindCondition: ?SQLStatementType,
+      +rescindCondition: ?SQLStatement,
       +newerMessageFromOtherAuthor: boolean,
     };
 async function activityUpdater(
@@ -453,7 +453,7 @@ async function setThreadUnreadStatus(
 
 async function rescindAndUpdateBadgeCounts(
   viewer: Viewer,
-  rescindCondition: ?SQLStatementType,
+  rescindCondition: ?SQLStatement,
   badgeCountUpdateSource: ?(
     | 'activity_update'
     | 'mark_as_unread'

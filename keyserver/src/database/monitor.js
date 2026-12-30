@@ -1,7 +1,8 @@
 // @flow
 
+import type { Pool } from 'mysql2/promise.js';
+
 import { queryWarnTime } from './consts.js';
-import type { Pool } from './types.js';
 
 function countDecimals(num: number) {
   return 1 + (num === 0 ? 0 : Math.floor(Math.log10(num)));

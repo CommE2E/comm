@@ -1,6 +1,7 @@
 // @flow
 
 import invariant from 'invariant';
+import type { SQLStatement } from 'sql-template-strings';
 
 import { permissionLookup } from 'lib/permissions/thread-permissions.js';
 import {
@@ -30,7 +31,6 @@ import {
   mergeAndConditions,
   mergeOrConditions,
 } from '../database/database.js';
-import type { SQLStatementType } from '../database/types.js';
 import type { Viewer } from '../session/viewer.js';
 import { creationString } from '../utils/idempotent.js';
 
@@ -85,7 +85,7 @@ async function fetchEntryInfosByID(
 
 function sqlConditionForCalendarQuery(
   calendarQuery: CalendarQuery,
-): ?SQLStatementType {
+): ?SQLStatement {
   const { filters, startDate, endDate } = calendarQuery;
   const conditions = [];
 

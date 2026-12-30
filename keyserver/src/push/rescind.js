@@ -4,6 +4,7 @@ import apn from '@parse/node-apn';
 import type { ResponseFailure } from '@parse/node-apn';
 import type { FirebaseError } from 'firebase-admin';
 import invariant from 'invariant';
+import type { SQLStatement } from 'sql-template-strings';
 
 import { createAndroidNotificationRescind } from 'lib/push/android-notif-creators.js';
 import { getAPNsNotificationTopic } from 'lib/shared/notif-utils.js';
@@ -30,7 +31,6 @@ import {
 } from './utils.js';
 import createIDs from '../creators/id-creator.js';
 import { dbQuery, SQL } from '../database/database.js';
-import type { SQLStatementType } from '../database/types.js';
 import { thisKeyserverID } from '../user/identity.js';
 import { validateOutput } from '../utils/validation-utils.js';
 
@@ -51,8 +51,8 @@ type RescindDelivery = {
 };
 
 async function rescindPushNotifs(
-  notifCondition: SQLStatementType,
-  inputCountCondition?: SQLStatementType,
+  notifCondition: SQLStatement,
+  inputCountCondition?: SQLStatement,
 ) {
   const notificationExtractString = `$.${threadSubscriptions.home}`;
   const visPermissionExtractString = `$.${threadPermissions.VISIBLE}.value`;

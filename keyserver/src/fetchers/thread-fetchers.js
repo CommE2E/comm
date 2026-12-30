@@ -1,6 +1,7 @@
 // @flow
 
 import invariant from 'invariant';
+import type { SQLStatement } from 'sql-template-strings';
 
 import genesis from 'lib/facts/genesis.js';
 import { specialRoles } from 'lib/permissions/special-roles.js';
@@ -24,7 +25,6 @@ import { ServerError } from 'lib/utils/errors.js';
 
 import { getUploadURL, makeUploadURI } from './upload-fetchers.js';
 import { dbQuery, SQL, mergeAndConditions } from '../database/database.js';
-import type { SQLStatementType } from '../database/types.js';
 import type { Viewer } from '../session/viewer.js';
 
 type FetchThreadInfosFilter = Partial<{
@@ -34,9 +34,7 @@ type FetchThreadInfosFilter = Partial<{
   +parentThreadID: string,
   +sourceMessageID: string,
 }>;
-function constructWhereClause(
-  filter: FetchThreadInfosFilter,
-): SQLStatementType {
+function constructWhereClause(filter: FetchThreadInfosFilter): SQLStatement {
   const fromTable = filter.accessibleToUserID ? 'memberships' : 'threads';
 
   const conditions = [];
@@ -432,7 +430,7 @@ function determineThreadAncestryForPossibleMemberResolution(
 function personalThreadQuery(
   firstMemberID: string,
   secondMemberID: string,
-): SQLStatementType {
+): SQLStatement {
   return SQL`
     SELECT t.id 
     FROM threads t
