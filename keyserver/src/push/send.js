@@ -47,6 +47,7 @@ import {
 } from 'lib/shared/message-utils.js';
 import { messageSpecs } from 'lib/shared/messages/message-specs.js';
 import {
+  getAPNsCommunication,
   notifTextsForMessageInfo,
   getAPNsNotificationTopic,
 } from 'lib/shared/notif-utils.js';
@@ -63,13 +64,17 @@ import {
 } from 'lib/types/message-types.js';
 import type { ThreadInfo } from 'lib/types/minimally-encoded-thread-permissions-types.js';
 import type {
+  APNsCommunication,
   NotificationTargetDevice,
   TargetedAndroidNotification,
   TargetedWebNotification,
   TargetedWNSNotification,
   ResolvedNotifTexts,
 } from 'lib/types/notif-types.js';
-import { resolvedNotifTextsValidator } from 'lib/types/notif-types.js';
+import {
+  apnsCommunicationValidator,
+  resolvedNotifTextsValidator,
+} from 'lib/types/notif-types.js';
 import type { ServerThreadInfo } from 'lib/types/thread-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
 import { type GlobalUserInfo } from 'lib/types/user-types.js';
@@ -301,6 +306,15 @@ async function preparePushNotif(input: {
 
   const iosVersionsToTokens = byPlatform.get('ios');
   if (iosVersionsToTokens) {
+    let communication;
+    if (!badgeOnly) {
+      communication = await getAPNsCommunication(
+        allMessageInfos,
+        threadInfo.members,
+        getENSNames,
+        getFCNames,
+      );
+    }
     for (const [versionKey, devices] of iosVersionsToTokens) {
       const { codeVersion, stateVersion } = stringToVersionKey(versionKey);
 
@@ -318,6 +332,7 @@ async function preparePushNotif(input: {
           const targetedNotifications = await prepareAPNsNotification(
             {
               keyserverID,
+              communication,
               notifTexts,
               newRawMessageInfos: shimmedNewRawMessageInfos,
               threadID: threadInfo.id,
@@ -824,6 +839,7 @@ async function createDBIDs(pushInfo: PushInfo): Promise<string[]> {
 
 type CommonNativeNotifInputData = {
   +keyserverID: string,
+  +communication?: ?APNsCommunication,
   +notifTexts: ResolvedNotifTexts,
   +newRawMessageInfos: RawMessageInfo[],
   +threadID: string,
@@ -835,6 +851,7 @@ type CommonNativeNotifInputData = {
 
 const commonNativeNotifInputDataValidator = tShape<CommonNativeNotifInputData>({
   keyserverID: t.String,
+  communication: t.maybe(apnsCommunicationValidator),
   notifTexts: resolvedNotifTextsValidator,
   newRawMessageInfos: t.list(rawMessageInfoValidator),
   threadID: tID,
@@ -855,6 +872,7 @@ async function prepareAPNsNotification(
   );
   const {
     keyserverID,
+    communication,
     notifTexts,
     newRawMessageInfos,
     threadID,
@@ -975,29 +993,26 @@ async function prepareAPNsNotification(
     copyWithMessageInfos,
     platformDetails.codeVersion,
     notificationSizeValidator,
+    communication,
   );
 
-  const devicesWithExcessiveSizeNoHolders = notifsWithMessageInfos
-    .filter(({ payloadSizeExceeded }) => payloadSizeExceeded)
-    .map(({ cryptoID, deliveryID }) => ({
-      cryptoID,
-      deliveryID,
-    }));
+  const targetedNotifications: TargetedAPNsNotification[] = [];
+  const retryDevices: NotificationTargetDevice[] = [];
+  for (const {
+    cryptoID,
+    payloadSizeExceeded,
+    ...target
+  } of notifsWithMessageInfos) {
+    // Retry encryption before falling back to a plaintext alert.
+    if (payloadSizeExceeded || target.notification.payload.encryptionFailed) {
+      retryDevices.push({ cryptoID, deliveryID: target.deliveryID });
+    } else {
+      targetedNotifications.push(target);
+    }
+  }
 
-  if (devicesWithExcessiveSizeNoHolders.length === 0) {
-    return notifsWithMessageInfos.map(
-      ({
-        notification: notif,
-        deliveryID,
-        encryptedPayloadHash,
-        encryptionOrder,
-      }) => ({
-        notification: notif,
-        deliveryID,
-        encryptedPayloadHash,
-        encryptionOrder,
-      }),
-    );
+  if (retryDevices.length === 0) {
+    return targetedNotifications;
   }
 
   const canQueryBlobService = hasMinCodeVersion(platformDetails, {
@@ -1009,7 +1024,7 @@ async function prepareAPNsNotification(
     ({ blobHash, blobHolders, encryptionKey, blobUploadError } =
       await encryptedNotifUtilsAPI.uploadLargeNotifPayload(
         copyWithMessageInfos.compile(),
-        devicesWithExcessiveSizeNoHolders.length,
+        retryDevices.length,
       ));
   }
 
@@ -1020,12 +1035,12 @@ async function prepareAPNsNotification(
     );
   }
 
-  let devicesWithExcessiveSize = devicesWithExcessiveSizeNoHolders;
+  let compactDevices = retryDevices;
   if (
     blobHash &&
     encryptionKey &&
     blobHolders &&
-    blobHolders.length === devicesWithExcessiveSize.length
+    blobHolders.length === retryDevices.length
   ) {
     notification.payload = {
       ...notification.payload,
@@ -1033,8 +1048,8 @@ async function prepareAPNsNotification(
       encryptionKey,
     };
 
-    devicesWithExcessiveSize = blobHolders.map((holder, idx) => ({
-      ...devicesWithExcessiveSize[idx],
+    compactDevices = blobHolders.map((holder, idx) => ({
+      ...retryDevices[idx],
       blobHolder: holder,
     }));
   }
@@ -1042,45 +1057,23 @@ async function prepareAPNsNotification(
   const notifsWithoutMessageInfos = await prepareEncryptedAPNsNotifications(
     encryptedNotifUtilsAPI,
     { keyserverID },
-    devicesWithExcessiveSize,
+    compactDevices,
     notification,
     platformDetails.codeVersion,
+    notificationSizeValidator,
+    communication,
   );
 
-  const targetedNotifsWithMessageInfos = notifsWithMessageInfos
-    .filter(({ payloadSizeExceeded }) => !payloadSizeExceeded)
-    .map(
-      ({
-        notification: notif,
-        deliveryID,
-        encryptedPayloadHash,
-        encryptionOrder,
-      }) => ({
-        notification: notif,
-        deliveryID,
-        encryptedPayloadHash,
-        encryptionOrder,
-      }),
-    );
-
-  const targetedNotifsWithoutMessageInfos = notifsWithoutMessageInfos.map(
-    ({
-      notification: notif,
-      deliveryID,
-      encryptedPayloadHash,
-      encryptionOrder,
-    }) => ({
-      notification: notif,
-      deliveryID,
-      encryptedPayloadHash,
-      encryptionOrder,
-    }),
-  );
-
-  return [
-    ...targetedNotifsWithMessageInfos,
-    ...targetedNotifsWithoutMessageInfos,
-  ];
+  for (const {
+    cryptoID,
+    payloadSizeExceeded,
+    ...target
+  } of notifsWithoutMessageInfos) {
+    if (!payloadSizeExceeded) {
+      targetedNotifications.push(target);
+    }
+  }
+  return targetedNotifications;
 }
 
 async function prepareAndroidVisualNotification(
