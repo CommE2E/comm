@@ -650,7 +650,7 @@ class InputStateContainer extends React.PureComponent<Props, State> {
           } = {};
           if (pendingUploads) {
             const [uploadsWithMessageIDs, uploadsWithoutMessageIDs] =
-              _partition('messageID')(pendingUploads);
+              _partition('messageID', pendingUploads);
             threadPendingUploads = _sortBy('localID')(uploadsWithoutMessageIDs);
             const threadAssignedUploads = _groupBy('messageID')(
               uploadsWithMessageIDs,

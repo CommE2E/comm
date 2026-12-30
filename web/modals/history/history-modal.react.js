@@ -228,7 +228,7 @@ class HistoryModal extends React.PureComponent<Props, State> {
     const result = await this.props.fetchRevisionsForEntry({ entryID });
     this.setState(prevState => {
       // This merge here will preserve time ordering correctly
-      const revisions = _unionBy('id')(result)(prevState.revisions);
+      const revisions = _unionBy('id', result, prevState.revisions);
       return { ...prevState, revisions };
     });
     return {
