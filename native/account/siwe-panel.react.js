@@ -138,6 +138,7 @@ function SIWEPanel(props: Props): React.Node {
   ]);
 
   const [isLoading, setLoading] = React.useState(true);
+  const [walletRetryVisible, setWalletRetryVisible] = React.useState(false);
   const [walletConnectModalHeight, setWalletConnectModalHeight] =
     React.useState(0);
   const insets = useSafeAreaInsets();
@@ -156,9 +157,16 @@ function SIWEPanel(props: Props): React.Node {
       }
     } else {
       const baseHeight = bottomInset + keyboardHeight;
-      return [baseHeight + 435, baseHeight + 600];
+      const panelHeight = walletRetryVisible ? 254 : 435;
+      return [baseHeight + panelHeight, baseHeight + 600];
     }
-  }, [isLoading, walletConnectModalHeight, bottomInset, keyboardHeight]);
+  }, [
+    isLoading,
+    walletConnectModalHeight,
+    walletRetryVisible,
+    bottomInset,
+    keyboardHeight,
+  ]);
 
   const bottomSheetRef = React.useRef<?BottomSheetRef>();
   const snapToIndex = bottomSheetRef.current?.snapToIndex;
@@ -190,6 +198,10 @@ function SIWEPanel(props: Props): React.Node {
         onSuccessOrCancel();
         onClosing();
         closeBottomSheet?.();
+      } else if (data.type === 'siwe_wallet_retry') {
+        if (!nonceNotNeededRef.current) {
+          setWalletRetryVisible(data.visible);
+        }
       } else if (data.type === 'walletconnect_modal_update') {
         if (nonceNotNeededRef.current) {
           return;
@@ -272,6 +284,7 @@ function SIWEPanel(props: Props): React.Node {
   if (nonce && primaryIdentityPublicKey) {
     bottomSheet = (
       <BottomSheet
+        animateOnMount={false}
         snapPoints={snapPoints}
         backgroundStyle={backgroundStyle}
         handleIndicatorStyle={bottomSheetHandleIndicatorStyle}

@@ -58,6 +58,66 @@ div.connectedWalletInfo > div {
   transition: 150ms;
 }
 
+.walletRetry {
+  max-width: 400px;
+  margin: auto;
+  padding: 22px;
+  color: var(--white-100);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+@media (min-width: 650px) and (min-height: 650px) {
+  .walletRetry {
+    position: absolute;
+    inset: 0;
+    height: fit-content;
+    border-radius: 14px;
+    background: #1a1b1f;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.walletRetry h1 {
+  font-size: 21px;
+  line-height: 27px;
+  letter-spacing: -0.02em;
+}
+
+.walletRetry p {
+  margin-top: 9px;
+  color: var(--white-60);
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.walletRetry .button {
+  box-sizing: border-box;
+  margin-top: 24px;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.walletRetry button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.walletRetry .button:disabled {
+  opacity: 0.6;
+}
+
+.cancel {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: none;
+  background: none;
+  color: var(--white-80);
+  font-weight: 500;
+}
+
 .disabled {
   background-color: var(--black-80);
   color: var(--black-60);
