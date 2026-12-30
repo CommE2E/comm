@@ -18,14 +18,7 @@ function deepFileInfoFromData(data: Buffer | ArrayBuffer): FileDataInfo {
   if (result.mime !== 'application/xml') {
     return result;
   }
-  let buffer;
-  if (Buffer.isBuffer(data)) {
-    buffer = data;
-  } else if (data instanceof ArrayBuffer) {
-    buffer = Buffer.from(data, 0);
-  } else {
-    buffer = Buffer.from(data);
-  }
+  const buffer = data instanceof Buffer ? data : Buffer.from(data);
   if (!isSvg(buffer)) {
     return result;
   }
