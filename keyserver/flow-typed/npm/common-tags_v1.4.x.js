@@ -7,8 +7,8 @@
 
 declare module "common-tags" {
   declare type TaggedTemplate = (
-    strings: Array<string>,
-    ...interpolations: Array<any>
+    strings: $ReadOnlyArray<string>,
+    ...interpolations: Array<mixed>
   ) => string;
 
   declare type TemplateTransformer = {
@@ -68,4 +68,8 @@ declare module "common-tags" {
   declare export var splitStringTransformer: (
     splitBy: string
   ) => TemplateTransformer;
+}
+
+declare module "common-tags/lib/html/index.js" {
+  declare module.exports: $Exports<"common-tags">["html"];
 }
