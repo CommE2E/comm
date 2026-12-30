@@ -129,7 +129,7 @@ declare module 'redux-devtools-extension/logOnly' {
   declare export var devToolsEnhancer: typeof DevToolsEnhancer;
 }
 
-declare module 'redux-devtools-extension/logOnlyInProduction' {
+declare module 'redux-devtools-extension/logOnlyInProduction.js' {
   import type { StoreEnhancer } from 'redux';
   import type { DevToolsOptions as DevToolsOptionsBase } from 'redux-devtools-extension';
   import typeof { composeWithDevTools as ComposeWithDevTools } from 'redux-devtools-extension';
