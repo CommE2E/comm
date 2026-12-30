@@ -12,7 +12,7 @@ function EthereumLogoDark(): React.Node {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <G clip-path="url(#clip0_11725_257565)">
+      <G clipPath="url(#clip0_11725_257565)">
         <Path
           d="M56.9824 0L55.7378 4.23741V127.197L56.9824 128.442L113.966 94.7039L56.9824 0Z"
           fill="#4F4F4F"
