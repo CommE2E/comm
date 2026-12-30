@@ -55,11 +55,7 @@ import {
   calendarQueryValidator,
 } from 'lib/types/entry-types.js';
 import { defaultNumberPerThread } from 'lib/types/message-types.js';
-import type {
-  SIWEAuthRequest,
-  SIWEMessage,
-  SIWESocialProof,
-} from 'lib/types/siwe-types.js';
+import type { SIWEAuthRequest, SIWESocialProof } from 'lib/types/siwe-types.js';
 import {
   type SubscriptionUpdateRequest,
   type SubscriptionUpdateResponse,
@@ -604,7 +600,7 @@ async function siweAuthResponder(
   const calendarQuery = normalizeCalendarQuery(request.calendarQuery);
 
   // 1. Ensure that `message` is a well formed Comm SIWE Auth message.
-  const siweMessage: SIWEMessage = new SiweMessage(message);
+  const siweMessage = new SiweMessage(message);
   if (!isValidSIWEMessage(siweMessage)) {
     throw new ServerError('invalid_parameters');
   }
@@ -629,7 +625,7 @@ async function siweAuthResponder(
     throw new ServerError('invalid_parameters');
   }
 
-  // 4. Validate SIWEMessage signature and handle possible errors.
+  // 4. Validate SiweMessage signature and handle possible errors.
   try {
     await siweMessage.verify({ signature });
   } catch (error) {
@@ -644,7 +640,7 @@ async function siweAuthResponder(
     }
   }
 
-  // 5. Pull `primaryIdentityPublicKey` out from SIWEMessage `statement`.
+  // 5. Pull `primaryIdentityPublicKey` out from SiweMessage `statement`.
   //    We expect it to be included for BOTH native and web clients.
   const { statement } = siweMessage;
   const primaryIdentityPublicKey =
@@ -686,7 +682,7 @@ async function siweAuthResponder(
   }
 
   // 8. Construct `SIWESocialProof` object with the stringified
-  //    SIWEMessage and the corresponding signature.
+  //    SiweMessage and the corresponding signature.
   const socialProof: SIWESocialProof = {
     siweMessage: siweMessage.toMessage(),
     siweMessageSignature: signature,
