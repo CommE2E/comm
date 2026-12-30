@@ -64,8 +64,7 @@ function ChatMessageListContainer(props: Props): React.Node {
   invariant(inputState, 'InputState should be set');
   const [{ isActive }, connectDropTarget] = useDrop({
     accept: NativeTypes.FILE,
-    drop: item => {
-      const { files } = item;
+    drop: ({ files }: { +files: $ReadOnlyArray<File>, ... }) => {
       if (inputState && files.length > 0) {
         void inputState.appendFiles(threadInfo, files);
       }
