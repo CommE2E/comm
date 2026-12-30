@@ -2,7 +2,6 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import _flatMap from 'lodash/fp/flatMap.js';
-import _flow from 'lodash/fp/flow.js';
 import _keyBy from 'lodash/fp/keyBy.js';
 import * as React from 'react';
 import EmojiPicker, { useRecentPicksPersistence } from 'rn-emoji-keyboard';
@@ -38,7 +37,11 @@ const useRecentPicksPersistenceArgs = {
   initialization: initializationCallback,
   onStateChange: onStateChangeCallback,
 };
-const keyedEmojiData = _flow(_flatMap('data'), _keyBy('emoji'))(emojisData);
+
+type EmojiData = { +emoji: string, +name: string, ... };
+const keyedEmojiData = _keyBy('emoji')(
+  _flatMap<{ +data: EmojiData[], ... }, EmojiData>('data')(emojisData),
+);
 
 export type EmojiSelection = {
   +emoji: string,
