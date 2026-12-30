@@ -1,21 +1,13 @@
 // @flow
 
 import * as React from 'react';
+import typeof VisibilityModule from 'visibilityjs';
 
-type VisibilityModule = {
-  +hidden: () => boolean,
-  +change: (callback: (event: Object, state: string) => mixed) => number,
-  +unbind: (callbackID: number) => void,
-  ...
-};
-
-/* eslint-disable no-unused-vars */
 let visibilityModule: VisibilityModule = {
   hidden: () => false,
-  change: (callback: (event: Object, state: string) => mixed) => 0,
-  unbind: (callbackID: number) => {},
+  change: () => false,
+  unbind: () => {},
 };
-/* eslint-enable no-unused-vars */
 
 let callbacks = [];
 
