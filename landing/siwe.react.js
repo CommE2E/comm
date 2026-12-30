@@ -53,13 +53,18 @@ function postMessageToNativeWebView(message: SIWEWebViewMessage) {
 
 const projectId = process.env.COMM_WALLETCONNECT_KEY;
 const alchemyKey = process.env.COMM_ALCHEMY_KEY;
-const wallets = projectId
-  ? [rainbowWallet, metaMaskWallet, coinbaseWallet, walletConnectWallet]
+const wallets = [
+  rainbowWallet,
+  metaMaskWallet,
+  coinbaseWallet,
+  walletConnectWallet,
+];
+const connectors = projectId
+  ? connectorsForWallets([{ groupName: 'Recommended', wallets }], {
+      appName: 'Comm',
+      projectId,
+    })
   : [];
-const connectors = connectorsForWallets(
-  [{ groupName: 'Recommended', wallets }],
-  { appName: 'Comm', projectId },
-);
 const wagmiConfig = createConfig({
   connectors,
   chains: [mainnet],
@@ -134,6 +139,8 @@ function SIWE(): React.Node {
   const [inProgress, setInProgress] = React.useState(false);
 
   const onClick = React.useCallback(async () => {
+    invariant(signer, 'signer must be present during SIWE attempt');
+    invariant(address, 'address must be present during SIWE attempt');
     invariant(siweNonce, 'nonce must be present during SIWE attempt');
     invariant(siweMessageType, 'message type must be set during SIWE attempt');
     invariant(
@@ -230,6 +237,14 @@ function SIWE(): React.Node {
     );
   } else if (!signer) {
     return null;
+  } else if (!address) {
+    return (
+      <div className={css.wrapper}>
+        <h1 className={css.h1}>
+          Wallet address unavailable. Reconnect your wallet.
+        </h1>
+      </div>
+    );
   } else {
     const { explanationStatement, buttonStatement, showTermsAgreement } =
       userTextsForSIWEMessageTypes[siweMessageType];
@@ -256,7 +271,7 @@ function SIWE(): React.Node {
           <p>Wallet Connected</p>
         </span>
         <div className={css.connectedWalletInfo}>
-          <ConnectedWalletInfo />
+          <ConnectedWalletInfo address={address} />
         </div>
         <p>{explanationStatement}</p>
         {termsOfUseAndPolicyInfo}
