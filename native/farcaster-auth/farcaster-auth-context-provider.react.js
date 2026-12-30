@@ -1,7 +1,7 @@
 // @flow
 
 import * as React from 'react';
-import WebView from 'react-native-webview';
+import WebView, { type WebViewMessageEvent } from 'react-native-webview';
 
 import {
   type AuthMessageSigningInput,
@@ -13,7 +13,6 @@ import { createFarcasterDCsAuthMessage } from 'lib/utils/farcaster-utils.js';
 import sleep from 'lib/utils/sleep.js';
 
 import bundledScript from './dist/farcaster-signer.bundle.js.raw';
-import type { WebViewMessageEvent } from '../types/web-view-types.js';
 
 type WebViewMessageData =
   | {
@@ -36,7 +35,7 @@ function FarcasterAuthContextProvider(props: Props): React.Node {
     +message: string,
     +mnemonic: string,
   }>(null);
-  const webViewRef = React.useRef(null);
+  const webViewRef = React.useRef<?WebView>(null);
 
   const onLoad = React.useCallback(() => {
     setLoaded(true);
