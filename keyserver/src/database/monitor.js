@@ -1,7 +1,9 @@
 // @flow
 
+import invariant from 'invariant';
+import type { Pool } from 'mysql2/promise.js';
+
 import { queryWarnTime } from './consts.js';
-import type { Pool } from './types.js';
 
 function countDecimals(num: number) {
   return 1 + (num === 0 ? 0 : Math.floor(Math.log10(num)));
@@ -20,7 +22,16 @@ class DatabaseMonitor {
   }
 
   get queuedQueries(): number {
-    return this.pool.pool._connectionQueue.length;
+    const { pool } = this.pool;
+    invariant(
+      pool &&
+        typeof pool === 'object' &&
+        pool._connectionQueue &&
+        typeof pool._connectionQueue === 'object' &&
+        typeof pool._connectionQueue.length === 'number',
+      'Missing mysql2 connection queue',
+    );
+    return pool._connectionQueue.length;
   }
 
   get outstandingQueries(): number {
