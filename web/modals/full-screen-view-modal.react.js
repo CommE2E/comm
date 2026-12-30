@@ -18,7 +18,7 @@ type BaseProps = {
 
 type Props = {
   ...BaseProps,
-  +popModal: (modal: ?React.Node) => void,
+  +popModal: () => void,
 };
 
 class FullScreenViewModal extends React.PureComponent<Props> {
