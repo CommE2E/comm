@@ -469,6 +469,7 @@ std::string joinStrings(
   localNotifContent.body = content.body;
   localNotifContent.badge = content.badge;
   localNotifContent.sound = content.sound;
+  localNotifContent.threadIdentifier = content.threadIdentifier;
   localNotifContent.userInfo = content.userInfo;
 
   UNNotificationRequest *localNotifRequest =
