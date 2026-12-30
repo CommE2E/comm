@@ -47,6 +47,7 @@ import {
 } from 'lib/shared/message-utils.js';
 import { messageSpecs } from 'lib/shared/messages/message-specs.js';
 import {
+  getAPNsCommunication,
   notifTextsForMessageInfo,
   getAPNsNotificationTopic,
 } from 'lib/shared/notif-utils.js';
@@ -63,13 +64,17 @@ import {
 } from 'lib/types/message-types.js';
 import type { ThreadInfo } from 'lib/types/minimally-encoded-thread-permissions-types.js';
 import type {
+  APNsCommunication,
   NotificationTargetDevice,
   TargetedAndroidNotification,
   TargetedWebNotification,
   TargetedWNSNotification,
   ResolvedNotifTexts,
 } from 'lib/types/notif-types.js';
-import { resolvedNotifTextsValidator } from 'lib/types/notif-types.js';
+import {
+  apnsCommunicationValidator,
+  resolvedNotifTextsValidator,
+} from 'lib/types/notif-types.js';
 import type { ServerThreadInfo } from 'lib/types/thread-types.js';
 import { updateTypes } from 'lib/types/update-types-enum.js';
 import { type GlobalUserInfo } from 'lib/types/user-types.js';
@@ -301,6 +306,14 @@ async function preparePushNotif(input: {
 
   const iosVersionsToTokens = byPlatform.get('ios');
   if (iosVersionsToTokens) {
+    const communication = badgeOnly
+      ? null
+      : await getAPNsCommunication(
+          allMessageInfos,
+          threadInfo.members,
+          getENSNames,
+          getFCNames,
+        );
     for (const [versionKey, devices] of iosVersionsToTokens) {
       const { codeVersion, stateVersion } = stringToVersionKey(versionKey);
 
@@ -318,6 +331,7 @@ async function preparePushNotif(input: {
           const targetedNotifications = await prepareAPNsNotification(
             {
               keyserverID,
+              communication,
               notifTexts,
               newRawMessageInfos: shimmedNewRawMessageInfos,
               threadID: threadInfo.id,
@@ -824,6 +838,7 @@ async function createDBIDs(pushInfo: PushInfo): Promise<string[]> {
 
 type CommonNativeNotifInputData = {
   +keyserverID: string,
+  +communication?: ?APNsCommunication,
   +notifTexts: ResolvedNotifTexts,
   +newRawMessageInfos: RawMessageInfo[],
   +threadID: string,
@@ -835,6 +850,7 @@ type CommonNativeNotifInputData = {
 
 const commonNativeNotifInputDataValidator = tShape<CommonNativeNotifInputData>({
   keyserverID: t.String,
+  communication: t.maybe(apnsCommunicationValidator),
   notifTexts: resolvedNotifTextsValidator,
   newRawMessageInfos: t.list(rawMessageInfoValidator),
   threadID: tID,
@@ -855,6 +871,7 @@ async function prepareAPNsNotification(
   );
   const {
     keyserverID,
+    communication,
     notifTexts,
     newRawMessageInfos,
     threadID,
@@ -975,6 +992,7 @@ async function prepareAPNsNotification(
     copyWithMessageInfos,
     platformDetails.codeVersion,
     notificationSizeValidator,
+    communication,
   );
 
   const devicesWithExcessiveSizeNoHolders = notifsWithMessageInfos
@@ -1045,9 +1063,11 @@ async function prepareAPNsNotification(
     devicesWithExcessiveSize,
     notification,
     platformDetails.codeVersion,
+    notificationSizeValidator,
+    communication,
   );
 
-  const targetedNotifsWithMessageInfos = notifsWithMessageInfos
+  return [...notifsWithMessageInfos, ...notifsWithoutMessageInfos]
     .filter(({ payloadSizeExceeded }) => !payloadSizeExceeded)
     .map(
       ({
@@ -1062,25 +1082,6 @@ async function prepareAPNsNotification(
         encryptionOrder,
       }),
     );
-
-  const targetedNotifsWithoutMessageInfos = notifsWithoutMessageInfos.map(
-    ({
-      notification: notif,
-      deliveryID,
-      encryptedPayloadHash,
-      encryptionOrder,
-    }) => ({
-      notification: notif,
-      deliveryID,
-      encryptedPayloadHash,
-      encryptionOrder,
-    }),
-  );
-
-  return [
-    ...targetedNotifsWithMessageInfos,
-    ...targetedNotifsWithoutMessageInfos,
-  ];
 }
 
 async function prepareAndroidVisualNotification(
