@@ -7,6 +7,7 @@ import { type SharedValue } from 'react-native-reanimated';
 
 type Props = {
   +animatedIndex: SharedValue<number>,
+  ...
 };
 
 function BottomSheetBackdrop(props: Props): React.Node {
