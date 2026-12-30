@@ -1,6 +1,6 @@
 // @flow
 
-import NetInfo from '@react-native-community/netinfo';
+import NetInfo, { type NetInfoState } from '@react-native-community/netinfo';
 import * as React from 'react';
 
 import { useDispatch } from 'lib/utils/redux-utils.js';
@@ -8,23 +8,12 @@ import { useDispatch } from 'lib/utils/redux-utils.js';
 import { updateConnectivityActiveType } from './action-types.js';
 import { useSelector } from './redux-utils.js';
 
-type NetInfoStateType =
-  | 'none'
-  | 'unknown'
-  | 'cellular'
-  | 'wifi'
-  | 'bluetooth'
-  | 'ethernet'
-  | 'wimax'
-  | 'vpn'
-  | 'other';
-
 export default function ConnectivityUpdater(): null {
   const connectivity = useSelector(state => state.connectivity);
   const dispatch = useDispatch();
 
   const onConnectionChange = React.useCallback(
-    ({ type }: { +type: NetInfoStateType, ... }) => {
+    ({ type }: NetInfoState) => {
       const connected = type !== 'none' && type !== 'unknown';
       const hasWiFi = type === 'wifi';
       if (
@@ -44,7 +33,9 @@ export default function ConnectivityUpdater(): null {
     [connectivity, dispatch],
   );
   React.useEffect(() => {
-    NetInfo.fetch().then(onConnectionChange);
+    NetInfo.fetch().then(onConnectionChange, error =>
+      console.warn('Failed to fetch network state', error),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   React.useEffect(
