@@ -406,7 +406,7 @@ class MediaGalleryKeyboard extends React.PureComponent<Props, State> {
             uri,
             filename,
             mediaNativeID,
-            duration: duration ?? 0,
+            duration: (duration ?? 0) / 1000,
             selectTime: 0,
             sendTime: 0,
             retries: 0,
