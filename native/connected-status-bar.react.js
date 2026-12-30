@@ -1,19 +1,15 @@
 // @flow
 
 import * as React from 'react';
-import { SystemBars } from 'react-native-edge-to-edge';
-
-import { globalLoadingStatusSelector } from 'lib/selectors/loading-selectors.js';
+import { SystemBars, type SystemBarStyle } from 'react-native-edge-to-edge';
 
 import { useSelector } from './redux/redux-utils.js';
 
 type Props = {
-  +barStyle?: 'default' | 'light' | 'dark',
-  +animated?: boolean,
+  +barStyle?: SystemBarStyle,
   +hidden?: boolean,
 };
 export default function ConnectedStatusBar(props: Props): React.Node {
-  const globalLoadingStatus = useSelector(globalLoadingStatusSelector);
   const activeTheme = useSelector(state => state.globalThemeInfo.activeTheme);
   const { barStyle: inBarStyle, ...statusBarProps } = props;
 
@@ -26,12 +22,5 @@ export default function ConnectedStatusBar(props: Props): React.Node {
     }
   }
 
-  const fetchingSomething = globalLoadingStatus === 'loading';
-  return (
-    <SystemBars
-      {...statusBarProps}
-      style={barStyle}
-      networkActivityIndicatorVisible={fetchingSomething}
-    />
-  );
+  return <SystemBars {...statusBarProps} style={barStyle} />;
 }
