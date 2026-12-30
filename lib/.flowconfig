@@ -20,6 +20,7 @@ ban_spread_key_props=true
 sketchy-null-number=warn
 sketchy-null-mixed=warn
 sketchy-number=warn
+untyped-import=error
 untyped-type-import=error
 nonstrict-import=error
 deprecated-type=error
