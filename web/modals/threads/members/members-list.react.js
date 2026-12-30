@@ -64,7 +64,7 @@ function ThreadMembersList(props: Props): React.Node {
         }),
     [groupedByFirstLetterMembers, threadInfo],
   );
-  let content = groupedMembersList;
+  let content: React.Node = groupedMembersList;
   if (!hasMembers) {
     content = (
       <div className={css.noUsers}>

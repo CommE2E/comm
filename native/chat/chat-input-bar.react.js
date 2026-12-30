@@ -519,7 +519,7 @@ function ConnectedChatInputBarBase({
 
   const saveDraft = React.useMemo(
     () =>
-      _throttle(newText => {
+      _throttle((newText: string) => {
         dispatch({
           type: updateDraftActionType,
           payload: {
