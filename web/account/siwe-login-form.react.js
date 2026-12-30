@@ -121,6 +121,7 @@ function SIWELoginForm(props: SIWELoginFormProps): React.Node {
 
   const onSignInButtonClick = React.useCallback(async () => {
     invariant(signer, 'signer must be present during SIWE attempt');
+    invariant(address, 'address must be present during SIWE attempt');
     invariant(siweNonce, 'nonce must be present during SIWE attempt');
     await olmAPI.initializeCryptoAccount();
     const {
@@ -227,6 +228,17 @@ function SIWELoginForm(props: SIWELoginFormProps): React.Node {
     );
   }
 
+  if (!address) {
+    return (
+      <div className={css.siweLoginFormContainer}>
+        <p role="alert">Wallet address unavailable. Reconnect your wallet.</p>
+        <Button variant="filled" onClick={cancelSIWEAuthFlow}>
+          Back
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className={css.siweLoginFormContainer}>
       <h4>Sign in with Ethereum</h4>
@@ -235,7 +247,7 @@ function SIWELoginForm(props: SIWELoginFormProps): React.Node {
         <p>Wallet Connected</p>
       </div>
       <div className={css.connectButtonContainer}>
-        <ConnectedWalletInfo />
+        <ConnectedWalletInfo address={address} />
       </div>
       <div className={css.middleArea}>
         <div className={mainMiddleAreaClassName}>
