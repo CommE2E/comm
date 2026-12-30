@@ -7,7 +7,10 @@ import { ServerError } from 'lib/utils/errors.js';
 
 import { SQL } from '../database/database.js';
 import { getDBConfig } from '../database/db-config.js';
-import { unpickleAccountAndUseCallback } from '../utils/olm-objects.js';
+import {
+  type PickledOlmAccount,
+  unpickleAccountAndUseCallback,
+} from '../utils/olm-objects.js';
 
 async function updateOlmAccountPair<T>(
   update: (content: OlmAccount, notifications: OlmAccount) => T | Promise<T>,
@@ -16,7 +19,7 @@ async function updateOlmAccountPair<T>(
   const connection = await mysql.createConnection(dbConfig);
   try {
     await connection.beginTransaction();
-    const [rows] = await connection.query(SQL`
+    const [rows] = await connection.query<PickledOlmAccount[]>(SQL`
       SELECT pickling_key AS picklingKey, pickled_olm_account AS pickledAccount
       FROM olm_accounts
       ORDER BY is_content DESC

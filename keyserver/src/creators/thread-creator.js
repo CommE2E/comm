@@ -1,6 +1,7 @@
 // @flow
 
 import invariant from 'invariant';
+import type { ResultSetHeader } from 'mysql2';
 
 import genesis from 'lib/facts/genesis.js';
 import { getRolePermissionBlobs } from 'lib/permissions/thread-permissions.js';
@@ -267,7 +268,7 @@ async function createThread(
       SELECT ${row}
       WHERE NOT EXISTS (`;
     query.append(existingThreadQuery).append(SQL`)`);
-    const [result] = await dbQuery(query);
+    const [result] = await dbQuery<ResultSetHeader>(query);
 
     if (result.affectedRows === 0) {
       const deleteRoles = SQL`
