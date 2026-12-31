@@ -21,6 +21,7 @@ type CommIOSNotificationsConstants = {
 };
 
 type CommIOSNotificationsModuleType = {
+  +setShareContactsWithIOS: (userID: string, enabled: boolean) => Promise<void>,
   +requestPermissions: () => void,
   +checkPermissions: () => PushPermissions,
   +consumeBackgroundQueue: () => void,
