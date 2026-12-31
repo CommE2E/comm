@@ -97,7 +97,6 @@ function ThreadSettingsGeneralTab(
         <div className={css.form_title}>Chat name</div>
         <div className={css.form_content}>
           <Input
-            type="text"
             maxLength={chatNameMaxLength}
             value={firstLine(queuedChanges.name ?? threadInfo.name)}
             placeholder={threadNamePlaceholder}

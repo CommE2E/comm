@@ -16,7 +16,10 @@ import type {
 } from './registration-types.js';
 import PrimaryButton from '../../components/primary-button.react.js';
 import commSwooshSource from '../../img/comm-swoosh.png';
-import type { NavigationRoute } from '../../navigation/route-names.js';
+import {
+  type NavigationRoute,
+  ConnectEthereumRouteName,
+} from '../../navigation/route-names.js';
 import { usePreventUserFromLeavingScreen } from '../../navigation/use-prevent-user-from-leaving-screen.js';
 import { useStyles } from '../../themes/colors.js';
 import Alert from '../../utils/alert.js';
@@ -63,8 +66,7 @@ function RegistrationTerms(props: Props): React.Node {
     setCachedSelections({});
   }, [setCachedSelections]);
 
-  const { navigation } = props;
-  const { reconnectEthereum } = navigation;
+  const { navigate } = props.navigation;
   const {
     coolOrNerdMode,
     keyserverURL,
@@ -73,7 +75,7 @@ function RegistrationTerms(props: Props): React.Node {
     farcasterDCsToken,
   } = userSelections;
   const navigateToConnectEthereum = React.useCallback(() => {
-    reconnectEthereum({
+    navigate<'ConnectEthereum'>(ConnectEthereumRouteName, {
       userSelections: {
         coolOrNerdMode,
         keyserverURL,
@@ -83,7 +85,7 @@ function RegistrationTerms(props: Props): React.Node {
       },
     });
   }, [
-    reconnectEthereum,
+    navigate,
     coolOrNerdMode,
     keyserverURL,
     farcasterID,

@@ -1,6 +1,5 @@
 // @flow
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import localforage from 'localforage';
 import * as React from 'react';
 import { Provider } from 'react-redux';
@@ -9,7 +8,6 @@ import { createStore, applyMiddleware, type Store } from 'redux';
 import { composeWithDevTools } from 'redux-devtools-extension/logOnlyInProduction.js';
 import { persistReducer, persistStore } from 'redux-persist';
 import thunk from 'redux-thunk';
-import { WagmiProvider } from 'wagmi';
 
 import { DebugLogsContextProvider } from 'lib/components/debug-logs-context-provider.react.js';
 import IntegrityHandler from 'lib/components/integrity-handler.react.js';
@@ -18,7 +16,6 @@ import ReportHandler from 'lib/components/report-handler.react.js';
 import { UserIdentityCacheProvider } from 'lib/components/user-identity-cache.react.js';
 import { CallKeyserverEndpointProvider } from 'lib/keyserver-conn/call-keyserver-endpoint-provider.react.js';
 import { reduxLoggerMiddleware } from 'lib/utils/action-logger.js';
-import { getWagmiConfig } from 'lib/utils/wagmi-utils.js';
 
 import App from './app.react.js';
 import ErrorBoundary from './error-boundary.react.js';
@@ -50,39 +47,25 @@ const store: Store<AppState, Action> = createStore(
 synchronizeStoreWithOtherTabs(store);
 const persistor = persistStore(store);
 
-const queryClient = new QueryClient();
-
-const wagmiConfig = getWagmiConfig([
-  'injected',
-  'rainbow',
-  'metamask',
-  'coinbase',
-  'walletconnect',
-]);
-
 const RootProvider = (): React.Node => (
   <Provider store={store}>
     <ErrorBoundary>
       <DebugLogsContextProvider>
-        <WagmiProvider config={wagmiConfig}>
-          <QueryClientProvider client={queryClient}>
-            <CallKeyserverEndpointProvider>
-              <InitialReduxStateGate persistor={persistor}>
-                <IdentityServiceContextProvider>
-                  <UserIdentityCacheProvider>
-                    <Router history={history.getHistoryObject()}>
-                      <Route path="*" component={App} />
-                    </Router>
-                    <PrekeysHandler />
-                    <SQLiteDataHandler />
-                    <IntegrityHandler />
-                    <ReportHandler canSendReports={true} />
-                  </UserIdentityCacheProvider>
-                </IdentityServiceContextProvider>
-              </InitialReduxStateGate>
-            </CallKeyserverEndpointProvider>
-          </QueryClientProvider>
-        </WagmiProvider>
+        <CallKeyserverEndpointProvider>
+          <InitialReduxStateGate persistor={persistor}>
+            <IdentityServiceContextProvider>
+              <UserIdentityCacheProvider>
+                <Router history={history.getHistoryObject()}>
+                  <Route path="*" component={App} />
+                </Router>
+                <PrekeysHandler />
+                <SQLiteDataHandler />
+                <IntegrityHandler />
+                <ReportHandler canSendReports={true} />
+              </UserIdentityCacheProvider>
+            </IdentityServiceContextProvider>
+          </InitialReduxStateGate>
+        </CallKeyserverEndpointProvider>
       </DebugLogsContextProvider>
     </ErrorBoundary>
   </Provider>

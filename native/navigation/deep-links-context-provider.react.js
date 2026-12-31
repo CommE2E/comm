@@ -25,10 +25,7 @@ import { getKeyserverOverrideForAnInviteLink } from 'lib/shared/invite-links.js'
 import type { KeyserverOverride } from 'lib/shared/invite-links.js';
 import type { SetState } from 'lib/types/hook-types.js';
 import { useDispatchActionPromise } from 'lib/utils/redux-promise-utils.js';
-import {
-  errorMessageIsInvalidCSAT,
-  useIsRestoreFlowEnabled,
-} from 'lib/utils/services-utils.js';
+import { errorMessageIsInvalidCSAT } from 'lib/utils/services-utils.js';
 
 import {
   ConnectSecondaryDeviceRouteName,
@@ -37,10 +34,7 @@ import {
   QRAuthNotPrimaryDeviceRouteName,
 } from './route-names.js';
 import { useSelector } from '../redux/redux-utils.js';
-import {
-  useShowVersionUnsupportedAlert,
-  useOnFirstLaunchEffect,
-} from '../utils/hooks.js';
+import { useOnFirstLaunchEffect } from '../utils/hooks.js';
 
 type DeepLinksContextType = {
   +setCurrentLinkUrl: SetState<?string>,
@@ -105,14 +99,12 @@ function DeepLinksContextProvider(props: Props): React.Node {
   const { getAuthMetadata } = identityContext;
 
   const invalidTokenLogOut = useInvalidCSATLogOut();
-  const showVersionUnsupportedAlert = useShowVersionUnsupportedAlert(false);
   const baseLoggedIn = useSelector(isLoggedIn);
   const userDataReady = useIsUserDataReady();
   const loggedIn = baseLoggedIn && userDataReady;
   const dispatchActionPromise = useDispatchActionPromise();
   const validateLink = useVerifyInviteLink(keyserverOverride);
   const navigation = useNavigation();
-  const usingRestoreFlow = useIsRestoreFlowEnabled();
   const checkIfPrimaryDevice = useCheckIfPrimaryDevice();
   const persistedStateLoaded = usePersistedStateLoaded();
   React.useEffect(() => {
@@ -157,11 +149,6 @@ function DeepLinksContextProvider(props: Props): React.Node {
           });
         }
       } else if (parsedData.type === 'qr-code') {
-        if (!usingRestoreFlow) {
-          showVersionUnsupportedAlert();
-          return;
-        }
-
         const isPrimaryDevice = await checkIfPrimaryDevice();
 
         if (isPrimaryDevice) {
@@ -182,8 +169,6 @@ function DeepLinksContextProvider(props: Props): React.Node {
     loggedIn,
     navigation,
     invalidTokenLogOut,
-    showVersionUnsupportedAlert,
-    usingRestoreFlow,
     checkIfPrimaryDevice,
     persistedStateLoaded,
   ]);

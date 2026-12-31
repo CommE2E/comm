@@ -9,6 +9,13 @@
   gap: 10px;
 }
 
+.label {
+  color: var(--text-background-primary-default);
+  font-weight: var(--bold);
+  font-size: var(--xl-font-20);
+  line-height: var(--line-height-text);
+}
+
 .footer {
   display: flex;
   flex-direction: row-reverse;

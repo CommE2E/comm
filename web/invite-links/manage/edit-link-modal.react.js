@@ -95,7 +95,7 @@ function EditLinkModal(props: Props): React.Node {
           Invite URL
           <div className={css.linkRow}>
             {inviteLinkURL('')}
-            <Input type="text" value={name} onChange={onChangeName} />
+            <Input value={name} onChange={onChangeName} />
           </div>
           {errorComponent}
           <div

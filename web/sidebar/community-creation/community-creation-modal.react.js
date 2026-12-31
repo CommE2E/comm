@@ -178,7 +178,6 @@ function CommunityCreationModal(): React.Node {
             <div className={css.formTitle}>Community Name</div>
             <div className={css.formContent}>
               <Input
-                type="text"
                 value={pendingCommunityName}
                 placeholder="Community Name"
                 onChange={onChangePendingCommunityName}

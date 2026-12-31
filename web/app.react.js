@@ -14,6 +14,7 @@ import {
   updateCalendarQueryActionTypes,
 } from 'lib/actions/entry-actions.js';
 import { UserDataRestoreProvider } from 'lib/backup/user-data-restore-context.js';
+import AlchemyENSCacheProvider from 'lib/components/alchemy-ens-cache-provider.react.js';
 import { ChatMentionContextProvider } from 'lib/components/chat-mention-provider.react.js';
 import { EditUserAvatarProvider } from 'lib/components/edit-user-avatar-provider.react.js';
 import { FarcasterChannelPrefetchHandler } from 'lib/components/farcaster-channel-prefetch-handler.react.js';
@@ -55,7 +56,6 @@ import { getConfig, registerConfig } from 'lib/utils/config.js';
 import { isDev } from 'lib/utils/dev-utils.js';
 import { useDispatch } from 'lib/utils/redux-utils.js';
 import { infoFromURL } from 'lib/utils/url-utils.js';
-import { AlchemyENSCacheProvider } from 'lib/utils/wagmi-utils.js';
 
 import QRCodeLogin from './account/qr-code-login.react.js';
 import AppThemeWrapper from './app-theme-wrapper.react.js';

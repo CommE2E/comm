@@ -272,11 +272,7 @@ function CreateRolesModal(props: CreateRolesModalProps): React.Node {
       <form method="POST" className={css.formContainer}>
         <div className={css.roleNameLabel}>Role name</div>
         <div className={css.roleNameInput}>
-          <Input
-            type="text"
-            value={pendingRoleName}
-            onChange={onChangeRoleName}
-          />
+          <Input value={pendingRoleName} onChange={onChangeRoleName} />
         </div>
         <div className={errorMessageClassNames}>{errorMessage}</div>
       </form>

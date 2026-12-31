@@ -4,9 +4,10 @@ import { emojiAvatarForAddress, useAccountModal } from '@rainbow-me/rainbowkit';
 import * as React from 'react';
 import { useAccount, useEnsAvatar } from 'wagmi';
 
+import SWMansionIcon from 'lib/components/swmansion-icon.react.js';
+import { useENSName } from 'lib/hooks/names-cache.js';
+
 import css from './connected-wallet-info.css';
-import SWMansionIcon from './swmansion-icon.react.js';
-import { useENSName } from '../hooks/names-cache.js';
 
 function shortenAddressToFitWidth(address: string): string {
   if (address.length < 22) {

@@ -80,7 +80,6 @@ function SubchannelSettings(props: Props): React.Node {
   return (
     <>
       <Input
-        type="text"
         onChange={onChangeChannelName}
         placeholder="Channel name"
         value={channelName}

@@ -28,10 +28,7 @@ import { rawDeviceListFromSignedList } from 'lib/utils/device-list-utils.js';
 import { getMessageForException } from 'lib/utils/errors.js';
 import { useDispatchActionPromise } from 'lib/utils/redux-promise-utils.js';
 import { useDispatch } from 'lib/utils/redux-utils.js';
-import {
-  useFullBackupSupportEnabled,
-  useIsRestoreFlowEnabled,
-} from 'lib/utils/services-utils.js';
+import { useFullBackupSupportEnabled } from 'lib/utils/services-utils.js';
 
 import { BackupHandlerContext } from './backup-handler-context.js';
 import { useClientBackup } from './use-client-backup.js';
@@ -185,8 +182,6 @@ function BackupHandlerContextProvider(props: Props): React.Node {
     fullBackupSupport,
   ]);
 
-  const usingRestoreFlow = useIsRestoreFlowEnabled();
-
   const process = React.useCallback(async () => {
     let step = 'starting backup handler';
     try {
@@ -249,8 +244,7 @@ function BackupHandlerContextProvider(props: Props): React.Node {
       }
 
       step = 'computing conditions';
-      const shouldDoMigration =
-        usingRestoreFlow && !currentDeviceList.curPrimarySignature;
+      const shouldDoMigration = !currentDeviceList.curPrimarySignature;
 
       const userKeyUploadFailed =
         restoreBackupState.status === 'user_keys_backup_failed' ||
@@ -345,12 +339,11 @@ function BackupHandlerContextProvider(props: Props): React.Node {
     showAlertToStaff,
     socketState.isAuthorized,
     startBackupHandler,
-    usingRestoreFlow,
     fullBackupSupport,
   ]);
 
   React.useEffect(() => {
-    if (!usingRestoreFlow || !persistedStateLoaded) {
+    if (!persistedStateLoaded) {
       return;
     }
 
@@ -361,7 +354,7 @@ function BackupHandlerContextProvider(props: Props): React.Node {
       completionRef.current.required = false;
       void process();
     }
-  }, [persistedStateLoaded, process, renderCount, usingRestoreFlow]);
+  }, [persistedStateLoaded, process, renderCount]);
 
   const contextValue = React.useMemo(
     () => ({

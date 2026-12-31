@@ -14,7 +14,6 @@ import { useSecondaryDeviceQRAuthContext } from 'lib/components/secondary-device
 import { qrCodeLinkURL } from 'lib/facts/links.js';
 import { platformToIdentityDeviceType } from 'lib/types/identity-service-types.js';
 import { getConfig } from 'lib/utils/config.js';
-import { useIsRestoreFlowEnabled } from 'lib/utils/services-utils.js';
 
 import AuthButtonContainer from './auth-components/auth-button-container.react.js';
 import AuthContainer from './auth-components/auth-container.react.js';
@@ -93,24 +92,9 @@ function QRCodeScreen(props: QRCodeScreenProps): React.Node {
 
   const styles = useStyles(unboundStyles);
 
-  const usingRestoreFlow = useIsRestoreFlowEnabled();
-
-  let primaryRestoreButton = null;
   const goToRestoreFlow = React.useCallback(() => {
     props.navigation.navigate(RestorePromptScreenRouteName);
   }, [props.navigation]);
-  if (usingRestoreFlow) {
-    primaryRestoreButton = (
-      <AuthButtonContainer>
-        <View style={styles.primaryRestoreButton}>
-          <LinkButton
-            text="Not logged in on another phone?"
-            onPress={goToRestoreFlow}
-          />
-        </View>
-      </AuthButtonContainer>
-    );
-  }
 
   const { width } = useWindowDimensions();
   const qrCodeSize = width * 0.7;
@@ -159,7 +143,14 @@ function QRCodeScreen(props: QRCodeScreenProps): React.Node {
           </View>
         </View>
       </AuthContentContainer>
-      {primaryRestoreButton}
+      <AuthButtonContainer>
+        <View style={styles.primaryRestoreButton}>
+          <LinkButton
+            text="Not logged in on another phone?"
+            onPress={goToRestoreFlow}
+          />
+        </View>
+      </AuthButtonContainer>
     </AuthContainer>
   );
 }

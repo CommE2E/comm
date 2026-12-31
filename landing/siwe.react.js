@@ -1,33 +1,45 @@
 // @flow
 
 import {
+  connectorsForWallets,
   useConnectModal,
   RainbowKitProvider,
   darkTheme,
 } from '@rainbow-me/rainbowkit';
 import '@rainbow-me/rainbowkit/styles.css';
+import {
+  coinbaseWallet,
+  metaMaskWallet,
+  rainbowWallet,
+  walletConnectWallet,
+  // eslint-disable-next-line import/extensions
+} from '@rainbow-me/rainbowkit/wallets';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import classnames from 'classnames';
 import invariant from 'invariant';
 import _merge from 'lodash/fp/merge.js';
 import * as React from 'react';
-import { useAccount, useWalletClient, WagmiProvider } from 'wagmi';
+import { http } from 'viem';
+import {
+  createConfig,
+  useAccount,
+  useWalletClient,
+  WagmiProvider,
+} from 'wagmi';
+// eslint-disable-next-line import/extensions
+import { mainnet } from 'wagmi/chains';
 
-import ConnectedWalletInfo from 'lib/components/connected-wallet-info.react.js';
+import AlchemyENSCacheProvider from 'lib/components/alchemy-ens-cache-provider.react.js';
 import {
   type SIWEWebViewMessage,
   SIWEMessageTypes,
 } from 'lib/types/siwe-types.js';
 import {
   getSIWEStatementForPublicKey,
-  userTextsForSIWEMessageTypes,
   createSIWEMessage,
 } from 'lib/utils/siwe-utils.js';
-import {
-  AlchemyENSCacheProvider,
-  getWagmiConfig,
-} from 'lib/utils/wagmi-utils.js';
 
+import ConnectedWalletInfo from './connected-wallet-info.react.js';
 import { SIWEContext } from './siwe-context.js';
 import css from './siwe.css';
 import {
@@ -39,12 +51,25 @@ function postMessageToNativeWebView(message: SIWEWebViewMessage) {
   window.ReactNativeWebView?.postMessage?.(JSON.stringify(message));
 }
 
-const wagmiConfig = getWagmiConfig([
-  'rainbow',
-  'metamask',
-  'coinbase',
-  'walletconnect',
-]);
+const projectId = process.env.COMM_WALLETCONNECT_KEY;
+const alchemyKey = process.env.COMM_ALCHEMY_KEY;
+const wallets = projectId
+  ? [rainbowWallet, metaMaskWallet, coinbaseWallet, walletConnectWallet]
+  : [];
+const connectors = connectorsForWallets(
+  [{ groupName: 'Recommended', wallets }],
+  { appName: 'Comm', projectId },
+);
+const wagmiConfig = createConfig({
+  connectors,
+  chains: [mainnet],
+  transports: {
+    [mainnet.id]: alchemyKey
+      ? http(`https://eth-mainnet.g.alchemy.com/v2/${alchemyKey}`)
+      : http(),
+  },
+  ssr: !process.env.BROWSER,
+});
 
 type Signer = {
   +signMessage: ({ +message: string, ... }) => Promise<string>,
@@ -67,6 +92,32 @@ async function signInWithEthereum(
     signature,
   });
 }
+
+const userTextsForSIWEMessageTypes = {
+  [SIWEMessageTypes.MSG_AUTH]: {
+    explanationStatement:
+      `To complete the login process, you’ll now be ` +
+      `asked to sign a message using your wallet. ` +
+      `This signature will attest that your Ethereum ` +
+      `identity is represented by your new Comm identity.`,
+    showTermsAgreement: true,
+    buttonStatement: 'Sign in using this wallet',
+  },
+  [SIWEMessageTypes.MSG_BACKUP]: {
+    explanationStatement:
+      `Your signature on this message will be used to derive ` +
+      `a secret key that will encrypt your Comm backup.`,
+    showTermsAgreement: false,
+    buttonStatement: 'Create a backup key',
+  },
+  [SIWEMessageTypes.MSG_BACKUP_RESTORE]: {
+    explanationStatement:
+      `Your signature on this message will be used to derive ` +
+      `a secret key that will decrypt your Comm backup.`,
+    showTermsAgreement: false,
+    buttonStatement: 'Retrieve backup key',
+  },
+};
 
 const queryClient = new QueryClient();
 
