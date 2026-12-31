@@ -46,6 +46,7 @@ import {
 import { fetchOtherSessionsForViewer } from '../fetchers/session-fetchers.js';
 import { fetchServerThreadInfos } from '../fetchers/thread-fetchers.js';
 import { sendPushNotifs, sendRescindNotifs } from '../push/send.js';
+import { platformDetailsFromCookie } from '../session/platform-details.js';
 import type { Viewer } from '../session/viewer.js';
 import { earliestFocusedTimeConsideredExpired } from '../shared/focused-times.js';
 import { publisher } from '../socket/redis.js';
@@ -344,8 +345,6 @@ async function postMessageSend(
     const threadID = row.thread.toString();
     const deviceToken = row.device_token;
     const focusedUser = !!row.focused_user;
-    const { platform } = row;
-    const versions = JSON.parse(row.versions);
     const cookieID = row.id;
     let thisUserInfo = perUserInfo.get(userID);
     if (!thisUserInfo) {
@@ -382,18 +381,11 @@ async function postMessageSend(
         }
       }
     }
-    if (deviceToken && cookieID) {
-      let platformDetails = {
-        platform,
-        codeVersion: versions ? versions.codeVersion : null,
-        stateVersion: versions ? versions.stateVersion : null,
-      };
-      if (versions.majorDesktopVersion) {
-        platformDetails = {
-          ...platformDetails,
-          majorDesktopVersion: versions.majorDesktopVersion,
-        };
-      }
+    const platformDetails = platformDetailsFromCookie(
+      row.platform,
+      row.versions,
+    );
+    if (deviceToken && cookieID && platformDetails) {
       thisUserInfo.devices.set(deviceToken, {
         deliveryID: deviceToken,
         cryptoID: cookieID.toString(),

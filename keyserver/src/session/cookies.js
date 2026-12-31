@@ -30,6 +30,7 @@ import {
   getCookieHash,
   verifyCookieHash,
 } from './cookie-hash.js';
+import { platformDetailsFromCookie } from './platform-details.js';
 import { Viewer } from './viewer.js';
 import type { AnonymousViewerData, UserViewerData } from './viewer.js';
 import createIDs from '../creators/id-creator.js';
@@ -111,25 +112,10 @@ async function fetchUserViewer(
   }
 
   const cookieRow = result[0];
-  let platformDetails;
-  let versions = null;
-  if (cookieRow.versions) {
-    versions = JSON.parse(cookieRow.versions);
-    platformDetails = {
-      platform: cookieRow.platform,
-      codeVersion: versions.codeVersion,
-      stateVersion: versions.stateVersion,
-    };
-  } else {
-    platformDetails = { platform: cookieRow.platform };
-  }
-
-  if (versions && versions.majorDesktopVersion) {
-    platformDetails = {
-      ...platformDetails,
-      majorDesktopVersion: versions.majorDesktopVersion,
-    };
-  }
+  const platformDetails = platformDetailsFromCookie(
+    cookieRow.platform,
+    cookieRow.versions,
+  );
 
   const deviceToken = cookieRow.device_token;
   const cookieHash = cookieRow.hash;
@@ -205,25 +191,10 @@ async function fetchAnonymousViewer(
   }
 
   const cookieRow = result[0];
-  let platformDetails = null;
-  let versions = null;
-  if (cookieRow.platform && cookieRow.versions) {
-    versions = JSON.parse(cookieRow.versions);
-    platformDetails = {
-      platform: cookieRow.platform,
-      codeVersion: versions.codeVersion,
-      stateVersion: versions.stateVersion,
-    };
-  } else if (cookieRow.platform) {
-    platformDetails = { platform: cookieRow.platform };
-  }
-
-  if (platformDetails && versions && versions.majorDesktopVersion) {
-    platformDetails = {
-      ...platformDetails,
-      majorDesktopVersion: versions.majorDesktopVersion,
-    };
-  }
+  const platformDetails = platformDetailsFromCookie(
+    cookieRow.platform,
+    cookieRow.versions,
+  );
 
   const deviceToken = cookieRow.device_token;
   const cookieHash = cookieRow.hash;
