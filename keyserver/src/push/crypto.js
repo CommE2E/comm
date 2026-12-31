@@ -6,6 +6,7 @@ import invariant from 'invariant';
 import _cloneDeep from 'lodash/fp/cloneDeep.js';
 
 import type {
+  APNsCommunication,
   NotificationTargetDevice,
   SenderDeviceDescriptor,
   EncryptedNotifUtilsAPI,
@@ -23,6 +24,7 @@ async function encryptAPNsNotification(
   codeVersion?: ?number,
   notificationSizeValidator?: apn.Notification => boolean,
   blobHolder?: ?string,
+  communication?: ?APNsCommunication,
 ): Promise<{
   +notification: apn.Notification,
   +payloadSizeExceeded: boolean,
@@ -54,6 +56,8 @@ async function encryptAPNsNotification(
     ...payloadSansUnencryptedData,
     badge: notification.aps.badge.toString(),
     merged: notification.body,
+    // The original notification is also used for the plaintext fallback.
+    communication: communication ?? undefined,
   };
 
   try {
@@ -130,6 +134,7 @@ function prepareEncryptedAPNsNotifications(
   devices: $ReadOnlyArray<NotificationTargetDevice>,
   notification: apn.Notification,
   codeVersion?: ?number,
+  communication?: ?APNsCommunication,
   notificationSizeValidator?: apn.Notification => boolean,
 ): Promise<
   $ReadOnlyArray<{
@@ -151,6 +156,7 @@ function prepareEncryptedAPNsNotifications(
         codeVersion,
         notificationSizeValidator,
         blobHolder,
+        communication,
       );
       return { cryptoID, deliveryID, ...notif };
     },
