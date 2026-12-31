@@ -39,6 +39,29 @@ static NSString *const sharingKey = @"shareContactsWithIOS";
                                customIdentifier:nil];
 }
 
++ (INSendMessageIntent *)messageIntentForThread:(NSString *)threadID
+                                 recipientCount:(NSUInteger)recipientCount
+                                         sender:(INPerson *)sender
+                                      recipient:(INPerson *)recipient {
+  // Sidebar titles can contain message text. Keep them out of SiriKit.
+  INSendMessageIntent *intent = [[INSendMessageIntent alloc]
+          initWithRecipients:recipient ? @[ recipient ] : nil
+         outgoingMessageType:INOutgoingMessageTypeOutgoingMessageText
+                     content:nil
+          speakableGroupName:nil
+      conversationIdentifier:threadID
+                 serviceName:nil
+                      sender:sender
+                 attachments:nil];
+  if (recipientCount > 1) {
+    INSendMessageIntentDonationMetadata *metadata =
+        [INSendMessageIntentDonationMetadata new];
+    metadata.recipientCount = recipientCount;
+    intent.donationMetadata = metadata;
+  }
+  return intent;
+}
+
 + (void)donateIntent:(INSendMessageIntent *)intent
            direction:(INInteractionDirection)direction
           completion:(void (^)(BOOL success))completion {
@@ -49,15 +72,44 @@ static NSString *const sharingKey = @"shareContactsWithIOS";
   [interaction donateInteractionWithCompletion:^(NSError *error) {
     // An opt-out may have deleted earlier donations while this one was in
     // flight.
-    if (!error && !self.sharingEnabled) {
+    BOOL shared = !error && self.sharingEnabled;
+    if (!error && !shared) {
       [INInteraction
           deleteInteractionsWithIdentifiers:@[ interaction.identifier ]
                                  completion:nil];
-      completion(NO);
-      return;
     }
-    completion(!error);
+    if (completion) {
+      completion(shared);
+    }
   }];
+}
+
++ (void)donateOutgoingMessageInThread:(NSString *)threadID
+                       recipientCount:(NSInteger)recipientCount
+                          recipientID:(NSString *)recipientID
+                        recipientName:(NSString *)recipientName {
+  if (!self.sharingEnabled || !threadID.length || recipientCount < 1) {
+    return;
+  }
+  @try {
+    // For a group, donate only its identifier and size, not the roster.
+    INPerson *recipient = nil;
+    if (recipientCount == 1) {
+      if (!recipientID.length || !recipientName.length) {
+        return;
+      }
+      recipient = [self personWithID:recipientID name:recipientName];
+    }
+    INSendMessageIntent *intent = [self messageIntentForThread:threadID
+                                                recipientCount:recipientCount
+                                                        sender:nil
+                                                     recipient:recipient];
+    [self donateIntent:intent
+             direction:INInteractionDirectionOutgoing
+            completion:nil];
+  } @catch (NSException *exception) {
+    // Suggestions are best effort and must not affect message delivery.
+  }
 }
 
 + (UNNotificationContent *)
@@ -83,22 +135,12 @@ static NSString *const sharingKey = @"shareContactsWithIOS";
   }
 
   @try {
-    // Sidebar titles can contain message text. Keep them out of SiriKit.
-    INSendMessageIntent *intent = [[INSendMessageIntent alloc]
-            initWithRecipients:nil
-           outgoingMessageType:INOutgoingMessageTypeOutgoingMessageText
-                       content:nil
-            speakableGroupName:nil
-        conversationIdentifier:content.threadIdentifier
-                   serviceName:nil
-                        sender:[self personWithID:senderID name:senderName]
-                   attachments:nil];
-    if (recipientCount.integerValue > 1) {
-      INSendMessageIntentDonationMetadata *metadata =
-          [INSendMessageIntentDonationMetadata new];
-      metadata.recipientCount = recipientCount.unsignedIntegerValue;
-      intent.donationMetadata = metadata;
-    }
+    INPerson *sender = [self personWithID:senderID name:senderName];
+    INSendMessageIntent *intent =
+        [self messageIntentForThread:content.threadIdentifier
+                      recipientCount:recipientCount.unsignedIntegerValue
+                              sender:sender
+                           recipient:nil];
     // Donation must precede the update, but must not consume the NSE's
     // deadline.
     dispatch_semaphore_t done = dispatch_semaphore_create(0);

@@ -23,7 +23,7 @@ static INInteractionDirection donatedDirection;
           completion:(void (^)(BOOL))completion {
   donatedIntent = intent;
   donatedDirection = direction;
-  if (!donationTimesOut) {
+  if (completion && !donationTimesOut) {
     completion(donationSucceeds);
   }
 }
@@ -116,5 +116,51 @@ static INInteractionDirection donatedDirection;
 - (void)testDonationTimeoutKeepsMergedAlert {
   donationTimesOut = YES;
   XCTAssertEqual(self.updatedContent, content);
+}
+
+- (void)testOutgoingDirectMessage {
+  [TestCommunicationNotifications donateOutgoingMessageInThread:@"thread1"
+                                                 recipientCount:1
+                                                    recipientID:@"user1"
+                                                  recipientName:@"Alice"];
+  XCTAssertEqual(donatedDirection, INInteractionDirectionOutgoing);
+  XCTAssertEqualObjects(donatedIntent.conversationIdentifier, @"thread1");
+  XCTAssertNil(donatedIntent.sender);
+  XCTAssertNil(donatedIntent.content);
+  XCTAssertEqual(donatedIntent.recipients.count, 1u);
+  INPerson *recipient = donatedIntent.recipients.firstObject;
+  XCTAssertEqualObjects(recipient.personHandle.value, @"user1");
+  XCTAssertEqualObjects(recipient.displayName, @"Alice");
+}
+
+- (void)testOutgoingGroupOmitsRoster {
+  [TestCommunicationNotifications donateOutgoingMessageInThread:@"thread2"
+                                                 recipientCount:3
+                                                    recipientID:nil
+                                                  recipientName:nil];
+  XCTAssertEqual(donatedDirection, INInteractionDirectionOutgoing);
+  XCTAssertEqualObjects(donatedIntent.conversationIdentifier, @"thread2");
+  XCTAssertNil(donatedIntent.content);
+  XCTAssertNil(donatedIntent.speakableGroupName);
+  XCTAssertEqual(donatedIntent.recipients.count, 0u);
+  if (@available(iOS 15, *)) {
+    INSendMessageIntentDonationMetadata *metadata =
+        (INSendMessageIntentDonationMetadata *)donatedIntent.donationMetadata;
+    XCTAssertEqual(metadata.recipientCount, 3u);
+  }
+}
+
+- (void)testOutgoingOptOutAndMissingRecipient {
+  [TestCommunicationNotifications donateOutgoingMessageInThread:@"thread1"
+                                                 recipientCount:1
+                                                    recipientID:nil
+                                                  recipientName:nil];
+  XCTAssertNil(donatedIntent);
+  sharingEnabled = NO;
+  [TestCommunicationNotifications donateOutgoingMessageInThread:@"thread1"
+                                                 recipientCount:1
+                                                    recipientID:@"user1"
+                                                  recipientName:@"Alice"];
+  XCTAssertNil(donatedIntent);
 }
 @end

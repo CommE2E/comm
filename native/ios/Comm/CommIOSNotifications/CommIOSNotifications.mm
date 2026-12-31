@@ -467,6 +467,17 @@ RCT_EXPORT_METHOD(setShareContactsWithIOS
              }];
 }
 
+RCT_EXPORT_METHOD(donateOutgoingMessage
+                  : (NSString *)threadID recipientCount
+                  : (NSInteger)recipientCount recipientID
+                  : (NSString *)recipientID recipientName
+                  : (NSString *)recipientName) {
+  [CommCommunicationNotifications donateOutgoingMessageInThread:threadID
+                                                 recipientCount:recipientCount
+                                                    recipientID:recipientID
+                                                  recipientName:recipientName];
+}
+
 RCT_EXPORT_METHOD(removeAllDeliveredNotifications) {
   [UNUserNotificationCenter
           .currentNotificationCenter removeAllDeliveredNotifications];
