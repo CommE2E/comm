@@ -7,7 +7,6 @@ import uuid from 'uuid';
 
 import {
   logOutActionTypes,
-  useBaseLogOut,
   usePrimaryDeviceLogOut,
   useSecondaryDeviceLogOut,
 } from 'lib/actions/user-actions.js';
@@ -32,13 +31,9 @@ import {
   useDispatchActionPromise,
   type DispatchActionPromise,
 } from 'lib/utils/redux-promise-utils.js';
-import {
-  useIsFarcasterDCsIntegrationEnabled,
-  useIsRestoreFlowEnabled,
-} from 'lib/utils/services-utils.js';
+import { useIsFarcasterDCsIntegrationEnabled } from 'lib/utils/services-utils.js';
 
 import type { ProfileNavigationProp } from './profile.react.js';
-import { deleteNativeCredentialsFor } from '../account/native-credentials.js';
 import EditUserAvatar from '../avatars/edit-user-avatar.react.js';
 import Action from '../components/action-row.react.js';
 import Button from '../components/button.react.js';
@@ -65,7 +60,6 @@ import {
 import { useSelector } from '../redux/redux-utils.js';
 import { type Colors, useColors, useStyles } from '../themes/colors.js';
 import Alert from '../utils/alert.js';
-import { useShowVersionUnsupportedAlert } from '../utils/hooks.js';
 import { useStaffCanSee } from '../utils/staff-utils.js';
 
 type ProfileRowProps = {
@@ -179,15 +173,12 @@ type Props = {
   +colors: Colors,
   +styles: $ReadOnly<typeof unboundStyles>,
   +dispatchActionPromise: DispatchActionPromise,
-  +logOut: () => Promise<LogOutResult>,
   +logOutPrimaryDevice: () => Promise<LogOutResult>,
   +logOutSecondaryDevice: () => Promise<LogOutResult>,
   +staffCanSee: boolean,
   +stringForUser: ?string,
-  +isAccountWithPassword: boolean,
   +onCreateDMThread: () => Promise<void>,
   +currentUserFID: ?string,
-  +usingRestoreFlow: boolean,
   +farcasterConversationsSync: () => void,
   +supportsFarcasterDCs: boolean,
 };
@@ -269,13 +260,6 @@ class ProfileScreen extends React.PureComponent<Props> {
       );
     }
 
-    let linkedDevices;
-    if (this.props.usingRestoreFlow) {
-      linkedDevices = (
-        <ProfileRow content="Linked devices" onPress={this.onPressDevices} />
-      );
-    }
-
     let dmActions;
     if (staffCanSee) {
       dmActions = (
@@ -352,7 +336,10 @@ class ProfileScreen extends React.PureComponent<Props> {
               content="Farcaster account"
               onPress={this.onPressFaracsterAccount}
             />
-            {linkedDevices}
+            <ProfileRow
+              content="Linked devices"
+              onPress={this.onPressDevices}
+            />
             {keyserverSelection}
             <ProfileRow content="Build info" onPress={this.onPressBuildInfo} />
             {developerTools}
@@ -376,107 +363,34 @@ class ProfileScreen extends React.PureComponent<Props> {
     if (this.loggedOutOrLoggingOut) {
       return;
     }
-    if (this.props.usingRestoreFlow) {
-      this.onPressNewLogout();
-      return;
+
+    let alertTitle, alertMessage, onPressAction;
+    if (this.props.isPrimaryDevice) {
+      alertTitle = 'Log out all devices?';
+      alertMessage =
+        'This device is your primary device, ' +
+        'so logging out will cause all of your other devices to log out too.';
+      onPressAction = this.logOutPrimaryDevice;
+    } else {
+      alertTitle = 'Log out?';
+      alertMessage = 'Are you sure you want to log out of this device?';
+      onPressAction = this.logOutSecondaryDevice;
     }
 
-    if (!this.props.isAccountWithPassword) {
-      Alert.alert(
-        'Log out',
-        'Are you sure you want to log out?',
-        [
-          { text: 'No', style: 'cancel' },
-          {
-            text: 'Yes',
-            onPress: this.logOutWithoutDeletingNativeCredentialsWrapper,
-            style: 'destructive',
-          },
-        ],
-        { cancelable: true },
-      );
-      return;
-    }
-    const alertTitle =
-      Platform.OS === 'ios' ? 'Keep Login Info in Keychain' : 'Keep Login Info';
-    const alertDescription =
-      'We will automatically fill out log-in forms with your credentials ' +
-      'in the app.';
     Alert.alert(
       alertTitle,
-      alertDescription,
+      alertMessage,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'No', style: 'cancel' },
         {
-          text: 'Keep',
-          onPress: this.logOutWithoutDeletingNativeCredentialsWrapper,
-        },
-        {
-          text: 'Remove',
-          onPress: this.logOutAndDeleteNativeCredentialsWrapper,
+          text: 'Yes',
+          onPress: onPressAction,
           style: 'destructive',
         },
       ],
       { cancelable: true },
     );
   };
-
-  onPressNewLogout = () => {
-    void (async () => {
-      if (this.loggedOutOrLoggingOut) {
-        return;
-      }
-
-      let alertTitle, alertMessage, onPressAction;
-      if (this.props.isPrimaryDevice) {
-        alertTitle = 'Log out all devices?';
-        alertMessage =
-          'This device is your primary device, ' +
-          'so logging out will cause all of your other devices to log out too.';
-        onPressAction = this.logOutPrimaryDevice;
-      } else {
-        alertTitle = 'Log out?';
-        alertMessage = 'Are you sure you want to log out of this device?';
-        onPressAction = this.logOutSecondaryDevice;
-      }
-
-      Alert.alert(
-        alertTitle,
-        alertMessage,
-        [
-          { text: 'No', style: 'cancel' },
-          {
-            text: 'Yes',
-            onPress: onPressAction,
-            style: 'destructive',
-          },
-        ],
-        { cancelable: true },
-      );
-    })();
-  };
-
-  logOutWithoutDeletingNativeCredentialsWrapper = () => {
-    if (this.loggedOutOrLoggingOut) {
-      return;
-    }
-    this.logOut();
-  };
-
-  logOutAndDeleteNativeCredentialsWrapper = async () => {
-    if (this.loggedOutOrLoggingOut) {
-      return;
-    }
-    await this.deleteNativeCredentials();
-    this.logOut();
-  };
-
-  logOut() {
-    void this.props.dispatchActionPromise(
-      logOutActionTypes,
-      this.props.logOut(),
-    );
-  }
 
   logOutPrimaryDevice = async () => {
     if (this.loggedOutOrLoggingOut) {
@@ -497,10 +411,6 @@ class ProfileScreen extends React.PureComponent<Props> {
       this.props.logOutSecondaryDevice(),
     );
   };
-
-  async deleteNativeCredentials() {
-    await deleteNativeCredentialsFor();
-  }
 
   onPressEditPassword = () => {
     this.props.navigation.navigate({ name: EditPasswordRouteName });
@@ -588,22 +498,9 @@ const ConnectedProfileScreen: React.ComponentType<BaseProps> = React.memo(
     const dispatchActionPromise = useDispatchActionPromise();
     const staffCanSee = useStaffCanSee();
     const stringForUser = useStringForUser(currentUserInfo);
-    const isAccountWithPassword = useSelector(state =>
-      accountHasPassword(state.currentUserInfo),
-    );
     const currentUserID = useCurrentUserFID();
     const [isPrimaryDevice, setIsPrimaryDevice] = React.useState(false);
     const checkIfPrimaryDevice = useCheckIfPrimaryDevice();
-
-    const showVersionUnsupportedAlert = useShowVersionUnsupportedAlert(false);
-    const legacyLogOutOptions = React.useMemo(
-      () => ({
-        logOutType: 'legacy',
-        handleUseNewFlowResponse: showVersionUnsupportedAlert,
-      }),
-      [showVersionUnsupportedAlert],
-    );
-    const callLegayLogOut = useBaseLogOut(legacyLogOutOptions);
 
     const userID = useSelector(
       state => state.currentUserInfo && state.currentUserInfo.id,
@@ -639,7 +536,6 @@ const ConnectedProfileScreen: React.ComponentType<BaseProps> = React.memo(
       })();
     }, [checkIfPrimaryDevice]);
 
-    const usingRestoreFlow = useIsRestoreFlowEnabled();
     const { setLoaded } = useSetFarcasterDCsSyncStatus();
     const syncFarcasterConversations = React.useCallback(() => {
       setLoaded(false);
@@ -654,16 +550,13 @@ const ConnectedProfileScreen: React.ComponentType<BaseProps> = React.memo(
         logOutLoading={logOutLoading}
         colors={colors}
         styles={styles}
-        logOut={callLegayLogOut}
         logOutPrimaryDevice={callPrimaryDeviceLogOut}
         logOutSecondaryDevice={callSecondaryDeviceLogOut}
         dispatchActionPromise={dispatchActionPromise}
         staffCanSee={staffCanSee}
         stringForUser={stringForUser}
-        isAccountWithPassword={isAccountWithPassword}
         onCreateDMThread={onCreateDMThread}
         currentUserFID={currentUserID}
-        usingRestoreFlow={usingRestoreFlow}
         farcasterConversationsSync={syncFarcasterConversations}
         supportsFarcasterDCs={supportsFarcasterDCs}
       />

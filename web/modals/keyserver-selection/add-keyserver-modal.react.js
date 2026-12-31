@@ -129,7 +129,6 @@ function AddKeyserverModal(): React.Node {
         <div className={css.container}>
           <div className={css.inputTitle}>Keyserver URL</div>
           <Input
-            type="text"
             value={keyserverURL}
             onChange={onChangeKeyserverURL}
             placeholder="Keyserver URL"

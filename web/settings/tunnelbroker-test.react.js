@@ -94,8 +94,8 @@ function TunnelbrokerTestScreen(props: Props): React.Node {
     <Modal name="Send Tunnelbroker Message" onClose={onClose} size="large">
       <div className={css.modalBody}>
         <div className={css.content}>
+          <label className={css.label}>Recipient</label>
           <Input
-            type="text"
             placeholder="deviceID"
             value={recipient}
             onChange={(event: SyntheticEvent<HTMLInputElement>) => {
@@ -105,10 +105,9 @@ function TunnelbrokerTestScreen(props: Props): React.Node {
             }}
             disabled={loading}
             ref={recipientInput}
-            label="Recipient"
           />
+          <label className={css.label}>Message</label>
           <Input
-            type="text"
             placeholder="payload"
             value={message}
             onChange={(event: SyntheticEvent<HTMLInputElement>) => {
@@ -118,7 +117,6 @@ function TunnelbrokerTestScreen(props: Props): React.Node {
             }}
             disabled={loading}
             ref={messageInput}
-            label="Message"
           />
         </div>
         <div className={css.footer}>

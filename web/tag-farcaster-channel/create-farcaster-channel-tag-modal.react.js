@@ -155,11 +155,7 @@ function CreateFarcasterChannelTagModal(props: Props): React.Node {
         <div className={tagFarcasterChannelByNameContainerClassName}>
           <div className={css.inputLabel}>Channel name</div>
           <div className={css.textInputContainer}>
-            <Input
-              type="text"
-              value={channelNameText}
-              onChange={onChangeChannelNameText}
-            />
+            <Input value={channelNameText} onChange={onChangeChannelNameText} />
           </div>
         </div>
         <div className={errorMessageClassName}>{errorMessage}</div>

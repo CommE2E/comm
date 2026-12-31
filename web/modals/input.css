@@ -1,18 +1,6 @@
-.label {
-  color: var(--text-background-primary-default);
-  font-weight: var(--bold);
-  font-size: var(--xl-font-20);
-  line-height: var(--line-height-text);
-}
-
-.input {
+.input[type='text'] {
   padding: 12px;
   background: var(--inputField-background-primary-default);
-  color: var(--inputField-label-primary-default);
-}
-
-.input[type='text'],
-.input[type='password'] {
   border: 1px solid var(--inputField-border-primary-default);
   box-sizing: border-box;
   width: 100%;

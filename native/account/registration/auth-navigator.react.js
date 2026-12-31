@@ -3,26 +3,10 @@
 import type {
   StackNavigationProp,
   StackNavigationHelpers,
-  ParamListBase,
-  StackNavigatorProps,
-  StackNavigationState,
-  StackOptions,
-  StackRouterOptions,
-  StackNavigationEventMap,
-  ExtraStackNavigatorProps,
 } from '@react-navigation/core';
-import {
-  createNavigatorFactory,
-  useNavigationBuilder,
-} from '@react-navigation/native';
-import { StackView } from '@react-navigation/stack';
+import { createStackNavigator } from '@react-navigation/stack';
 import * as React from 'react';
 
-import AccountDoesNotExist from './account-does-not-exist.react.js';
-import AuthRouter, {
-  type AuthRouterExtraNavigationHelpers,
-  type AuthRouterNavigationAction,
-} from './auth-router.js';
 import AvatarSelection from './avatar-selection.react.js';
 import ConnectEthereum from './connect-ethereum.react.js';
 import { ConnectFarcasterDCs } from './connect-farcaster-dcs.react.js';
@@ -51,7 +35,6 @@ import {
   EmojiAvatarSelectionRouteName,
   RegistrationUserAvatarCameraModalRouteName,
   RegistrationTermsRouteName,
-  AccountDoesNotExistRouteName,
   type ScreenParamList,
   type AuthParamList,
   QRCodeScreenRouteName,
@@ -72,62 +55,11 @@ import RestoreBackupScreen from '../restore-backup-screen.react.js';
 import RestorePasswordAccountScreen from '../restore-password-account-screen.react.js';
 import RestorePromptScreen from '../restore-prompt-screen.react.js';
 
-type AuthNavigationHelpers<ParamList: ParamListBase = ParamListBase> = {
-  ...$Exact<StackNavigationHelpers<ParamList>>,
-  ...AuthRouterExtraNavigationHelpers,
-};
-
-type AuthNavigatorProps = StackNavigatorProps<AuthNavigationHelpers<>>;
-function AuthNavigator({
-  initialRouteName,
-  children,
-  screenOptions,
-  defaultScreenOptions,
-  screenListeners,
-  id,
-  ...rest
-}: AuthNavigatorProps) {
-  const { state, descriptors, navigation } = useNavigationBuilder<
-    StackNavigationState,
-    AuthRouterNavigationAction,
-    StackOptions,
-    StackRouterOptions,
-    AuthNavigationHelpers<>,
-    StackNavigationEventMap,
-    ExtraStackNavigatorProps,
-  >(AuthRouter, {
-    id,
-    initialRouteName,
-    children,
-    screenOptions,
-    defaultScreenOptions,
-    screenListeners,
-  });
-  return (
-    <StackView
-      {...rest}
-      state={state}
-      descriptors={descriptors}
-      navigation={navigation}
-    />
-  );
-}
-const createAuthNavigator = createNavigatorFactory<
-  StackNavigationState,
-  StackOptions,
-  StackNavigationEventMap,
-  AuthNavigationHelpers<>,
-  ExtraStackNavigatorProps,
->(AuthNavigator);
-
 export type AuthNavigationProp<
   RouteName: $Keys<AuthParamList> = $Keys<AuthParamList>,
-> = {
-  ...StackNavigationProp<ScreenParamList, RouteName>,
-  ...AuthRouterExtraNavigationHelpers,
-};
+> = StackNavigationProp<ScreenParamList, RouteName>;
 
-const Auth = createAuthNavigator<
+const Auth = createStackNavigator<
   ScreenParamList,
   AuthParamList,
   StackNavigationHelpers<ScreenParamList>,
@@ -216,10 +148,6 @@ function AuthComponent(props: Props): React.Node {
       <Auth.Screen
         name={RegistrationTermsRouteName}
         component={RegistrationTerms}
-      />
-      <Auth.Screen
-        name={AccountDoesNotExistRouteName}
-        component={AccountDoesNotExist}
       />
       <Auth.Screen name={QRCodeScreenRouteName} component={QRCodeScreen} />
       <Auth.Screen

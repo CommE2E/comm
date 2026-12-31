@@ -34,16 +34,16 @@ function useOnFirstLaunchEffect(uniqueKey: string, effect: () => mixed) {
   }, [effect, started, uniqueKey]);
 }
 
-function useShowVersionUnsupportedAlert(shouldCallLogOut: boolean): () => void {
+function useShowVersionUnsupportedAlert(): () => void {
   const loggedIn = useSelector(isLoggedIn);
   const dispatchActionPromise = useDispatchActionPromise();
   const callLogOut = useLogOut();
 
   const onUsernameAlertAcknowledged = React.useCallback(() => {
-    if (loggedIn && shouldCallLogOut) {
+    if (loggedIn) {
       void dispatchActionPromise(logOutActionTypes, callLogOut());
     }
-  }, [callLogOut, dispatchActionPromise, loggedIn, shouldCallLogOut]);
+  }, [callLogOut, dispatchActionPromise, loggedIn]);
 
   return React.useCallback(() => {
     Alert.alert(

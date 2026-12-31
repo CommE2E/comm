@@ -14,7 +14,6 @@ import { useENSName } from 'lib/hooks/names-cache.js';
 import type { SIWEBackupData } from 'lib/types/backup-types.js';
 import type { SIWEResult } from 'lib/types/siwe-types.js';
 import { getMessageForException } from 'lib/utils/errors.js';
-import { useIsRestoreFlowEnabled } from 'lib/utils/services-utils.js';
 
 import type { AuthNavigationProp } from './auth-navigator.react.js';
 import { RegistrationContext } from './registration-context.js';
@@ -83,7 +82,7 @@ function ExistingEthereumAccount(props: Props): React.Node {
         }));
         Alert.alert(
           'Login attempt timed out',
-          'Try logging in from the main SIWE button on the home screen',
+          'Select Sign in, then “Not logged in on another phone?” and “Restore with Ethereum”.',
           [{ text: 'OK', onPress: goBackToHome }],
           {
             cancelable: false,
@@ -124,11 +123,8 @@ function ExistingEthereumAccount(props: Props): React.Node {
     walletLogIn,
   ]);
 
-  const usingRestoreFlow = useIsRestoreFlowEnabled();
-  const useLegacyFlow = !backupData || !usingRestoreFlow;
-
   const openRestoreFlow = React.useCallback(() => {
-    if (useLegacyFlow || !backupData) {
+    if (!backupData) {
       return;
     }
     const {
@@ -144,7 +140,7 @@ function ExistingEthereumAccount(props: Props): React.Node {
       signature,
       message,
     });
-  }, [address, backupData, message, navigation, signature, useLegacyFlow]);
+  }, [address, backupData, message, navigation, signature]);
 
   const openQRScreen = React.useCallback(() => {
     navigation.navigate(QRCodeScreenRouteName);
@@ -158,7 +154,7 @@ function ExistingEthereumAccount(props: Props): React.Node {
   const styles = useStyles(unboundStyles);
 
   let newFlowSection = null;
-  if (!useLegacyFlow) {
+  if (backupData) {
     newFlowSection = (
       <>
         <Text style={styles.section}>
@@ -181,7 +177,7 @@ function ExistingEthereumAccount(props: Props): React.Node {
   }
 
   const primaryAction = React.useMemo(() => {
-    if (useLegacyFlow) {
+    if (!backupData) {
       return (
         <PrimaryButton
           onPress={onProceedToLogIn}
@@ -197,7 +193,7 @@ function ExistingEthereumAccount(props: Props): React.Node {
         variant="enabled"
       />
     );
-  }, [logInPending, onProceedToLogIn, openQRScreen, useLegacyFlow]);
+  }, [backupData, logInPending, onProceedToLogIn, openQRScreen]);
 
   return (
     <AuthContainer>
