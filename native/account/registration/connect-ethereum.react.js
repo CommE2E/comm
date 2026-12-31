@@ -4,8 +4,6 @@ import invariant from 'invariant';
 import * as React from 'react';
 import { Text, View } from 'react-native';
 
-import { exactSearchUserActionTypes } from 'lib/actions/user-actions.js';
-import { createLoadingStatusSelector } from 'lib/selectors/loading-selectors.js';
 import { type SIWEResult, SIWEMessageTypes } from 'lib/types/siwe-types.js';
 
 import type { AuthNavigationProp } from './auth-navigator.react.js';
@@ -24,7 +22,6 @@ import {
   UsernameSelectionRouteName,
   AvatarSelectionRouteName,
 } from '../../navigation/route-names.js';
-import { useSelector } from '../../redux/redux-utils.js';
 import { useStyles } from '../../themes/colors.js';
 import EthereumLogoDark from '../../vectors/ethereum-logo-dark.react.js';
 import AuthButtonContainer from '../auth-components/auth-button-container.react.js';
@@ -32,10 +29,6 @@ import AuthContainer from '../auth-components/auth-container.react.js';
 import AuthContentContainer from '../auth-components/auth-content-container.react.js';
 import { useSIWEPanelState } from '../siwe-hooks.js';
 import SIWEPanel from '../siwe-panel.react.js';
-
-const exactSearchUserLoadingStatusSelector = createLoadingStatusSelector(
-  exactSearchUserActionTypes,
-);
 
 const siweSignatureRequestData = {
   messageType: SIWEMessageTypes.MSG_AUTH,
@@ -201,16 +194,11 @@ function ConnectEthereum(props: Props): React.Node {
     }
   }, [nonceExpired, setCachedSelections]);
 
-  const exactSearchUserCallLoading = useSelector(
-    state => exactSearchUserLoadingStatusSelector(state) === 'loading',
-  );
   const defaultConnectButtonVariant = alreadyHasConnected
     ? 'outline'
     : 'enabled';
   const connectButtonVariant =
-    exactSearchUserCallLoading || panelState === 'opening'
-      ? 'loading'
-      : defaultConnectButtonVariant;
+    panelState === 'opening' ? 'loading' : defaultConnectButtonVariant;
   const connectButtonText = alreadyHasConnected
     ? 'Connect new Ethereum wallet'
     : 'Connect Ethereum wallet';

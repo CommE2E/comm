@@ -40,6 +40,7 @@ import {
 import { commCoreModule } from '../../native-modules.js';
 import { useSelector } from '../../redux/redux-utils.js';
 import {
+  type AlertDetails,
   appOutOfDateAlertDetails,
   usernameReservedAlertDetails,
   usernameTakenAlertDetails,
@@ -48,6 +49,10 @@ import {
 import Alert from '../../utils/alert.js';
 import { setNativeCredentials } from '../native-credentials.js';
 import { useIdentityWalletRegisterCall } from '../siwe-hooks.js';
+
+function showRegistrationAlert({ title, message }: AlertDetails) {
+  Alert.alert(title, message, [{ text: 'OK' }], { cancelable: true });
+}
 
 // We can't just do everything in one async callback, since the server calls
 // would get bound to Redux state from before the registration. The registration
@@ -64,7 +69,6 @@ type CurrentStep =
   | {
       +step: 'identity_registration_dispatched',
       +clearCachedSelections: () => void,
-      +onAlertAcknowledged: ?() => mixed,
       +avatarData: ?AvatarData,
       +credentialsToSave: ?{ +username: string, +password: string },
       +resolve: () => void,
@@ -74,9 +78,7 @@ type CurrentStep =
       +step: 'authoritative_keyserver_registration_dispatched',
       +clearCachedSelections: () => void,
       +avatarData: ?AvatarData,
-      +credentialsToSave: ?{ +username: string, +password: string },
       +resolve: () => void,
-      +reject: Error => void,
     };
 
 const inactiveStep = { step: 'inactive' };
@@ -94,7 +96,6 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
     async (
       accountSelection: UsernameAccountSelection,
       farcasterID: ?string,
-      onAlertAcknowledged: ?() => mixed,
       farcasterDCsToken: ?string,
     ) => {
       const identityRegisterPromise = (async () => {
@@ -108,33 +109,13 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
         } catch (e) {
           const messageForException = getMessageForException(e);
           if (messageForException === 'username_reserved') {
-            Alert.alert(
-              usernameReservedAlertDetails.title,
-              usernameReservedAlertDetails.message,
-              [{ text: 'OK', onPress: onAlertAcknowledged }],
-              { cancelable: !onAlertAcknowledged },
-            );
+            showRegistrationAlert(usernameReservedAlertDetails);
           } else if (messageForException === 'username_already_exists') {
-            Alert.alert(
-              usernameTakenAlertDetails.title,
-              usernameTakenAlertDetails.message,
-              [{ text: 'OK', onPress: onAlertAcknowledged }],
-              { cancelable: !onAlertAcknowledged },
-            );
+            showRegistrationAlert(usernameTakenAlertDetails);
           } else if (messageForException === 'unsupported_version') {
-            Alert.alert(
-              appOutOfDateAlertDetails.title,
-              appOutOfDateAlertDetails.message,
-              [{ text: 'OK', onPress: onAlertAcknowledged }],
-              { cancelable: !onAlertAcknowledged },
-            );
+            showRegistrationAlert(appOutOfDateAlertDetails);
           } else {
-            Alert.alert(
-              unknownErrorAlertDetails.title,
-              unknownErrorAlertDetails.message,
-              [{ text: 'OK', onPress: onAlertAcknowledged }],
-              { cancelable: !onAlertAcknowledged },
-            );
+            showRegistrationAlert(unknownErrorAlertDetails);
           }
           throw e;
         }
@@ -154,7 +135,6 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
       accountSelection: EthereumAccountSelection,
       farcasterID: ?string,
       onNonceExpired: () => mixed,
-      onAlertAcknowledged: ?() => mixed,
       farcasterDCsToken: ?string,
     ) => {
       try {
@@ -170,19 +150,9 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
         if (messageForException === 'nonce_expired') {
           onNonceExpired();
         } else if (messageForException === 'unsupported_version') {
-          Alert.alert(
-            appOutOfDateAlertDetails.title,
-            appOutOfDateAlertDetails.message,
-            [{ text: 'OK', onPress: onAlertAcknowledged }],
-            { cancelable: !onAlertAcknowledged },
-          );
+          showRegistrationAlert(appOutOfDateAlertDetails);
         } else {
-          Alert.alert(
-            unknownErrorAlertDetails.title,
-            unknownErrorAlertDetails.message,
-            [{ text: 'OK', onPress: onAlertAcknowledged }],
-            { cancelable: !onAlertAcknowledged },
-          );
+          showRegistrationAlert(unknownErrorAlertDetails);
         }
         throw e;
       }
@@ -210,14 +180,12 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
               siweBackupSecrets,
               clearCachedSelections,
               onNonceExpired,
-              onAlertAcknowledged,
               farcasterDCsToken,
             } = input;
             if (accountSelection.accountType === 'username') {
               await identityRegisterUsernameAccount(
                 accountSelection,
                 farcasterID,
-                onAlertAcknowledged,
                 farcasterDCsToken,
               );
             } else {
@@ -225,7 +193,6 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
                 accountSelection,
                 farcasterID,
                 onNonceExpired,
-                onAlertAcknowledged,
                 farcasterDCsToken,
               );
             }
@@ -251,7 +218,6 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
               step: 'identity_registration_dispatched',
               avatarData,
               clearCachedSelections,
-              onAlertAcknowledged,
               credentialsToSave,
               resolve,
               reject,
@@ -303,7 +269,6 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
     const {
       avatarData,
       clearCachedSelections,
-      onAlertAcknowledged,
       credentialsToSave,
       resolve,
       reject,
@@ -325,9 +290,7 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
           step: 'authoritative_keyserver_registration_dispatched',
           avatarData,
           clearCachedSelections,
-          credentialsToSave,
           resolve,
-          reject,
         });
       } catch (keyserverAuthException) {
         const messageForException = getMessageForException(
@@ -340,19 +303,9 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
                 credentialsToSave?.password,
               );
               if (messageForException === 'client_version_unsupported') {
-                Alert.alert(
-                  appOutOfDateAlertDetails.title,
-                  appOutOfDateAlertDetails.message,
-                  [{ text: 'OK', onPress: onAlertAcknowledged }],
-                  { cancelable: !onAlertAcknowledged },
-                );
+                showRegistrationAlert(appOutOfDateAlertDetails);
               } else {
-                Alert.alert(
-                  unknownErrorAlertDetails.title,
-                  unknownErrorAlertDetails.message,
-                  [{ text: 'OK', onPress: onAlertAcknowledged }],
-                  { cancelable: !onAlertAcknowledged },
-                );
+                showRegistrationAlert(unknownErrorAlertDetails);
               }
               return deletionResult;
             } catch (deleteException) {
@@ -363,14 +316,13 @@ function useRegistrationServerCall(): RegistrationServerCallInput => Promise<voi
               // only occurs when a success action is dispatched, so by
               // swallowing exceptions we ensure that we always dispatch a
               // success.
-              Alert.alert(
-                'Account created but login failed',
-                'We were able to create your account, but were unable to log ' +
+              showRegistrationAlert({
+                title: 'Account created but login failed',
+                message:
+                  'We were able to create your account, but were unable to log ' +
                   'you in. Try going back to the login screen and logging in ' +
                   'with your new credentials.',
-                [{ text: 'OK', onPress: onAlertAcknowledged }],
-                { cancelable: !onAlertAcknowledged },
-              );
+              });
               return {
                 currentUserInfo: null,
                 preRequestUserState: {
