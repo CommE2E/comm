@@ -1,5 +1,6 @@
 #import "NotificationService.h"
 #import "AESCryptoModuleObjCCompat.h"
+#import "CommCommunicationNotifications.h"
 #import "CommIOSServicesClient.h"
 #import "CommMMKV.h"
 #import "Logger.h"
@@ -100,6 +101,7 @@ std::string joinStrings(
   std::unique_ptr<comm::NotificationsCryptoModule::BaseStatefulDecryptResult>
       statefulDecryptResultPtr;
   BOOL decryptionExecuted = NO;
+  NSDictionary *communication = nil;
 
   if ([self shouldBeDecrypted:content.userInfo]) {
     std::optional<std::string> notifID;
@@ -111,7 +113,8 @@ std::string joinStrings(
     std::string decryptErrorMessage;
     try {
       @try {
-        statefulDecryptResultPtr = [self decryptContentInPlace:content];
+        statefulDecryptResultPtr = [self decryptContentInPlace:content
+                                                 communication:&communication];
         decryptionExecuted = YES;
       } @catch (NSException *e) {
         decryptErrorMessage = "NSE: Received Obj-C exception: " +
@@ -206,7 +209,8 @@ std::string joinStrings(
 
   // Message payload persistence is a higher priority task, so it has
   // to happen prior to potential notification center clearing.
-  if ([self isRescind:content.userInfo]) {
+  BOOL isRescind = [self isRescind:content.userInfo];
+  if (isRescind) {
     std::string rescindErrorMessage;
     try {
       @try {
@@ -244,15 +248,16 @@ std::string joinStrings(
     publicUserContent = [[UNNotificationContent alloc] init];
   }
 
-  // Step 5: (optional) execute notification coalescing
-  if ([self isCollapsible:content.userInfo] &&
-      !content.userInfo[needsSilentBadgeUpdateKey]) {
+  // Step 5: Update the final displayed content, not the suppressed push.
+  BOOL badgeOnly = content.userInfo[needsSilentBadgeUpdateKey] != nil;
+  if (!isRescind && !badgeOnly && [self isCollapsible:content.userInfo]) {
     std::string coalescingErrorMessage;
     try {
       @try {
-        [self displayLocalNotificationFromContent:content
-                                   forCollapseKey:content
-                                                      .userInfo[collapseIDKey]];
+        [self
+            displayLocalNotificationFromContent:content
+                                 forCollapseKey:content.userInfo[collapseIDKey]
+                                  communication:communication];
       } @catch (NSException *e) {
         coalescingErrorMessage =
             "Obj-C exception: " + std::string([e.name UTF8String]) +
@@ -273,6 +278,10 @@ std::string joinStrings(
     } else {
       publicUserContent = [[UNNotificationContent alloc] init];
     }
+  } else if (!isRescind && !badgeOnly && communication) {
+    publicUserContent = [CommCommunicationNotifications
+        contentForIncomingMessage:content
+                    communication:communication];
   }
 
   // Step 6: (optional) create empty notification that
@@ -283,7 +292,7 @@ std::string joinStrings(
   // builds for debugging purposes. So instead of
   // letting such notif go through, we construct
   // another notif that doesn't have a body.
-  if (content.userInfo[needsSilentBadgeUpdateKey]) {
+  if (badgeOnly) {
     publicUserContent = [self getBadgeOnlyContentFor:content];
   }
 
@@ -461,7 +470,8 @@ std::string joinStrings(
 }
 
 - (void)displayLocalNotificationFromContent:(UNNotificationContent *)content
-                             forCollapseKey:(NSString *)collapseKey {
+                             forCollapseKey:(NSString *)collapseKey
+                              communication:(NSDictionary *)communication {
   UNMutableNotificationContent *localNotifContent =
       [[UNMutableNotificationContent alloc] init];
 
@@ -472,9 +482,12 @@ std::string joinStrings(
   localNotifContent.threadIdentifier = content.threadIdentifier;
   localNotifContent.userInfo = content.userInfo;
 
+  UNNotificationContent *displayContent = [CommCommunicationNotifications
+      contentForIncomingMessage:localNotifContent
+                  communication:communication];
   UNNotificationRequest *localNotifRequest =
       [UNNotificationRequest requestWithIdentifier:collapseKey
-                                           content:localNotifContent
+                                           content:displayContent
                                            trigger:nil];
 
   [self displayLocalNotificationFor:localNotifRequest];
@@ -649,7 +662,8 @@ std::string joinStrings(
 }
 
 - (std::unique_ptr<comm::NotificationsCryptoModule::BaseStatefulDecryptResult>)
-    decryptContentInPlace:(UNMutableNotificationContent *)content {
+    decryptContentInPlace:(UNMutableNotificationContent *)content
+            communication:(NSDictionary **)communication {
   std::string encryptedData =
       std::string([content.userInfo[encryptedPayloadKey] UTF8String]);
 
@@ -718,9 +732,13 @@ std::string joinStrings(
     }
   }
 
-  // The rest have been already decrypted and handled.
+  // Only trust communication details from the encrypted payload. Don't
+  // forward the structured sender to Notification Center or the JS bridge.
+  if (threadID && body && decryptedPayload[@"body"]) {
+    *communication = decryptedPayload[@"communication"];
+  }
   static NSArray<NSString *> *handledKeys =
-      @[ @"merged", @"badge", threadIDKey ];
+      @[ @"merged", @"badge", threadIDKey, @"communication" ];
 
   for (NSString *payloadKey in decryptedPayload) {
     if ([handledKeys containsObject:payloadKey]) {
