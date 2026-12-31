@@ -46,10 +46,7 @@ import {
   DeviceKeyUpload,
   Empty,
   IdentityKeyInfo,
-  OpaqueLoginFinishRequest,
-  OpaqueLoginStartRequest,
   Prekey,
-  WalletAuthRequest,
   SecondaryDeviceKeysUploadRequest,
   GetFarcasterUsersRequest,
 } from '../protobufs/identity-unauth-structs.cjs';
@@ -343,118 +340,6 @@ class IdentityServiceClientWrapper implements IdentityServiceClient {
       request.setNotifOneTimePrekeysList(notifOneTimeKeysArray);
       await client.uploadOneTimeKeys(request);
     };
-
-  logInPasswordUser: (
-    username: string,
-    password: string,
-  ) => Promise<IdentityAuthResult> = async (
-    username: string,
-    password: string,
-  ) => {
-    const client = this.unauthClient;
-    if (!client) {
-      throw new Error('Identity service client is not initialized');
-    }
-
-    const [identityDeviceKeyUpload] = await Promise.all([
-      this.getNewDeviceKeyUpload(),
-      initOpaque(this.overridedOpaqueFilepath),
-    ]);
-
-    const opaqueLogin = new Login();
-    const startRequestBytes = opaqueLogin.start(password);
-
-    const deviceKeyUpload = authNewDeviceKeyUpload(
-      this.platformDetails,
-      identityDeviceKeyUpload,
-    );
-
-    const loginStartRequest = new OpaqueLoginStartRequest();
-    loginStartRequest.setUsername(username);
-    loginStartRequest.setOpaqueLoginRequest(startRequestBytes);
-    loginStartRequest.setDeviceKeyUpload(deviceKeyUpload);
-
-    let loginStartResponse;
-    try {
-      loginStartResponse =
-        await client.logInPasswordUserStart(loginStartRequest);
-    } catch (e) {
-      console.log(
-        'Error calling logInPasswordUserStart:',
-        getMessageForException(e) ?? 'unknown',
-      );
-      throw e;
-    }
-    const finishRequestBytes = opaqueLogin.finish(
-      loginStartResponse.getOpaqueLoginResponse_asU8(),
-    );
-
-    const loginFinishRequest = new OpaqueLoginFinishRequest();
-    loginFinishRequest.setSessionId(loginStartResponse.getSessionId());
-    loginFinishRequest.setOpaqueLoginUpload(finishRequestBytes);
-
-    let loginFinishResponse;
-    try {
-      loginFinishResponse =
-        await client.logInPasswordUserFinish(loginFinishRequest);
-    } catch (e) {
-      console.log(
-        'Error calling logInPasswordUserFinish:',
-        getMessageForException(e) ?? 'unknown',
-      );
-      throw e;
-    }
-
-    const userID = loginFinishResponse.getUserId();
-    const accessToken = loginFinishResponse.getAccessToken();
-    const usernameResponse = loginFinishResponse.getUsername();
-    const identityAuthResult = {
-      accessToken,
-      userID,
-      username: usernameResponse,
-    };
-
-    return assertWithValidator(identityAuthResult, identityAuthResultValidator);
-  };
-
-  logInWalletUser: (
-    walletAddress: string,
-    siweMessage: string,
-    siweSignature: string,
-  ) => Promise<IdentityAuthResult> = async (
-    walletAddress: string,
-    siweMessage: string,
-    siweSignature: string,
-  ) => {
-    const identityDeviceKeyUpload = await this.getNewDeviceKeyUpload();
-    const deviceKeyUpload = authNewDeviceKeyUpload(
-      this.platformDetails,
-      identityDeviceKeyUpload,
-    );
-
-    const loginRequest = new WalletAuthRequest();
-    loginRequest.setSiweMessage(siweMessage);
-    loginRequest.setSiweSignature(siweSignature);
-    loginRequest.setDeviceKeyUpload(deviceKeyUpload);
-
-    let loginResponse;
-    try {
-      loginResponse = await this.unauthClient.logInWalletUser(loginRequest);
-    } catch (e) {
-      console.log(
-        'Error calling logInWalletUser:',
-        getMessageForException(e) ?? 'unknown',
-      );
-      throw e;
-    }
-
-    const userID = loginResponse.getUserId();
-    const accessToken = loginResponse.getAccessToken();
-    const username = loginResponse.getUsername();
-    const identityAuthResult = { accessToken, userID, username };
-
-    return assertWithValidator(identityAuthResult, identityAuthResultValidator);
-  };
 
   uploadKeysForRegisteredDeviceAndLogIn: (
     ownerUserID: string,
