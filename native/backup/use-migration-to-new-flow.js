@@ -22,7 +22,6 @@ import {
   rawDeviceListFromSignedList,
 } from 'lib/utils/device-list-utils.js';
 import { useDispatch } from 'lib/utils/redux-utils.js';
-import { useFullBackupSupportEnabled } from 'lib/utils/services-utils.js';
 
 import { useClientBackup } from './use-client-backup.js';
 import { useSelector } from '../redux/redux-utils.js';
@@ -64,16 +63,10 @@ function useMigrationToNewFlow(): (
   const userIdentifier = useSelector(state => state.currentUserInfo?.username);
   const allPeerDevices = useSelector(getAllPeerDevices);
 
-  const {
-    retrieveLatestBackupInfo,
-    createUserKeysBackup,
-    createUserDataBackup,
-  } = useClientBackup();
+  const { retrieveLatestBackupInfo, createUserDataBackup } = useClientBackup();
   const getAndUpdateDeviceListsForUsers = useGetAndUpdateDeviceListsForUsers();
   const broadcastDeviceListUpdates = useBroadcastDeviceListUpdates();
   const dispatch = useDispatch();
-
-  const fullBackupSupport = useFullBackupSupportEnabled();
 
   return React.useCallback(
     async (
@@ -86,10 +79,6 @@ function useMigrationToNewFlow(): (
           'Are you calling it on a non-primary device?',
       );
 
-      const createBackup = fullBackupSupport
-        ? createUserDataBackup
-        : createUserKeysBackup;
-
       const {
         deviceID,
         userID,
@@ -98,7 +87,7 @@ function useMigrationToNewFlow(): (
       } = currentIdentityUserState;
 
       // 1. upload backup (without updating the store)
-      let backupID = await createBackup();
+      let backupID = await createUserDataBackup();
 
       // 2. create in-memory device list (reorder and sign)
       const newDeviceList = await reorderAndSignDeviceList(
@@ -137,7 +126,7 @@ function useMigrationToNewFlow(): (
           throw new Error(`Backup ID mismatched ${retryCount} times`);
         }
 
-        backupID = await createBackup();
+        backupID = await createUserDataBackup();
         fetchedBackupInfo = await retrieveLatestBackupInfo(userIdentifier);
       }
 
@@ -151,13 +140,11 @@ function useMigrationToNewFlow(): (
       allPeerDevices,
       broadcastDeviceListUpdates,
       createUserDataBackup,
-      createUserKeysBackup,
       dispatch,
       getAndUpdateDeviceListsForUsers,
       identityClient,
       retrieveLatestBackupInfo,
       userIdentifier,
-      fullBackupSupport,
     ],
   );
 }

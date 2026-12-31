@@ -112,7 +112,6 @@ import {
   composeTunnelbrokerQRAuthMessage,
   generateQRAuthAESKey,
   parseTunnelbrokerQRAuthMessage,
-  useHandleSecondaryDeviceLogInError,
 } from './utils/qr-code-utils.js';
 import { useWebLock, TUNNELBROKER_LOCK_NAME } from './web-lock.js';
 
@@ -588,9 +587,6 @@ const ConnectedApp: React.ComponentType<BaseProps> = React.memo(
     const secondaryTunnelbrokerConnection: SecondaryTunnelbrokerConnection =
       useOtherTabsTunnelbrokerConnection();
 
-    const handleSecondaryDeviceLogInError =
-      useHandleSecondaryDeviceLogInError();
-
     return (
       <AppThemeWrapper>
         <AlchemyENSCacheProvider>
@@ -613,7 +609,6 @@ const ConnectedApp: React.ComponentType<BaseProps> = React.memo(
                       composeTunnelbrokerQRAuthMessage
                     }
                     generateAESKey={generateQRAuthAESKey}
-                    onLogInError={handleSecondaryDeviceLogInError}
                   >
                     <App
                       {...props}

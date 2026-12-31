@@ -10,7 +10,6 @@
 #include "SQLiteUtils.h"
 #include "entities/EntityQueryHelpers.h"
 
-#include "../Tools/ServicesUtils.h"
 #include "lib.rs.h"
 
 #include <folly/dynamic.h>
@@ -66,8 +65,7 @@ DatabaseManager::getQueryExecutor(DatabaseIdentifier id) {
     DatabaseManager::indicateQueryExecutorCreation();
     std::string currentBackupID = mainQueryExecutor.getMetadata("backupID");
     const auto userID = CommSecureStore::get(CommSecureStore::userID);
-    if (!ServicesUtils::fullBackupSupport() || !currentBackupID.size() ||
-        !userID.hasValue()) {
+    if (!currentBackupID.size() || !userID.hasValue()) {
       return;
     }
 
@@ -292,9 +290,6 @@ void DatabaseManager::setUserDataKeys(
 }
 
 void DatabaseManager::captureBackupLogForLastOperation() {
-  if (!ServicesUtils::fullBackupSupport()) {
-    return;
-  }
   std::string backupID =
       DatabaseManager::getQueryExecutor().getMetadata("backupID");
   if (!backupID.size()) {
@@ -317,9 +312,6 @@ void DatabaseManager::captureBackupLogForLastOperation() {
 }
 
 void DatabaseManager::triggerBackupFileUpload() {
-  if (!ServicesUtils::fullBackupSupport()) {
-    return;
-  }
   ::triggerBackupFileUpload();
 }
 
@@ -457,11 +449,9 @@ void DatabaseManager::createMainCompaction(
   DatabaseManager::mainConnectionManager->setLogsMonitoringEnabled(false);
   DatabaseManager::getQueryExecutor().setMetadata("backupID", backupID);
   DatabaseManager::getQueryExecutor().clearMetadata("logID");
-  if (ServicesUtils::fullBackupSupport()) {
-    DatabaseManager::setUserDataKeys(
-        mainCompactionEncryptionKey, newLogEncryptionKey);
-    DatabaseManager::mainConnectionManager->setLogsMonitoringEnabled(true);
-  }
+  DatabaseManager::setUserDataKeys(
+      mainCompactionEncryptionKey, newLogEncryptionKey);
+  DatabaseManager::mainConnectionManager->setLogsMonitoringEnabled(true);
 }
 
 void DatabaseManager::restoreFromMainCompaction(

@@ -9,7 +9,6 @@ import { useUserDataRestoreContext } from 'lib/backup/user-data-restore-context.
 import { IdentityClientContext } from 'lib/shared/identity-client-context.js';
 import type { SignedMessage } from 'lib/types/siwe-types.js';
 import { getMessageForException } from 'lib/utils/errors.js';
-import { useFullBackupSupportEnabled } from 'lib/utils/services-utils.js';
 
 import AuthContainer from './auth-components/auth-container.react.js';
 import AuthContentContainer from './auth-components/auth-content-container.react.js';
@@ -67,7 +66,6 @@ function RestoreBackupScreen(props: Props): React.Node {
 
   const restore = useRestore();
   const performV1Login = useV1Login();
-  const fullBackupSupport = useFullBackupSupportEnabled();
 
   const restoreBackupState = useSelector(state => state.restoreBackupState);
 
@@ -87,7 +85,7 @@ function RestoreBackupScreen(props: Props): React.Node {
         e.preventDefault();
       }
     });
-    if ((restoreHasStarted || !shouldStartRestore) && fullBackupSupport) {
+    if (restoreHasStarted || !shouldStartRestore) {
       return removeListener;
     }
     void (async () => {
@@ -218,13 +216,7 @@ function RestoreBackupScreen(props: Props): React.Node {
         inProgress.current = false;
       }
     })();
-  }, [
-    fullBackupSupport,
-    getAuthMetadata,
-    isRestoring,
-    restoreFailedToStart,
-    userDataRestore,
-  ]);
+  }, [getAuthMetadata, isRestoring, restoreFailedToStart, userDataRestore]);
 
   return (
     <AuthContainer>

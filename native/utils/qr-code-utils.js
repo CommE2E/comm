@@ -9,19 +9,8 @@ import {
   qrCodeAuthMessagePayloadValidator,
   type QRCodeAuthMessagePayload,
 } from 'lib/types/tunnelbroker/qr-code-auth-message-types.js';
-import {
-  BackupIsNewerError,
-  getMessageForException,
-} from 'lib/utils/errors.js';
 
 import * as AES from './aes-crypto-module.js';
-import {
-  appOutOfDateAlertDetails,
-  backupIsNewerThanAppAlertDetails,
-  networkErrorAlertDetails,
-  unknownErrorAlertDetails,
-} from './alert-messages.js';
-import Alert from './alert.js';
 import {
   convertBytesToObj,
   convertObjToBytes,
@@ -63,42 +52,6 @@ function parseTunnelbrokerQRAuthMessage(
   return Promise.resolve(payload);
 }
 
-function handleSecondaryDeviceLogInError(
-  error: mixed,
-  fullBackupSupport: boolean,
-): void {
-  console.error('Secondary device log in error:', error);
-  if (fullBackupSupport) {
-    // for full backup, errors are handled in the restore UI
-    return;
-  }
-  const messageForException = getMessageForException(error);
-  if (
-    messageForException === 'client_version_unsupported' ||
-    messageForException === 'unsupported_version'
-  ) {
-    Alert.alert(
-      appOutOfDateAlertDetails.title,
-      appOutOfDateAlertDetails.message,
-    );
-  } else if (messageForException === 'network_error') {
-    Alert.alert(
-      networkErrorAlertDetails.title,
-      networkErrorAlertDetails.message,
-    );
-  } else if (error instanceof BackupIsNewerError) {
-    Alert.alert(
-      backupIsNewerThanAppAlertDetails.title,
-      backupIsNewerThanAppAlertDetails.message,
-    );
-  } else {
-    Alert.alert(
-      unknownErrorAlertDetails.title,
-      unknownErrorAlertDetails.message,
-    );
-  }
-}
-
 function generateQRAuthAESKey(): Promise<Uint8Array> {
   return Promise.resolve(AES.generateKey());
 }
@@ -106,6 +59,5 @@ function generateQRAuthAESKey(): Promise<Uint8Array> {
 export {
   composeTunnelbrokerQRAuthMessage,
   parseTunnelbrokerQRAuthMessage,
-  handleSecondaryDeviceLogInError,
   generateQRAuthAESKey,
 };
