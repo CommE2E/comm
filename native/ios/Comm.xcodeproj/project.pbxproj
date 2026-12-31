@@ -38,6 +38,7 @@
 		71CA4AEC262F236100835C89 /* Tools.mm in Sources */ = {isa = PBXBuildFile; fileRef = 71CA4AEB262F236100835C89 /* Tools.mm */; };
 		71CA4AED262F236100835C89 /* CommCommunicationNotifications.mm in Sources */ = {isa = PBXBuildFile; fileRef = 71CA4AEF262F236100835C89 /* CommCommunicationNotifications.mm */; };
 		71CA4AEE262F236100835C89 /* CommCommunicationNotifications.mm in Sources */ = {isa = PBXBuildFile; fileRef = 71CA4AEF262F236100835C89 /* CommCommunicationNotifications.mm */; };
+		71CA4AF1262F236100835C89 /* CommunicationNotificationsTests.mm in Sources */ = {isa = PBXBuildFile; fileRef = 71CA4AF2262F236100835C89 /* CommunicationNotificationsTests.mm */; };
 		71D4D7CC26C50B1000FCDBCD /* CommSecureStore.mm in Sources */ = {isa = PBXBuildFile; fileRef = 71D4D7CB26C50B1000FCDBCD /* CommSecureStore.mm */; };
 		724995D527B4103A00323FCE /* NotificationService.mm in Sources */ = {isa = PBXBuildFile; fileRef = 724995D427B4103A00323FCE /* NotificationService.mm */; };
 		724995D927B4103A00323FCE /* NotificationService.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 724995D127B4103A00323FCE /* NotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -233,6 +234,7 @@
 		71CA4AEB262F236100835C89 /* Tools.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = Tools.mm; path = Comm/Tools.mm; sourceTree = "<group>"; };
 		71CA4AEF262F236100835C89 /* CommCommunicationNotifications.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = CommCommunicationNotifications.mm; path = Comm/CommIOSNotifications/CommCommunicationNotifications.mm; sourceTree = "<group>"; };
 		71CA4AF0262F236100835C89 /* CommCommunicationNotifications.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = CommCommunicationNotifications.h; path = Comm/CommIOSNotifications/CommCommunicationNotifications.h; sourceTree = "<group>"; };
+		71CA4AF2262F236100835C89 /* CommunicationNotificationsTests.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = CommunicationNotificationsTests.mm; sourceTree = "<group>"; };
 		71D4D7CB26C50B1000FCDBCD /* CommSecureStore.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = CommSecureStore.mm; path = Comm/CommSecureStore.mm; sourceTree = "<group>"; };
 		71DC160C270C43D300822863 /* PlatformSpecificTools.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlatformSpecificTools.h; sourceTree = "<group>"; };
 		724995D127B4103A00323FCE /* NotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -504,6 +506,7 @@
 		713EE40726C6676B003D7C48 /* CommTests */ = {
 			isa = PBXGroup;
 			children = (
+				71CA4AF2262F236100835C89 /* CommunicationNotificationsTests.mm */,
 				713EE40A26C6676B003D7C48 /* Info.plist */,
 			);
 			path = CommTests;
@@ -1539,6 +1542,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				71CA4AF1262F236100835C89 /* CommunicationNotificationsTests.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
