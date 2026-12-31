@@ -1,6 +1,3 @@
-// flow-typed signature: f6bda44505d6258bae702a65ee2878f2
-// flow-typed version: 840509ea9d/serviceworkers/flow_>=v0.261.x
-
 type FrameType = 'auxiliary' | 'top-level' | 'nested' | 'none';
 type VisibilityState = 'hidden' | 'visible' | 'prerender' | 'unloaded';
 

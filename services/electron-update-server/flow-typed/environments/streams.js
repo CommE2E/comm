@@ -1,6 +1,3 @@
-// flow-typed signature: e6e6768618776352dd676f63502aea4d
-// flow-typed version: 40e7dfcbd5/streams/flow_>=v0.261.x
-
 type TextEncodeOptions = { options?: boolean, ... };
 
 declare class ReadableStreamController {
