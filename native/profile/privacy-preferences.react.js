@@ -1,13 +1,61 @@
 // @flow
 
 import * as React from 'react';
-import { View, Text } from 'react-native';
+import { Alert, Platform, Switch, Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import type { ProfileNavigationProp } from './profile.react.js';
 import ToggleReport from './toggle-report.react.js';
 import type { NavigationRoute } from '../navigation/route-names.js';
+import { CommIOSNotifications } from '../push/ios.js';
 import { useStyles } from '../themes/colors.js';
+
+function ShareContactsWithIOS(): React.Node {
+  const styles = useStyles(unboundStyles);
+  const [enabled, setEnabled] = React.useState<boolean | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  React.useEffect(() => {
+    CommIOSNotifications.getShareContactsWithIOS(setEnabled);
+  }, []);
+
+  const onValueChange = React.useCallback(async function save(
+    value: boolean,
+  ): Promise<void> {
+    setEnabled(value);
+    setSaving(true);
+    try {
+      await CommIOSNotifications.setShareContactsWithIOS(value);
+    } catch {
+      Alert.alert(
+        'Could not remove previous suggestions',
+        'Sharing is off, but iOS could not remove earlier interactions.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Retry', onPress: () => void save(false) },
+        ],
+      );
+    } finally {
+      setSaving(false);
+    }
+  }, []);
+
+  return (
+    <>
+      <Text style={styles.header}>SIRI &amp; SUGGESTIONS</Text>
+      <View style={styles.section}>
+        <View style={styles.submenuButton}>
+          <Text style={styles.submenuText}>Share Contacts with iOS</Text>
+          <Switch
+            accessibilityLabel="Share Contacts with iOS"
+            disabled={enabled === null || saving}
+            value={enabled ?? false}
+            onValueChange={onValueChange}
+          />
+        </View>
+      </View>
+    </>
+  );
+}
 
 type Props = {
   +navigation: ProfileNavigationProp<'PrivacyPreferences'>,
@@ -22,6 +70,7 @@ function PrivacyPreferences(props: Props): React.Node {
       contentContainerStyle={styles.scrollViewContentContainer}
       style={styles.scrollView}
     >
+      {Platform.OS === 'ios' ? <ShareContactsWithIOS /> : null}
       <Text style={styles.header}>REPORTS</Text>
       <View style={styles.section}>
         <View style={styles.submenuButton}>
