@@ -13,7 +13,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import * as SplashScreen from 'expo-splash-screen';
 import invariant from 'invariant';
 import * as React from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import Orientation from 'react-native-orientation-locker';
@@ -98,6 +98,7 @@ import {
 import OrientationHandler from './navigation/orientation-handler.react.js';
 import { navStateAsyncStorageKey } from './navigation/persistance.js';
 import RootNavigator from './navigation/root-navigator.react.js';
+import { IOSContactSharingHandler } from './push/ios-contact-sharing-handler.react.js';
 import ConnectivityUpdater from './redux/connectivity-updater.react.js';
 import { DimensionsUpdater } from './redux/dimensions-updater.react.js';
 import { getPersistor } from './redux/persist.js';
@@ -310,6 +311,7 @@ function Root() {
       <TunnelbrokerDeviceTokenHandler />
       <SyncStoreVersionHandler />
       <SyncCurrentUserInfoHandler />
+      {Platform.OS === 'ios' ? <IOSContactSharingHandler /> : null}
       <RestoreBackupHandler />
       <HoldersHandler />
     </>

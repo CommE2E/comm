@@ -1,6 +1,8 @@
 #import "CommIOSNotifications.h"
+#import "CommCommunicationNotifications.h"
 #import "CommIOSNotificationsBridgeQueue.h"
 #import "Logger.h"
+#import <Intents/INInteraction.h>
 #import <React/RCTBridge.h>
 #import <React/RCTConvert.h>
 #import <React/RCTEventDispatcher.h>
@@ -442,6 +444,33 @@ RCT_EXPORT_METHOD(checkPermissions
         };
         resolve(permissions);
       }];
+}
+
+RCT_EXPORT_METHOD(setShareContactsWithIOS
+                  : (NSString *)userID enabled
+                  : (BOOL)enabled resolve
+                  : (RCTPromiseResolveBlock)resolve reject
+                  : (RCTPromiseRejectBlock)reject) {
+  if (![CommCommunicationNotifications cacheSharingEnabled:enabled
+                                                 forUserID:userID]) {
+    reject(@"cache_sharing_failed", @"Could not update contact sharing", nil);
+    return;
+  }
+  if (enabled) {
+    resolve(nil);
+    return;
+  }
+  // Stop new donations even if iOS fails to remove previous interactions.
+  [INInteraction deleteAllInteractionsWithCompletion:^(NSError *error) {
+    if (error) {
+      reject(
+          @"delete_interactions_failed",
+          @"Failed to remove previous interactions",
+          error);
+    } else {
+      resolve(nil);
+    }
+  }];
 }
 
 RCT_EXPORT_METHOD(removeAllDeliveredNotifications) {
