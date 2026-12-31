@@ -8,5 +8,9 @@
 + (UNNotificationContent *)
     contentForIncomingMessage:(UNNotificationContent *)content
                 communication:(NSDictionary *)communication;
++ (void)donateOutgoingMessageInThread:(NSString *)threadID
+                       recipientCount:(NSInteger)recipientCount
+                          recipientID:(NSString *)recipientID
+                        recipientName:(NSString *)recipientName;
 
 @end
