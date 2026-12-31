@@ -27,7 +27,10 @@
 [libs]
 ../node_modules/react-native/interface.js
 ../node_modules/react-native/flow/
-../lib/flow-typed/
+../lib/flow-typed/npm/
+../lib/flow-typed/web-crypto-common.js
+../lib/flow-typed/environments/node.js
+../lib/flow-typed/environments/jsx.js
 
 [options]
 enums=true
