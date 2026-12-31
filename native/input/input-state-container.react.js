@@ -118,6 +118,7 @@ import { disposeTempFile } from '../media/file-utils.js';
 import { processMedia } from '../media/media-utils.js';
 import { displayActionResultModal } from '../navigation/action-result-modal.js';
 import { useCalendarQuery } from '../navigation/nav-selectors.js';
+import { useDonateOutgoingMessage } from '../push/outgoing-message.js';
 import { useSelector } from '../redux/redux-utils.js';
 import {
   blobServiceUploadHandler,
@@ -152,6 +153,7 @@ type Props = {
   +dispatch: Dispatch,
   +staffCanSee: boolean,
   +dispatchActionPromise: DispatchActionPromise,
+  +donateOutgoingMessage: (threadID: string, creatorID: string) => void,
   +blobServiceUpload: BlobServiceUploadAction,
   +plaintextMediaUpload: PlaintextMediaUploadAction,
   +sendMultimediaMessage: (
@@ -414,6 +416,7 @@ class InputStateContainer extends React.PureComponent<Props, State> {
         false,
         threadCreation,
       );
+      this.props.donateOutgoingMessage(result.threadID, messageInfo.creatorID);
       this.pendingSidebarCreationMessageLocalIDs.delete(localID);
       return result;
     } catch (e) {
@@ -638,6 +641,7 @@ class InputStateContainer extends React.PureComponent<Props, State> {
         threadCreation,
         reply,
       );
+      this.props.donateOutgoingMessage(result.threadID, messageInfo.creatorID);
       this.pendingSidebarCreationMessageLocalIDs.delete(localID);
       this.setState({ reply: null });
       return result;
@@ -1770,6 +1774,7 @@ const ConnectedInputStateContainer: React.ComponentType<BaseProps> = React.memo(
       useInputStateContainerSendMultimediaMessage();
     const callPlaintextMediaUpload = usePlaintextMediaUpload();
     const callSendTextMessage = useInputStateContainerSendTextMessage();
+    const donateOutgoingMessage = useDonateOutgoingMessage();
     const callNewThinThread = useNewThinThread();
     const callNewThickThread = useNewThickThread();
     const callCreateFarcasterGroup = useCreateFarcasterGroup();
@@ -1793,6 +1798,7 @@ const ConnectedInputStateContainer: React.ComponentType<BaseProps> = React.memo(
         blobServiceUpload={callBlobServiceUpload}
         sendMultimediaMessage={callSendMultimediaMessage}
         sendTextMessage={callSendTextMessage}
+        donateOutgoingMessage={donateOutgoingMessage}
         plaintextMediaUpload={callPlaintextMediaUpload}
         newThinThread={callNewThinThread}
         newThickThread={callNewThickThread}
