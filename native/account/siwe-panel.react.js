@@ -6,15 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WebView from 'react-native-webview';
 
 import {
-  getSIWENonce,
-  getSIWENonceActionTypes,
-} from 'lib/actions/siwe-actions.js';
-import {
   identityGenerateNonceActionTypes,
   useIdentityGenerateNonce,
 } from 'lib/actions/user-actions.js';
-import type { ServerCallSelectorParams } from 'lib/keyserver-conn/call-keyserver-endpoint-provider.react.js';
-import { useLegacyAshoatKeyserverCall } from 'lib/keyserver-conn/legacy-keyserver-call.js';
 import { createLoadingStatusSelector } from 'lib/selectors/loading-selectors.js';
 import type {
   SIWEWebViewMessage,
@@ -35,9 +29,6 @@ import { defaultLandingURLPrefix } from '../utils/url-utils.js';
 
 const commSIWE = `${defaultLandingURLPrefix}/siwe`;
 
-const getSIWENonceLoadingStatusSelector = createLoadingStatusSelector(
-  getSIWENonceActionTypes,
-);
 const identityGenerateNonceLoadingStatusSelector = createLoadingStatusSelector(
   identityGenerateNonceActionTypes,
 );
@@ -53,19 +44,11 @@ type Props = {
   +siweSignatureRequestData: SIWESignatureRequestData,
   +closing: boolean,
   +setLoading: boolean => mixed,
-  +keyserverCallParamOverride?: Partial<ServerCallSelectorParams>,
 };
 function SIWEPanel(props: Props): React.Node {
   const dispatchActionPromise = useDispatchActionPromise();
-  const getSIWENonceCall = useLegacyAshoatKeyserverCall(
-    getSIWENonce,
-    props.keyserverCallParamOverride,
-  );
   const identityGenerateNonce = useIdentityGenerateNonce();
 
-  const legacyGetSIWENonceCallFailed = useSelector(
-    state => getSIWENonceLoadingStatusSelector(state) === 'error',
-  );
   const identityGenerateNonceFailed = useSelector(
     state => identityGenerateNonceLoadingStatusSelector(state) === 'error',
   );
@@ -108,11 +91,11 @@ function SIWEPanel(props: Props): React.Node {
     if (nonceNotNeededRef.current) {
       return;
     }
-    const generateNonce = async (nonceFunction: () => Promise<string>) => {
+    const generateNonce = async () => {
       try {
-        const response = await nonceFunction();
+        const nonce = await identityGenerateNonce();
         setNonceInfo({
-          nonce: response,
+          nonce,
           nonceTimestamp: Date.now(),
           nonceType: 'remote',
         });
@@ -138,7 +121,7 @@ function SIWEPanel(props: Props): React.Node {
     void (async () => {
       void dispatchActionPromise(
         identityGenerateNonceActionTypes,
-        generateNonce(identityGenerateNonce),
+        generateNonce(),
       );
 
       const ed25519 = await getContentSigningKey();
@@ -146,7 +129,6 @@ function SIWEPanel(props: Props): React.Node {
     })();
   }, [
     dispatchActionPromise,
-    getSIWENonceCall,
     identityGenerateNonce,
     onClosing,
     siweNonce,
@@ -309,8 +291,7 @@ function SIWEPanel(props: Props): React.Node {
   }
 
   const setLoadingProp = props.setLoading;
-  const loading =
-    !legacyGetSIWENonceCallFailed && !identityGenerateNonceFailed && isLoading;
+  const loading = !identityGenerateNonceFailed && isLoading;
   React.useEffect(() => {
     setLoadingProp(loading);
   }, [setLoadingProp, loading]);

@@ -26,7 +26,6 @@ import {
 } from '../../navigation/route-names.js';
 import { useSelector } from '../../redux/redux-utils.js';
 import { useStyles } from '../../themes/colors.js';
-import { defaultURLPrefix } from '../../utils/url-utils.js';
 import EthereumLogoDark from '../../vectors/ethereum-logo-dark.react.js';
 import AuthButtonContainer from '../auth-components/auth-button-container.react.js';
 import AuthContainer from '../auth-components/auth-container.react.js';
@@ -118,14 +117,6 @@ function ConnectEthereum(props: Props): React.Node {
     });
   }, [navigate, userSelections]);
 
-  const keyserverURL = userSelections?.keyserverURL ?? defaultURLPrefix;
-  const serverCallParamOverride = React.useMemo(
-    () => ({
-      urlPrefix: keyserverURL,
-    }),
-    [keyserverURL],
-  );
-
   const getEthereumAccountFromSIWEResult =
     useGetEthereumAccountFromSIWEResult();
 
@@ -187,7 +178,6 @@ function ConnectEthereum(props: Props): React.Node {
         onSuccessfulWalletSignature={onSuccessfulWalletSignature}
         siweSignatureRequestData={siweSignatureRequestData}
         setLoading={siwePanelSetLoading}
-        keyserverCallParamOverride={serverCallParamOverride}
       />
     );
   }
