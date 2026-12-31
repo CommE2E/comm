@@ -1,4 +1,5 @@
 #import "CommIOSNotifications.h"
+#import "CommCommunicationNotifications.h"
 #import "CommIOSNotificationsBridgeQueue.h"
 #import "Logger.h"
 #import <React/RCTBridge.h>
@@ -442,6 +443,28 @@ RCT_EXPORT_METHOD(checkPermissions
         };
         resolve(permissions);
       }];
+}
+
+RCT_EXPORT_METHOD(getShareContactsWithIOS : (RCTResponseSenderBlock)callback) {
+  callback(@[ @(CommCommunicationNotifications.sharingEnabled) ]);
+}
+
+RCT_EXPORT_METHOD(setShareContactsWithIOS
+                  : (BOOL)enabled resolve
+                  : (RCTPromiseResolveBlock)resolve reject
+                  : (RCTPromiseRejectBlock)reject) {
+  [CommCommunicationNotifications
+      setSharingEnabled:enabled
+             completion:^(NSError *error) {
+               if (error) {
+                 reject(
+                     @"delete_interactions_failed",
+                     @"Failed to remove previous interactions",
+                     error);
+               } else {
+                 resolve(nil);
+               }
+             }];
 }
 
 RCT_EXPORT_METHOD(removeAllDeliveredNotifications) {
