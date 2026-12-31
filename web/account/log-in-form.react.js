@@ -11,7 +11,6 @@ import {
   useSecondaryDeviceQRAuthContext,
 } from 'lib/components/secondary-device-qr-auth-context-provider.react.js';
 import stores from 'lib/facts/stores.js';
-import { useFullBackupSupportEnabled } from 'lib/utils/services-utils.js';
 
 import HeaderSeparator from './header-separator.react.js';
 import css from './log-in-form.css';
@@ -98,12 +97,7 @@ function LoginForm(): React.Node {
 
   const [errorUIShown, setErrorUIShown] = React.useState(false);
 
-  const fullBackupSupport = useFullBackupSupportEnabled();
-
-  if (
-    fullBackupSupport &&
-    (qrAuthInProgress || userDataRestoreStarted || errorUIShown)
-  ) {
+  if (qrAuthInProgress || userDataRestoreStarted || errorUIShown) {
     return (
       <RestorationProgress
         qrAuthInProgress={qrAuthInProgress}

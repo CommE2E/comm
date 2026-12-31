@@ -28,7 +28,6 @@ import { rawDeviceListFromSignedList } from 'lib/utils/device-list-utils.js';
 import { getMessageForException } from 'lib/utils/errors.js';
 import { useDispatchActionPromise } from 'lib/utils/redux-promise-utils.js';
 import { useDispatch } from 'lib/utils/redux-utils.js';
-import { useFullBackupSupportEnabled } from 'lib/utils/services-utils.js';
 
 import { BackupHandlerContext } from './backup-handler-context.js';
 import { useClientBackup } from './use-client-backup.js';
@@ -41,11 +40,7 @@ const backupInterval = 7 * 24 * 60 * 60 * 1000;
 
 function checkIfCompactionNeeded(
   latestBackupInfo: ?LocalLatestBackupInfo,
-  fullBackupSupport: boolean,
 ): boolean {
-  if (!fullBackupSupport) {
-    return false;
-  }
   if (!latestBackupInfo) {
     return false;
   }
@@ -167,20 +162,13 @@ function BackupHandlerContextProvider(props: Props): React.Node {
     handlerStartedRef.current = false;
   }, []);
 
-  const fullBackupSupport = useFullBackupSupportEnabled();
-
   React.useEffect(() => {
-    if (fullBackupSupport && canPerformBackupOperation) {
+    if (canPerformBackupOperation) {
       startBackupHandler();
-    } else if (!canPerformBackupOperation) {
+    } else {
       stopBackupHandler();
     }
-  }, [
-    canPerformBackupOperation,
-    startBackupHandler,
-    stopBackupHandler,
-    fullBackupSupport,
-  ]);
+  }, [canPerformBackupOperation, startBackupHandler, stopBackupHandler]);
 
   const process = React.useCallback(async () => {
     let step = 'starting backup handler';
@@ -235,7 +223,7 @@ function BackupHandlerContextProvider(props: Props): React.Node {
 
       step = 'checking database version';
       let databaseSchemaChanged = false;
-      if (fullBackupSupport && isPrimary && latestDatabaseVersion) {
+      if (isPrimary && latestDatabaseVersion) {
         const { sqliteAPI } = getConfig();
         const databaseVersion = await sqliteAPI.getDatabaseVersion(
           databaseIdentifier.MAIN,
@@ -274,8 +262,7 @@ function BackupHandlerContextProvider(props: Props): React.Node {
       // Check if another compaction is needed, but only when the
       // device is in a state where this is possible.
       const compactionNeeded =
-        (checkIfCompactionNeeded(latestBackupInfo, fullBackupSupport) ||
-          databaseSchemaChanged) &&
+        (checkIfCompactionNeeded(latestBackupInfo) || databaseSchemaChanged) &&
         userDataCompactionPossible;
 
       const shouldUploadUserData =
@@ -304,7 +291,7 @@ function BackupHandlerContextProvider(props: Props): React.Node {
       if (shouldDoMigration) {
         step = 'migrating to signed device lists';
         await performMigrationToNewFlow(currentIdentityUserState);
-      } else if (shouldUploadUserData && fullBackupSupport) {
+      } else if (shouldUploadUserData) {
         step = 'creating User Data backup';
         await performUserDataUpload(firstUserDataUpload, deviceID);
       } else if (shouldUploadUserKeys) {
@@ -339,7 +326,6 @@ function BackupHandlerContextProvider(props: Props): React.Node {
     showAlertToStaff,
     socketState.isAuthorized,
     startBackupHandler,
-    fullBackupSupport,
   ]);
 
   React.useEffect(() => {

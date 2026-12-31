@@ -54,7 +54,6 @@ import KeyserverConnectionsHandler from 'lib/keyserver-conn/keyserver-connection
 import { FarcasterMessageFetchingProvider } from 'lib/shared/farcaster/farcaster-message-fetching-context.js';
 import { TunnelbrokerProvider } from 'lib/tunnelbroker/tunnelbroker-context.js';
 import { actionLogger } from 'lib/utils/action-logger.js';
-import { useFullBackupSupportEnabled } from 'lib/utils/services-utils.js';
 
 import { RegistrationContextProvider } from './account/registration/registration-context-provider.react.js';
 import NativeEditThreadAvatarProvider from './avatars/native-edit-thread-avatar-provider.react.js';
@@ -114,7 +113,6 @@ import { alchemyKey, ethersProvider } from './utils/ethers-utils.js';
 import { neynarKey } from './utils/neynar-utils.js';
 import {
   composeTunnelbrokerQRAuthMessage,
-  handleSecondaryDeviceLogInError,
   parseTunnelbrokerQRAuthMessage,
   generateQRAuthAESKey,
 } from './utils/qr-code-utils.js';
@@ -163,12 +161,6 @@ function Root() {
 
   const [initialState, setInitialState] = React.useState(
     __DEV__ ? undefined : defaultNavigationState,
-  );
-
-  const fullBackupSupport = useFullBackupSupportEnabled();
-  const handleQRAuthError = React.useCallback(
-    (error: mixed) => handleSecondaryDeviceLogInError(error, fullBackupSupport),
-    [fullBackupSupport],
   );
 
   React.useEffect(() => {
@@ -385,7 +377,6 @@ function Root() {
                                 composeTunnelbrokerQRAuthMessage
                               }
                               generateAESKey={generateQRAuthAESKey}
-                              onLogInError={handleQRAuthError}
                             >
                               <NavContext.Provider value={navContext}>
                                 <RootContext.Provider value={rootContext}>
