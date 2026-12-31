@@ -47,7 +47,6 @@ export type RegistrationServerCallInput = {
   +farcasterAvatarURL: ?string,
   +clearCachedSelections: () => void,
   +onNonceExpired: () => mixed,
-  +onAlertAcknowledged?: () => mixed,
   +farcasterDCsToken: ?string,
 };
 
