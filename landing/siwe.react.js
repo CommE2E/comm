@@ -58,7 +58,13 @@ async function signInWithEthereum(
   issuedAt: ?string,
 ) {
   invariant(nonce, 'nonce must be present in signInWithEthereum');
-  const message = createSIWEMessage(address, statement, nonce, issuedAt);
+  const message = createSIWEMessage(
+    address,
+    statement,
+    nonce,
+    location,
+    issuedAt,
+  );
   const signature = await signer.signMessage({ message });
   postMessageToNativeWebView({
     type: 'siwe_success',

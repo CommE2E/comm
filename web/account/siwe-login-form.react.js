@@ -130,7 +130,7 @@ function SIWELoginForm(props: SIWELoginFormProps): React.Node {
       ed25519,
       SIWEMessageTypes.MSG_AUTH,
     );
-    const message = createSIWEMessage(address, statement, siweNonce);
+    const message = createSIWEMessage(address, statement, siweNonce, location);
     let signature;
     try {
       signature = await signer.signMessage({ message });
