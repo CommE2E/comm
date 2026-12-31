@@ -1,10 +1,8 @@
 // @flow
 
-import { useConnectModal } from '@rainbow-me/rainbowkit';
 import classnames from 'classnames';
 import { QRCodeSVG } from 'qrcode.react';
 import * as React from 'react';
-import { useWalletClient } from 'wagmi';
 
 import ModalOverlay from 'lib/components/modal-overlay.react.js';
 import { useModalContext } from 'lib/components/modal-provider.react.js';
@@ -13,84 +11,15 @@ import {
   useSecondaryDeviceQRAuthContext,
 } from 'lib/components/secondary-device-qr-auth-context-provider.react.js';
 import stores from 'lib/facts/stores.js';
-import { useDispatch } from 'lib/utils/redux-utils.js';
-import {
-  useIsRestoreFlowEnabled,
-  useFullBackupSupportEnabled,
-} from 'lib/utils/services-utils.js';
+import { useFullBackupSupportEnabled } from 'lib/utils/services-utils.js';
 
 import HeaderSeparator from './header-separator.react.js';
 import css from './log-in-form.css';
 import RestorationProgress from './restoration.react.js';
-import SIWEButton from './siwe-button.react.js';
-import SIWELoginForm from './siwe-login-form.react.js';
-import TraditionalLoginForm from './traditional-login-form.react.js';
-import Button from '../components/button.react.js';
-import OrBreak from '../components/or-break.react.js';
 import LoadingIndicator from '../loading-indicator.react.js';
-import { updateNavInfoActionType } from '../redux/action-types.js';
 import { useSelector } from '../redux/redux-utils.js';
 
-function LegacyLoginForm() {
-  const { openConnectModal } = useConnectModal();
-  const { data: signer } = useWalletClient();
-  const dispatch = useDispatch();
-
-  const onQRCodeLoginButtonClick = React.useCallback(() => {
-    dispatch({
-      type: updateNavInfoActionType,
-      payload: {
-        loginMethod: 'qr-code',
-      },
-    });
-  }, [dispatch]);
-
-  const qrCodeLoginButton = React.useMemo(
-    () => (
-      <div className={css.form_qrcode_login}>
-        <Button
-          variant="outline"
-          type="submit"
-          onClick={onQRCodeLoginButtonClick}
-        >
-          Sign in via QR Code
-        </Button>
-      </div>
-    ),
-    [onQRCodeLoginButtonClick],
-  );
-
-  const [siweAuthFlowSelected, setSIWEAuthFlowSelected] =
-    React.useState<boolean>(false);
-
-  const onSIWEButtonClick = React.useCallback(() => {
-    setSIWEAuthFlowSelected(true);
-    openConnectModal && openConnectModal();
-  }, [openConnectModal]);
-
-  const cancelSIWEAuthFlow = React.useCallback(() => {
-    setSIWEAuthFlowSelected(false);
-  }, []);
-
-  if (siweAuthFlowSelected && signer) {
-    return (
-      <div className={css.modal_body}>
-        <SIWELoginForm cancelSIWEAuthFlow={cancelSIWEAuthFlow} />
-      </div>
-    );
-  }
-
-  return (
-    <div className={css.modal_body}>
-      <TraditionalLoginForm />
-      <OrBreak />
-      <SIWEButton onSIWEButtonClick={onSIWEButtonClick} />
-      {qrCodeLoginButton}
-    </div>
-  );
-}
-
-function LoginForm() {
+function LoginForm(): React.Node {
   const qrCodeURL = useSecondaryDeviceQRAuthURL();
   const { qrAuthInProgress } = useSecondaryDeviceQRAuthContext();
 
@@ -222,12 +151,4 @@ function LoginForm() {
   );
 }
 
-function LoginFormWrapper(): React.Node {
-  const usingRestoreFlow = useIsRestoreFlowEnabled();
-  if (!usingRestoreFlow) {
-    return <LegacyLoginForm />;
-  }
-  return <LoginForm />;
-}
-
-export default LoginFormWrapper;
+export default LoginForm;

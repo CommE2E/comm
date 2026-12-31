@@ -15,7 +15,7 @@ function VersionSupportedChecker(): React.Node {
 
   const dispatchActionPromise = useDispatchActionPromise();
   const callVersionSupportedByIdentity = useVersionSupportedByIdentity();
-  const showVersionUnsupportedAlert = useShowVersionUnsupportedAlert(true);
+  const showVersionUnsupportedAlert = useShowVersionUnsupportedAlert();
 
   const checkVersionSupport = React.useCallback(async () => {
     try {

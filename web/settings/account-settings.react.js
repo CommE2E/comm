@@ -28,10 +28,7 @@ import {
 } from 'lib/utils/crypto-utils.js';
 import { useSetFarcasterDCsSyncStatus } from 'lib/utils/farcaster-utils.js';
 import { useDispatchActionPromise } from 'lib/utils/redux-promise-utils.js';
-import {
-  useIsFarcasterDCsIntegrationEnabled,
-  useIsRestoreFlowEnabled,
-} from 'lib/utils/services-utils.js';
+import { useIsFarcasterDCsIntegrationEnabled } from 'lib/utils/services-utils.js';
 
 import css from './account-settings.css';
 import AppearanceChangeModal from './appearance-change-modal.react.js';
@@ -63,12 +60,11 @@ function AccountSettings(): React.Node {
   const sendSecondaryDeviceLogoutRequest = useSecondaryDeviceLogOut();
   const dispatchActionPromise = useDispatchActionPromise();
   const checkIfPrimaryDevice = useCheckIfPrimaryDevice();
-  const usingRestoreFlow = useIsRestoreFlowEnabled();
   const supportsFarcasterDCs = useIsFarcasterDCsIntegrationEnabled();
   const logOutUser = React.useCallback(async () => {
     // if web is primary device, we're on legacy flow
     const isPrimaryDevice = await checkIfPrimaryDevice();
-    if (usingRestoreFlow && !isPrimaryDevice) {
+    if (!isPrimaryDevice) {
       return dispatchActionPromise(
         logOutActionTypes,
         sendSecondaryDeviceLogoutRequest(),
@@ -80,7 +76,6 @@ function AccountSettings(): React.Node {
     dispatchActionPromise,
     sendLegacyLogoutRequest,
     sendSecondaryDeviceLogoutRequest,
-    usingRestoreFlow,
   ]);
 
   const identityContext = React.useContext(IdentityClientContext);

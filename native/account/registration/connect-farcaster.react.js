@@ -10,7 +10,6 @@ import type { BaseFCAvatarInfo } from 'lib/utils/farcaster-helpers.js';
 import { useIsFarcasterDCsIntegrationEnabled } from 'lib/utils/services-utils.js';
 
 import type { AuthNavigationProp } from './auth-navigator.react.js';
-import { siweNonceExpired } from './ethereum-utils.js';
 import { RegistrationContext } from './registration-context.js';
 import type { CoolOrNerdMode } from './registration-types.js';
 import FarcasterPrompt from '../../components/farcaster-prompt.react.js';
@@ -20,7 +19,6 @@ import PrimaryButton from '../../components/primary-button.react.js';
 import {
   type NavigationRoute,
   ConnectEthereumRouteName,
-  AvatarSelectionRouteName,
 } from '../../navigation/route-names.js';
 import {
   getFarcasterAccountAlreadyLinkedAlertDetails,
@@ -54,17 +52,11 @@ function ConnectFarcaster(prop: Props): React.Node {
 
   const registrationContext = React.useContext(RegistrationContext);
   invariant(registrationContext, 'registrationContext should be set');
-  const {
-    cachedSelections,
-    setCachedSelections,
-    skipEthereumLoginOnce,
-    setSkipEthereumLoginOnce,
-  } = registrationContext;
+  const { cachedSelections, setCachedSelections } = registrationContext;
 
   const [webViewState, setWebViewState] =
     React.useState<FarcasterWebViewState>('closed');
 
-  const { ethereumAccount } = cachedSelections;
   const goToNextStep = React.useCallback(
     (fid?: ?string, farcasterAvatarURL: ?string) => {
       setWebViewState('closed');
@@ -83,58 +75,19 @@ function ConnectFarcaster(prop: Props): React.Node {
         return;
       }
 
-      invariant(
-        !ethereumAccount || ethereumAccount.nonceTimestamp,
-        'nonceTimestamp must be set after connecting to Ethereum account',
-      );
-      const nonceExpired =
-        ethereumAccount &&
-        ethereumAccount.nonceTimestamp &&
-        siweNonceExpired(ethereumAccount.nonceTimestamp);
-      if (nonceExpired) {
-        setCachedSelections(oldUserSelections => ({
-          ...oldUserSelections,
-          ethereumAccount: undefined,
-        }));
-      }
-
-      if (!skipEthereumLoginOnce || !ethereumAccount || nonceExpired) {
-        navigate<'ConnectEthereum'>({
-          name: ConnectEthereumRouteName,
-          params: {
-            userSelections: {
-              ...userSelections,
-              farcasterID: fid,
-              farcasterAvatarURL: farcasterAvatarURL,
-              farcasterDCsToken: null,
-            },
+      navigate<'ConnectEthereum'>({
+        name: ConnectEthereumRouteName,
+        params: {
+          userSelections: {
+            ...userSelections,
+            farcasterID: fid,
+            farcasterAvatarURL: farcasterAvatarURL,
+            farcasterDCsToken: null,
           },
-        });
-        return;
-      }
-
-      const newUserSelections = {
-        ...userSelections,
-        farcasterID: fid,
-        accountSelection: ethereumAccount,
-        farcasterAvatarURL: farcasterAvatarURL,
-        farcasterDCsToken: null,
-      };
-      setSkipEthereumLoginOnce(false);
-      navigate<'AvatarSelection'>({
-        name: AvatarSelectionRouteName,
-        params: { userSelections: newUserSelections },
+        },
       });
     },
-    [
-      navigate,
-      skipEthereumLoginOnce,
-      setSkipEthereumLoginOnce,
-      ethereumAccount,
-      userSelections,
-      setCachedSelections,
-      isFarcasterDCsIntegrationEnabled,
-    ],
+    [navigate, userSelections, isFarcasterDCsIntegrationEnabled],
   );
 
   const onSkip = React.useCallback(() => {
