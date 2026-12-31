@@ -3,6 +3,11 @@
 // eslint-disable-next-line import/extensions
 import { mnemonicToAccount } from 'viem/accounts';
 
+declare var window: {
+  -onDataCallback: (message: string, mnemonic: string) => Promise<void>,
+  +ReactNativeWebView: { +postMessage: (message: string) => void },
+};
+
 window.onDataCallback = async function (message: string, mnemonic: string) {
   try {
     const account = mnemonicToAccount(mnemonic);
